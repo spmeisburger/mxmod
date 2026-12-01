@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# tools
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# pixi: the environments (pixi.lock is tracked)
+.pixi/
+
+# local test data, linked on each machine
+tests/data/*
+!tests/data/README.md
+
+# editors and systems
+.vscode/
+.idea/
+.DS_Store
