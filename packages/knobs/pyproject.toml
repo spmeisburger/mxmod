@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mxmod-knobs"  # the command and the import package are `knobs`
+version = "0.1.0.dev0"
+description = "knobs: a stateless front end for DIALS, setting the stage for performance backends"
+license = "MIT"
+requires-python = ">=3.11"
+# DIALS (conda-forge, not PyPI) is needed for the dials backend: 3.30.1, the version knobs checks
+dependencies = ["mxmod-control==0.1.0.dev0", "click>=8.1", "rich-click>=1.8"]
+
+[project.scripts]
+knobs = "knobs.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/spmeisburger/mxmod"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/knobs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "dials: needs DIALS importable (the pixi environment)",
+    "mxi: needs mxi on the PATH (from PyPI: pip install mxi)",
+]
+
+# The typed modules, checked by tests/test_types.py; others are followed silently.
+[tool.mypy]
+files = [
+    "src/knobs/backends/__init__.py",
+    "src/knobs/inputs.py",
+    "src/knobs/runner.py",
+    "src/knobs/backends/dials/runner.py",
+    "src/knobs/backends/dials/programs/__init__.py",
+    "src/knobs/backends/dials/capture.py",
+    "src/knobs/backends/mxi/runner.py",
+    "src/knobs/backends/mxi/plan.py",
+]
+ignore_missing_imports = true
+follow_imports = "silent"
+check_untyped_defs = true

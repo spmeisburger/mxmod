@@ -1,0 +1,74 @@
+# The parameters of dials.find_spots that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+output {
+  reflections = None
+    .type = str
+  shoeboxes = None
+    .type = str
+  experiments = None
+    .type = str
+  log = None
+    .type = str
+}
+spotfinder {
+  lookup {
+    mask = None
+      .type = str
+  }
+  filter {
+    min_spot_size = None
+      .type = str
+    max_spot_size = None
+      .type = str
+    max_separation = None
+      .type = str
+  }
+  mp {
+    method = None
+      .type = str
+    njobs = None
+      .type = str
+    nproc = None
+      .type = str
+    chunksize = None
+      .type = str
+    min_chunksize = None
+      .type = str
+  }
+}
+input {
+  experiments = None
+    .type = str
+  tolerance {
+    beam {
+      wavelength = None
+        .type = str
+      direction = None
+        .type = str
+      polarization_normal = None
+        .type = str
+      polarization_fraction = None
+        .type = str
+    }
+    detector {
+      fast_axis = None
+        .type = str
+      slow_axis = None
+        .type = str
+      origin = None
+        .type = str
+    }
+    goniometer {
+      rotation_axis = None
+        .type = str
+      fixed_rotation = None
+        .type = str
+      setting_rotation = None
+        .type = str
+    }
+    scan {
+      oscillation = None
+        .type = str
+    }
+  }
+}

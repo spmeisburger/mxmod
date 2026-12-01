@@ -1,0 +1,19 @@
+exit 0
+--- stdout
+backend command line:
+  mxi integrate refined.rflx -j 8 -o integrated.rflx
+  then: mxi convert integrated.rflx --output-expt integrated.expt --output-refl integrated.refl -j 8
+inputs:
+  refined.rflx
+parameters:
+  -j = 8                [knobs detected]
+  -o = integrated.rflx  [knobs]
+outputs:
+  integrated.expt
+  integrated.refl
+  integrated.rflx
+  mxi.integrate.log
+  mxi.integrate.json
+  knobs.integrate.jsonl
+--- stderr
+  knobs  note: reading refined.rflx; for the pair, name refined.expt refined.refl

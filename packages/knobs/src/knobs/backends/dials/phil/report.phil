@@ -1,0 +1,3 @@
+# The curated parameters of dials.report: what knobs users may set.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30; don't edit
+# by hand except help text. The list is CURATED in programs/report.py.

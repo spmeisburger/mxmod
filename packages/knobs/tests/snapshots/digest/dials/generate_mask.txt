@@ -1,0 +1,10 @@
+──────────────────────────────────── generate_mask ─────────────────────────────────────
+                                            2026-11-30 12:02 (knobs.generate_mask.jsonl)
+                                                                                   host1
+Command: knobs generate_mask imported --untrusted-circle 2024.7,2243,40
+         --untrusted-rectangle 2005,2243,2045,4362
+▸ dials.generate_mask imported.expt circle=2024,2243,40 rectangle=2005,2045,2243,4362
+    (+3 set by knobs)
+✓ dials.generate_mask  1 s
+Wrote: masked.expt pixels.mask dials.generate_mask.log
+Time: 2 s

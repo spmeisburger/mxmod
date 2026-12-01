@@ -1,0 +1,75 @@
+{
+  "anomalous": {
+    "type": "bool",
+    "default": "True"
+  },
+  "truncate": {
+    "type": "bool",
+    "default": "True"
+  },
+  "french_wilson.implementation": {
+    "type": "choice",
+    "choices": [
+      "dials",
+      "cctbx"
+    ],
+    "multi": false,
+    "default": "dials"
+  },
+  "french_wilson.min_reflections": {
+    "type": "int",
+    "default": "200"
+  },
+  "french_wilson.fallback_to_flat_prior": {
+    "type": "bool",
+    "default": "True"
+  },
+  "n_residues": {
+    "type": "int",
+    "default": "200"
+  },
+  "best_unit_cell": {
+    "type": "unit_cell",
+    "default": null
+  },
+  "partiality_threshold": {
+    "type": "float",
+    "default": "0.4"
+  },
+  "combine_partials": {
+    "type": "bool",
+    "default": "True"
+  },
+  "assess_space_group": {
+    "type": "bool",
+    "default": "True"
+  },
+  "merging.n_bins": {
+    "type": "int",
+    "default": "20"
+  },
+  "merging.use_internal_variance": {
+    "type": "bool",
+    "default": "False"
+  },
+  "merging.anomalous": {
+    "type": "bool",
+    "default": "False"
+  },
+  "output.crystal_names": {
+    "type": "strings",
+    "default": "XTAL"
+  },
+  "output.project_name": {
+    "type": "str",
+    "default": "AUTOMATIC"
+  },
+  "output.dataset_names": {
+    "type": "strings",
+    "default": "NATIVE"
+  },
+  "output.additional_stats": {
+    "type": "bool",
+    "default": "False"
+  }
+}

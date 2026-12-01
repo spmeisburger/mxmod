@@ -1,0 +1,42 @@
+# The curated parameters of dials.find_spots: what knobs users may set.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30; don't edit
+# by hand except help text. The list is CURATED in programs/find_spots.py.
+spotfinder {
+  threshold {
+    algorithm = dispersion *dispersion_extended radial_profile
+      .type = choice
+      .help = "The choice of algorithm"
+    dispersion {
+      sigma_strong = 3
+        .type = float(allow_none=True)
+        .help = "The number of standard deviations above the mean in the local area above which the pixel will be classified as strong."
+      sigma_background = 6
+        .type = float(allow_none=True)
+        .help = "The number of standard deviations of the index of dispersion (variance / mean) in the local area below which the pixel will be classified as background."
+      min_local = 2
+        .type = int(allow_none=True)
+        .help = "The minimum number of pixels under the image processing kernel that are need to do the thresholding operation. Setting the value between 2 and the total number of pixels under the kernel will force the algorithm to use that number as the minimum. If the value is less than or equal to zero, then the algorithm will use all pixels under the kernel. In effect this will add a border of pixels which are always classed as background around the edge of the image and around any masked out pixels."
+      kernel_size = 3 3
+        .type = ints(size=2)
+        .help = "The size of the local area around the spot in which to calculate the mean and variance. The kernel is given as a box of size (2 * nx + 1, 2 * ny + 1) centred at the pixel."
+      global_threshold = 0
+        .type = float(allow_none=True)
+        .help = "The global threshold value. Consider all pixels less than this value to be part of the background."
+      gain = None
+        .type = float(value_min=0, allow_none=True)
+        .help = "Use a flat gain map for the entire detector to act as a multiplier for the gain set by the format. Cannot be used in conjunction with lookup.gain_map parameter."
+    }
+  }
+  filter {
+    ice_rings {
+      filter = False
+        .type = bool
+    }
+    d_min = None
+      .type = float(value_min=0, allow_none=True)
+      .help = "The high resolution limit in Angstrom for a pixel to be accepted by the filtering algorithm."
+    d_max = None
+      .type = float(value_min=0, allow_none=True)
+      .help = "The low resolution limit in Angstrom for a pixel to be accepted by the filtering algorithm."
+  }
+}

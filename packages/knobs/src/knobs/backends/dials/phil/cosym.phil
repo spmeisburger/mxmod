@@ -1,0 +1,17 @@
+# The curated parameters of dials.cosym: what knobs users may set.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30; don't edit
+# by hand except help text. The list is CURATED in programs/cosym.py.
+d_min = Auto
+  .type = float(value_min=0, allow_none=True)
+min_i_mean_over_sigma_mean = 4
+  .type = float(value_min=0, allow_none=True)
+min_cc_half = 0.6
+  .type = float(value_min=0, value_max=1, allow_none=True)
+dimensions = Auto
+  .type = int(value_min=2, allow_none=True)
+partiality_threshold = 0.4
+  .type = float(allow_none=True)
+  .help = "Use reflections with a partiality above the threshold."
+best_monoclinic_beta = True
+  .type = bool
+  .help = "If True, then for monoclinic centered cells, I2 will be preferred over C2 if it gives a less oblique cell (i.e. smaller beta angle)."

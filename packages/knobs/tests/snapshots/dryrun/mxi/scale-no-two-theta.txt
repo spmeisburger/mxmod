@@ -1,0 +1,21 @@
+exit 0
+--- stdout
+backend command line:
+  mxi scale symmetrized.expt symmetrized.refl --d-min 1.5 -j 8 -o scaled.rflx
+  then: mxi convert scaled.rflx --output-expt scaled.expt --output-refl scaled.refl -j 8
+inputs:
+  symmetrized.expt
+  symmetrized.refl
+parameters:
+  --d-min = 1.5     [--d-min]
+  -j = 8            [knobs detected]
+  -o = scaled.rflx  [knobs]
+outputs:
+  scaled.expt
+  scaled.refl
+  scaled.rflx
+  mxi.scale.log
+  mxi.scale.json
+  knobs.scale.jsonl
+--- stderr
+  knobs  note: --no-two-theta-refine: mxi scale always refines the cell against 2θ

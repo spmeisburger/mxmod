@@ -1,0 +1,71 @@
+# The curated parameters of dials.scale: what knobs users may set.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30; don't edit
+# by hand except help text. The list is CURATED in programs/scale.py.
+model = KB array dose_decay physical
+  .type = choice
+  .help = "Set scaling model to be applied to input datasets"
+physical {
+  scale_interval = auto
+    .type = float(value_min=1, allow_none=True)
+    .help = "Rotation (phi) interval between model parameters for the scale component (auto scales interval depending on oscillation range)."
+  decay_interval = auto
+    .type = float(value_min=1, allow_none=True)
+    .help = "Rotation (phi) interval between model parameters for the decay component (auto scales interval depending on oscillation range)."
+  decay_correction = True
+    .type = bool
+    .help = "Option to turn off decay correction."
+  lmax = auto
+    .type = int(value_min=2, allow_none=True)
+    .help = "Number of spherical harmonics to include for absorption correction, defaults to 4 if no absorption_level is chosen. It is recommended that the value need be no more than 6."
+  surface_weight = auto
+    .type = float(value_min=0, allow_none=True)
+    .help = "Restraint weight applied to spherical harmonic terms in the absorption correction. A lower restraint allows a higher amount of absorption correction. Defaults to 5e5 if no absorption_level is chosen."
+  share {
+    absorption = False
+      .type = bool
+      .help = "If True, a common absorption correction is refined across all sweeps ."
+  }
+}
+reflection_selection {
+  intensity_choice = profile sum *combine
+    .type = choice
+    .help = "Option to choose from profile fitted or summation intensities, or an optimised combination of profile/sum."
+}
+weighting {
+  error_model {
+    error_model = *basic None
+      .type = choice
+      .help = "The error model to use."
+    basic {
+      minimisation = *individual regression None
+        .type = choice
+        .help = "The algorithm to use for basic error model minimisation. For individual, the a and b parameters are optimised sequentially. For regression, a linear fit is made to determine both parameters concurrently. If minimisation=None, the model parameters are fixed to their initial or given values."
+    }
+  }
+}
+scaling_options {
+  outlier_rejection = *standard simple
+    .type = choice
+    .help = "Choice of outlier rejection routine. Standard may take a significant amount of time to run for large datasets or high multiplicities, whereas simple should be quick for these datasets."
+  outlier_zmax = 6.0
+    .type = float(value_min=3, allow_none=True)
+    .help = "Cutoff z-score value for identifying outliers based on their normalised deviation within the group of equivalent reflections"
+}
+cut_data {
+  partiality_cutoff = 0.25
+    .type = float(allow_none=True)
+    .help = "Value below which reflections are removed from the dataset due to low partiality."
+  min_isigi = -5
+    .type = float(allow_none=True)
+    .help = "Value below which reflections are removed from the dataset due to low I/sigI in either profile or summation intensity estimates"
+}
+output {
+  merging {
+    nbins = 20
+      .type = int(allow_none=True)
+      .help = "Number of bins to use for calculating and plotting merging stats."
+  }
+  use_internal_variance = False
+    .type = bool
+    .help = "Option to use internal spread of the intensities when merging reflection groups and calculating sigI, rather than using the sigmas of the individual reflections."
+}

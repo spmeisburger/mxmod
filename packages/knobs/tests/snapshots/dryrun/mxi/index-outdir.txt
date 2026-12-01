@@ -1,0 +1,4 @@
+exit 2
+--- stdout
+--- stderr
+knobs: error: --outdir: not with mxi index (mxi doesn't rewrite relative image paths)

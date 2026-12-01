@@ -1,0 +1,20 @@
+exit 0
+--- stdout
+backend command line:
+  dials.integrate refined.expt refined.refl integration.mp.nproc=8 output.experiments=integrated.expt output.reflections=integrated.refl output.log=dials.integrate.log output.phil=None
+inputs:
+  refined.expt
+  refined.refl
+parameters:
+  integration.mp.nproc = 8              [knobs detected]
+  output.experiments = integrated.expt  [knobs]
+  output.reflections = integrated.refl  [knobs]
+  output.log = dials.integrate.log      [knobs]
+  output.phil = None                    [knobs default]
+  max_memory = 17179869184              [knobs detected]
+outputs:
+  integrated.expt
+  integrated.refl
+  dials.integrate.log
+  knobs.integrate.jsonl
+--- stderr

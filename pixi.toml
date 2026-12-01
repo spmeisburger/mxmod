@@ -1,0 +1,26 @@
+[workspace]
+name = "mxmod"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64"]
+
+[dependencies]
+python = "3.14.*"
+dials = "==3.30.1"  # knobs refuses versions its curated phils weren't checked against
+click = ">=8.1"
+rich-click = ">=1.8"
+pytest = "*"
+mypy = "*"
+ruff = "*"
+
+[pypi-dependencies]
+mxi = "==1.3.4"  # the mxi backend (`--backend mxi`)
+mxmod-control = { path = "packages/control", editable = true }
+mxmod-knobs = { path = "packages/knobs", editable = true }
+
+[activation.env]
+PYTHONNOUSERSITE = "1"  # a format class in the user site would take precedence over DIALS's own
+
+[tasks]
+test-control = { cmd = "pytest", cwd = "packages/control" }
+test-knobs = { cmd = "pytest", cwd = "packages/knobs" }
+test = { depends-on = ["test-control", "test-knobs"] }

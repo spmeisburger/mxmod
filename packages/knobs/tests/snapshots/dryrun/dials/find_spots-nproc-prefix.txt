@@ -1,0 +1,19 @@
+exit 0
+--- stdout
+backend command line:
+  dials.find_spots masked.expt output.experiments=p_strong.expt output.reflections=p_strong.refl output.log=p_dials.find_spots.log spotfinder.filter.min_spot_size=3 spotfinder.filter.max_separation=2 spotfinder.mp.nproc=4
+inputs:
+  masked.expt
+parameters:
+  output.experiments = p_strong.expt    [knobs]
+  output.reflections = p_strong.refl    [knobs]
+  output.log = p_dials.find_spots.log   [knobs]
+  spotfinder.filter.min_spot_size = 3   [knobs default]
+  spotfinder.filter.max_separation = 2  [--max-separation]
+  spotfinder.mp.nproc = 4               [--nproc]
+outputs:
+  p_strong.expt
+  p_strong.refl
+  p_dials.find_spots.log
+  p_knobs.find_spots.jsonl
+--- stderr

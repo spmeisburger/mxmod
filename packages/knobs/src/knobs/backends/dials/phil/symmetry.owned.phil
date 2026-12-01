@@ -1,0 +1,26 @@
+# The parameters of dials.symmetry that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+lattice_symmetry_max_delta = None
+  .type = str
+output {
+  log = None
+    .type = str
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+  excluded = None
+    .type = str
+  excluded_prefix = None
+    .type = str
+  json = None
+    .type = str
+  html = None
+    .type = str
+}
+input {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+}

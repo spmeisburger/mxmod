@@ -1,0 +1,95 @@
+{
+  "model": {
+    "type": "choice",
+    "choices": [
+      "KB",
+      "array",
+      "dose_decay",
+      "physical"
+    ],
+    "multi": false,
+    "default": null
+  },
+  "physical.scale_interval": {
+    "type": "float",
+    "default": "auto"
+  },
+  "physical.decay_interval": {
+    "type": "float",
+    "default": "auto"
+  },
+  "physical.decay_correction": {
+    "type": "bool",
+    "default": "True"
+  },
+  "physical.lmax": {
+    "type": "int",
+    "default": "auto"
+  },
+  "physical.surface_weight": {
+    "type": "float",
+    "default": "auto"
+  },
+  "physical.share.absorption": {
+    "type": "bool",
+    "default": "False"
+  },
+  "reflection_selection.intensity_choice": {
+    "type": "choice",
+    "choices": [
+      "profile",
+      "sum",
+      "combine"
+    ],
+    "multi": false,
+    "default": "combine"
+  },
+  "weighting.error_model.error_model": {
+    "type": "choice",
+    "choices": [
+      "basic",
+      "None"
+    ],
+    "multi": false,
+    "default": "basic"
+  },
+  "weighting.error_model.basic.minimisation": {
+    "type": "choice",
+    "choices": [
+      "individual",
+      "regression",
+      "None"
+    ],
+    "multi": false,
+    "default": "individual"
+  },
+  "scaling_options.outlier_rejection": {
+    "type": "choice",
+    "choices": [
+      "standard",
+      "simple"
+    ],
+    "multi": false,
+    "default": "standard"
+  },
+  "scaling_options.outlier_zmax": {
+    "type": "float",
+    "default": "6.0"
+  },
+  "cut_data.partiality_cutoff": {
+    "type": "float",
+    "default": "0.25"
+  },
+  "cut_data.min_isigi": {
+    "type": "float",
+    "default": "-5"
+  },
+  "output.merging.nbins": {
+    "type": "int",
+    "default": "20"
+  },
+  "output.use_internal_variance": {
+    "type": "bool",
+    "default": "False"
+  }
+}

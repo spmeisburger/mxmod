@@ -1,0 +1,26 @@
+{
+  "geometry.beam.wavelength": {
+    "type": "float",
+    "default": null
+  },
+  "geometry.detector.fast_slow_beam_centre": {
+    "type": "floats",
+    "default": null
+  },
+  "geometry.detector.distance": {
+    "type": "float",
+    "default": null
+  },
+  "geometry.detector.panel.trusted_range": {
+    "type": "floats",
+    "default": null
+  },
+  "geometry.scan.oscillation": {
+    "type": "floats",
+    "default": null
+  },
+  "geometry.goniometer.axis": {
+    "type": "floats",
+    "default": null
+  }
+}

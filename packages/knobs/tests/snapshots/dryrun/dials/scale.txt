@@ -1,0 +1,22 @@
+exit 0
+--- stdout
+backend command line:
+  dials.scale symmetrized.expt symmetrized.refl output.experiments=scaled.expt output.reflections=scaled.refl output.log=dials.scale.log output.html=None output.json=None
+  then: dials.two_theta_refine scaled.expt scaled.refl output.experiments=scaled.expt output.log=dials.two_theta_refine.log
+inputs:
+  symmetrized.expt
+  symmetrized.refl
+parameters:
+  output.experiments = scaled.expt  [knobs]
+  output.reflections = scaled.refl  [knobs]
+  output.log = dials.scale.log      [knobs]
+  output.html = None                [knobs default]
+  output.json = None                [knobs default]
+  two_theta_refine = True           [knobs default]
+outputs:
+  scaled.expt
+  scaled.refl
+  dials.scale.log
+  dials.two_theta_refine.log
+  knobs.scale.jsonl
+--- stderr

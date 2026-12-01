@@ -1,0 +1,4 @@
+exit 2
+--- stdout
+--- stderr
+knobs: error: --space-group: mxi index takes a space group only with a known cell (it indexes in P 1); add --known-cell, or leave the space group to symmetry
