@@ -17,8 +17,8 @@ htmlcov/
 .pixi/
 
 # local test data, linked on each machine
-tests/data/*
-!tests/data/README.md
+packages/knobs/tests/data/*
+!packages/knobs/tests/data/README.md
 
 # editors and systems
 .vscode/

@@ -1,0 +1,39 @@
+{
+  "intensity": {
+    "type": "choice",
+    "choices": [
+      "auto",
+      "profile",
+      "sum",
+      "scale"
+    ],
+    "multi": true,
+    "default": [
+      "auto"
+    ]
+  },
+  "mtz.combine_partials": {
+    "type": "bool",
+    "default": "True"
+  },
+  "mtz.filter_ice_rings": {
+    "type": "bool",
+    "default": "False"
+  },
+  "mtz.crystal_name": {
+    "type": "str",
+    "default": "XTAL"
+  },
+  "mtz.project_name": {
+    "type": "str",
+    "default": "DIALS"
+  },
+  "mtz.best_unit_cell": {
+    "type": "unit_cell",
+    "default": null
+  },
+  "mtz.force_static_model": {
+    "type": "bool",
+    "default": "False"
+  }
+}

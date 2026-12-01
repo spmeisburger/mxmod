@@ -1,0 +1,26 @@
+# The curated parameters of dials.export: what knobs users may set.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30; don't edit
+# by hand except help text. The list is CURATED in programs/export.py.
+intensity = *auto profile sum scale
+  .type = choice(multi=True)
+  .help = "Choice of which intensities to export. Allowed combinations: scale, profile, sum, profile+sum, sum+profile+scale. Auto will default to scale or profile+sum depending on if the data are scaled."
+mtz {
+  combine_partials = True
+    .type = bool
+    .help = "Combine partials that have the same partial id into one reflection, with an updated partiality given by the sum of the individual partialities."
+  filter_ice_rings = False
+    .type = bool
+    .help = "Filter reflections at ice ring resolutions"
+  crystal_name = XTAL
+    .type = str
+    .help = "The name of the crystal, for the mtz file metadata"
+  project_name = DIALS
+    .type = str
+    .help = "The project name for the mtz file metadata"
+  best_unit_cell = None
+    .type = unit_cell
+    .help = "Best unit cell value, to use when performing resolution cutting, and as the overall unit cell in the exported mtz. If None, the median cell will be used."
+  force_static_model = False
+    .type = bool
+    .help = "Force program to use static model even if scan varying is present"
+}

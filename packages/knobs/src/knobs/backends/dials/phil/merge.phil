@@ -1,0 +1,58 @@
+# The curated parameters of dials.merge: what knobs users may set.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30; don't edit
+# by hand except help text. The list is CURATED in programs/merge.py.
+anomalous = True
+  .type = bool
+  .help = "Output anomalous as well as mean intensities."
+truncate = True
+  .type = bool
+  .help = "Use the French & Wilson (1978) algorithm to correct for negative intensities when estimating amplitudes."
+french_wilson {
+  implementation = *dials cctbx
+    .type = choice
+    .help = "Choice of implementation of the French & Wilson algorithm"
+  min_reflections = 200
+    .type = int(value_min=1, allow_none=True)
+    .help = "Only perform French & Wilson procedure if at least this number of reflections."
+  fallback_to_flat_prior = True
+    .type = bool
+    .help = "If insufficient number of reflections to perform the French & Wilson procedure, fallback to assumption of a flat prior, i.e.: |F| = sqrt((Io+sqrt(Io**2 +2sigma**2))/2.0)"
+}
+n_residues = 200
+  .type = int(allow_none=True)
+  .help = "Number of residues to use in Wilson scaling"
+best_unit_cell = None
+  .type = unit_cell
+  .help = "Best unit cell value, to use when performing resolution cutting, and as the overall unit cell in the merged mtz. If undefined, the median cell will be used."
+partiality_threshold = 0.4
+  .type = float(allow_none=True)
+  .help = "All reflections with partiality values above the partiality threshold will be retained. This is done after any combination of partials if applicable."
+combine_partials = True
+  .type = bool
+  .help = "Combine partials that have the same partial id into one reflection, with an updated partiality given by the sum of the individual partialities."
+assess_space_group = True
+  .type = bool
+  .help = "Option to assess space group by testing presence of axial reflections"
+merging {
+  n_bins = 20
+    .type = int(value_min=5, allow_none=True)
+  use_internal_variance = False
+    .type = bool
+  anomalous = False
+    .type = bool
+    .help = "Option to control whether reported merging stats are anomalous."
+}
+output {
+  crystal_names = XTAL
+    .type = strings
+    .help = "Crystal name to be used in MTZ file output (multiple names allowed for MAD datasets)"
+  project_name = AUTOMATIC
+    .type = str
+    .help = "Project name to be used in MTZ file output"
+  dataset_names = NATIVE
+    .type = strings
+    .help = "Dataset name to be used in MTZ file output (multiple names allowed for MAD datasets)"
+  additional_stats = False
+    .type = bool
+    .help = "Calculate and report the R-split statistic. Also saves the half-dataset merged arrays to the MTZ output file."
+}

@@ -1,0 +1,24 @@
+# The parameters of dials.export that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+format = None
+  .type = str
+mtz {
+  partiality_threshold = None
+    .type = str
+  min_isigi = None
+    .type = str
+  d_min = None
+    .type = str
+  hklout = None
+    .type = str
+}
+output {
+  log = None
+    .type = str
+}
+input {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+}

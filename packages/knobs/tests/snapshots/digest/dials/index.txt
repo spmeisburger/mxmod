@@ -1,0 +1,24 @@
+──────────────────────────────────────── index ─────────────────────────────────────────
+                                                    2026-11-30 12:04 (knobs.index.jsonl)
+                                                                                   host1
+Command: knobs --nproc 64 index strong --space-group P43
+▸ dials.index strong.expt strong.refl space_group=P43 nproc=64  (+4 set by knobs)
+✓ dials.index  41 s
+  ╭─ Summary ──────────────────────────────────────────────────────────────────────────╮
+  │       Images:  mac1_data/mac1_9_adpr/mac1_9_adpr_3652_master.h5  1–3600            │
+  │  Space group:  P 43                                                                │
+  │    Unit cell:  88.3447 88.3447 39.8347  90 90 90                                   │
+  │      Indexed:  299932 of 303902 (98.69%), d_min 1.06 Å                             │
+  │         RMSD:  0.28 0.37 px, 0.26 images  (36000 reflections)                      │
+  │ Macro-cycles:  5                                                                   │
+  │     Max cell:  116.1 Å                                                             │
+  │                                                                                    │
+  │ Indexed (%)                                                                        │
+  │   100 ▔│  ▁                                              ▂          ▂▃▃▂    ▁      │
+  │        │▃▅█▇▂▅█▅▃▅▆▆▁▁           ▁▁ ▄     ▁          ▅▅▅██▅▃▅     ▁▃████▇██▇█▇▅▄   │
+  │        │██████████████▇▅▅▂▁▃█▃██▇██▅█▆█▆▆ █▆▃▂▂   ▁▃▆█████████▃▁▂▇██████████████   │
+  │  97.5 ─┤█████████████████████████████████▆█████▅▄███████████████████████████████   │
+  │         1                               image                               3600   │
+  ╰────────────────────────────────────────────────────────────────────────────────────╯
+Wrote: indexed.expt indexed.refl dials.index.log
+Time: 43 s

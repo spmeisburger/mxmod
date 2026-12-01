@@ -1,0 +1,56 @@
+# The parameters of dials.generate_mask that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+output {
+  mask = None
+    .type = str
+  experiments = None
+    .type = str
+  log = None
+    .type = str
+}
+untrusted {
+  circle = None
+    .type = str
+  rectangle = None
+    .type = str
+  polygon = None
+    .type = str
+  pixel = None
+    .type = str
+}
+input {
+  experiments = None
+    .type = str
+  tolerance {
+    beam {
+      wavelength = None
+        .type = str
+      direction = None
+        .type = str
+      polarization_normal = None
+        .type = str
+      polarization_fraction = None
+        .type = str
+    }
+    detector {
+      fast_axis = None
+        .type = str
+      slow_axis = None
+        .type = str
+      origin = None
+        .type = str
+    }
+    goniometer {
+      rotation_axis = None
+        .type = str
+      fixed_rotation = None
+        .type = str
+      setting_rotation = None
+        .type = str
+    }
+    scan {
+      oscillation = None
+        .type = str
+    }
+  }
+}

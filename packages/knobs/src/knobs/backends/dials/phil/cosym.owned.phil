@@ -1,0 +1,48 @@
+# The parameters of dials.cosym that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+unit_cell_clustering {
+  threshold = None
+    .type = str
+  log = None
+    .type = str
+}
+reference = None
+  .type = str
+reference_model {
+  k_sol = None
+    .type = str
+  b_sol = None
+    .type = str
+}
+nproc = None
+  .type = str
+lattice_group = None
+  .type = str
+space_group = None
+  .type = str
+lattice_symmetry_max_delta = None
+  .type = str
+output {
+  suffix = None
+    .type = str
+  log = None
+    .type = str
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+  excluded = None
+    .type = str
+  excluded_prefix = None
+    .type = str
+  json = None
+    .type = str
+  html = None
+    .type = str
+}
+input {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+}

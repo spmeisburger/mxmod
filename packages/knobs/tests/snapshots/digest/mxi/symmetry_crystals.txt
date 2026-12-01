@@ -1,0 +1,25 @@
+─────────────────────────────────────── symmetry ───────────────────────────────────────
+                                        2026-11-30 11:32 (knobs.symmetry_crystals.jsonl)
+                                                                                   host1
+Command: knobs --nproc 64 --backend mxi symmetry mac1_4_integrated mac1_5_integrated
+▸ mxi combine mac1_4_integrated.rflx mac1_5_integrated.rflx  (+2 set by knobs)
+✓ mxi combine  1 s
+▸ mxi symmetry mxi.combined.rflx -j 64  (+1 set by knobs)
+✓ mxi symmetry  4 s
+▸ mxi convert symmetrized.rflx  (+3 set by knobs)
+✓ mxi convert  1 s
+  ╭─ Summary ──────────────────────────────────────────────────────────────────────────╮
+  │  Space group:  P 41                                                                │
+  │   Laue group:  P 4/m: likelihood 0.89 **                                           │
+  │      Reindex:  b,c,a  →  88.43 88.43 39.96 90.00 90.00 90.00                       │
+  │     Absences:  checked                                                             │
+  │ Enantiomorph:  P 43 (absences can't distinguish it from P 41)                      │
+  │                                                                                    │
+  │            Likelihood  Z(CC)    CC  Reindex                                        │
+  │ P 4/m           0.890   6.24  0.94    b,c,a                                        │
+  │ P 1 2/m 1       0.094   4.37  0.94  -c,-a,b                                        │
+  │ P -1            0.009   3.34  0.93    a,b,c                                        │
+  ╰────────────────────────────────────────────────────────────────────────────────────╯
+Wrote: symmetrized.expt symmetrized.refl symmetrized.rflx mxi.symmetry.log
+       mxi.symmetry.json
+Time: 5 s

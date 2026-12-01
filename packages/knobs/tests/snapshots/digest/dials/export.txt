@@ -1,0 +1,8 @@
+──────────────────────────────────────── export ────────────────────────────────────────
+                                                   2026-11-30 12:11 (knobs.export.jsonl)
+                                                                                   host1
+Command: knobs export scaled
+▸ dials.export scaled.expt scaled.refl  (+3 set by knobs)
+✓ dials.export  5 s
+Wrote: scaled.mtz dials.export.log
+Time: 6 s

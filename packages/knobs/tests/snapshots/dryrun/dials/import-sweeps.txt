@@ -1,0 +1,19 @@
+exit 0
+--- stdout
+backend command line:
+  dials.import 'input.template=data/x_#####.cbf' geometry.scan.image_range=1,5 output.experiments=imported.1.expt output.log=dials.import.1.log
+  then: dials.import 'input.template=data/x_#####.cbf' geometry.scan.image_range=6,10 output.experiments=imported.2.expt output.log=dials.import.2.log
+  then: dials.combine_experiments imported.1.expt imported.2.expt output.experiments_filename=imported.expt output.log=dials.combine_experiments.log
+inputs:
+  data/x_#####.cbf:1:10:5
+parameters:
+  input.template = data/x_#####.cbf     [inputs]
+  geometry.scan.image_range = 1,5       [inputs]
+  output.experiments = imported.1.expt  [knobs]
+  output.log = dials.import.1.log       [knobs]
+outputs:
+  dials.import.log
+  imported.expt
+  dials.combine_experiments.log
+  knobs.import.jsonl
+--- stderr

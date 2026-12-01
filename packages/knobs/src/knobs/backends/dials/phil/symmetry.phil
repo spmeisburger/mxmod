@@ -1,0 +1,20 @@
+# The curated parameters of dials.symmetry: what knobs users may set.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30; don't edit
+# by hand except help text. The list is CURATED in programs/symmetry.py.
+d_min = Auto
+  .type = float(value_min=0, allow_none=True)
+min_i_mean_over_sigma_mean = 4
+  .type = float(value_min=0, allow_none=True)
+min_cc_half = 0.6
+  .type = float(value_min=0, value_max=1, allow_none=True)
+laue_group = auto
+  .type = space_group
+  .help = "Optionally specify the Laue group. If set to auto, then test all possible Laue groups. If set to None, then take the Laue group from the input file."
+systematic_absences {
+  check = True
+    .type = bool
+    .help = "Check systematic absences for the current laue group."
+}
+best_monoclinic_beta = True
+  .type = bool
+  .help = "If True, then for monoclinic centered cells, I2 will be preferred over C2 if it gives a less oblique cell (i.e. smaller beta angle)."

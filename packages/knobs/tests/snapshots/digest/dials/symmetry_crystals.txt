@@ -1,0 +1,24 @@
+─────────────────────────────────────── symmetry ───────────────────────────────────────
+                                        2026-11-30 11:33 (knobs.symmetry_crystals.jsonl)
+                                                                                   host1
+Command: knobs --nproc 64 --prefix d symmetry mac1_4_integrated mac1_5_integrated
+▸ dials.cosym mac1_4_integrated.expt mac1_4_integrated.refl mac1_5_integrated.expt
+    mac1_5_integrated.refl nproc=64
+    (+6 set by knobs)
+✓ dials.cosym  16 s
+▸ dials.symmetry d_symmetrized.expt d_symmetrized.refl  (+6 set by knobs)
+✓ dials.symmetry  8 s
+  ╭─ Summary ──────────────────────────────────────────────────────────────────────────╮
+  │  Space group:  P 41                                                                │
+  │   Laue group:  P 4/m: likelihood 0.99 ***, confidence 0.99                         │
+  │      Reindex:  b,c,a  →  88.43 88.43 39.96 90.00 90.00 90.00                       │
+  │     Absences:  checked                                                             │
+  │ Enantiomorph:  P 43 (absences can't distinguish it from P 41)                      │
+  │                                                                                    │
+  │            Likelihood  Z(CC)  CC   Reindex                                         │
+  │ P 4/m           0.995   5.40   —     b,c,a                                         │
+  │ P 1 2/m 1       0.003   3.11   —  -b,-a,-c                                         │
+  │ P 4/m m m       0.002   7.41   —     b,c,a                                         │
+  ╰────────────────────────────────────────────────────────────────────────────────────╯
+Wrote: d_symmetrized.expt d_symmetrized.refl d_dials.cosym.log d_dials.symmetry.log
+Time: 26 s

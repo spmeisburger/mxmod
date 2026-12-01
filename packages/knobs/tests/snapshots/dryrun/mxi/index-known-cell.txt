@@ -1,0 +1,23 @@
+exit 0
+--- stdout
+backend command line:
+  mxi index strong.expt strong.refl --known-cell 88.2,88.2,39.4,90,90,90 --known-space-group P43 -j 8 -o indexed.rflx
+  then: mxi convert indexed.rflx --output-expt indexed.expt --output-refl indexed.refl -j 8
+inputs:
+  strong.expt
+  strong.refl
+parameters:
+  --known-cell = 88.2,88.2,39.4,90,90,90  [--known-cell]
+  --known-space-group = P43               [--space-group]
+  -j = 8                                  [knobs detected]
+  -o = indexed.rflx                       [knobs]
+outputs:
+  indexed.expt
+  indexed.refl
+  indexed.rflx
+  mxi.index.log
+  mxi.index.json
+  knobs.index.jsonl
+--- stderr
+  knobs  note: mxi index indexes in P 1: --space-group P43 sets only the centring of the
+         known cell, not the output's space group

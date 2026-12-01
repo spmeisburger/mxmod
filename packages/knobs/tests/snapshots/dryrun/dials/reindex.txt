@@ -1,0 +1,18 @@
+exit 0
+--- stdout
+backend command line:
+  dials.reindex scaled.expt scaled.refl space_group=P41 output.experiments=reindexed.expt output.reflections=reindexed.refl output.log=dials.reindex.log
+inputs:
+  scaled.expt
+  scaled.refl
+parameters:
+  space_group = P41                    [--space-group]
+  output.experiments = reindexed.expt  [knobs]
+  output.reflections = reindexed.refl  [knobs]
+  output.log = dials.reindex.log       [knobs]
+outputs:
+  reindexed.expt
+  reindexed.refl
+  dials.reindex.log
+  knobs.reindex.jsonl
+--- stderr

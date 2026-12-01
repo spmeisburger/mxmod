@@ -1,0 +1,20 @@
+exit 0
+--- stdout
+backend command line:
+  mxi combine A_integrated.rflx B_integrated.rflx -o mxi.combined.rflx
+  then: mxi symmetry mxi.combined.rflx -j 8 -o symmetrized.rflx
+  then: mxi convert symmetrized.rflx --output-expt symmetrized.expt --output-refl symmetrized.refl -j 8
+inputs:
+  A_integrated.rflx
+  B_integrated.rflx
+parameters:
+  -j = 8                 [knobs detected]
+  -o = symmetrized.rflx  [knobs]
+outputs:
+  symmetrized.expt
+  symmetrized.refl
+  symmetrized.rflx
+  mxi.symmetry.log
+  mxi.symmetry.json
+  knobs.symmetry.jsonl
+--- stderr

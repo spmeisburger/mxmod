@@ -1,0 +1,16 @@
+exit 0
+--- stdout
+backend command line:
+  dials.export scaled.expt scaled.refl format=mtz mtz.hklout=scaled.mtz output.log=dials.export.log
+inputs:
+  scaled.expt
+  scaled.refl
+parameters:
+  format = mtz                   [knobs]
+  mtz.hklout = scaled.mtz        [knobs]
+  output.log = dials.export.log  [knobs]
+outputs:
+  scaled.mtz
+  dials.export.log
+  knobs.export.jsonl
+--- stderr

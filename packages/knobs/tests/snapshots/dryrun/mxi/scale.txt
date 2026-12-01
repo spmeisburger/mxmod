@@ -1,0 +1,21 @@
+exit 0
+--- stdout
+backend command line:
+  mxi scale symmetrized.expt symmetrized.refl -j 8 -o scaled.rflx
+  then: mxi convert scaled.rflx --output-expt scaled.expt --output-refl scaled.refl -j 8
+inputs:
+  symmetrized.expt
+  symmetrized.refl
+parameters:
+  -j = 8            [knobs detected]
+  -o = scaled.rflx  [knobs]
+outputs:
+  scaled.expt
+  scaled.refl
+  scaled.rflx
+  mxi.scale.log
+  mxi.scale.json
+  knobs.scale.jsonl
+--- stderr
+  knobs  note: mxi scale's 2θ cell isn't written to scaled.expt (kept as
+         results.cell_refined)

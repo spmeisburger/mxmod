@@ -1,0 +1,20 @@
+exit 0
+--- stdout
+backend command line:
+  dials.refine indexed.expt indexed.refl refinement.parameterisation.scan_varying=False output.experiments=refined.expt output.reflections=refined.refl output.log=dials.refine.log
+inputs:
+  indexed.expt
+  indexed.refl
+parameters:
+  refinement.parameterisation.scan_varying = False  [--static]
+  output.experiments = refined.expt                 [knobs]
+  output.reflections = refined.refl                 [knobs]
+  output.log = dials.refine.log                     [knobs]
+outputs:
+  refined.expt
+  refined.refl
+  dials.refine.log
+  knobs.refine.jsonl
+removes (the same stem's, stale):
+  refined.rflx
+--- stderr

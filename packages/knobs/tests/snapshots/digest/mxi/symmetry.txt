@@ -1,0 +1,23 @@
+─────────────────────────────────────── symmetry ───────────────────────────────────────
+                                                 2026-11-30 15:21 (knobs.symmetry.jsonl)
+                 host1: Linux x86_64, AMD EPYC 7413 24-Core Processor, 96 cores, 1007 GB
+Command: knobs --backend mxi --nproc 64 symmetry integrated
+▸ mxi symmetry integrated.rflx -j 64  (+2 set by knobs)
+✓ mxi symmetry  5 s
+▸ mxi convert symmetrized.rflx  (+3 set by knobs)
+✓ mxi convert  1 s
+  ╭─ Summary ──────────────────────────────────────────────────────────────────────────╮
+  │  Space group:  P 41                                                                │
+  │   Laue group:  P 4/m: likelihood 0.84 **                                           │
+  │      Reindex:  b,c,a  →  88.36 88.36 39.84 90.00 90.00 90.00                       │
+  │     Absences:  checked                                                             │
+  │ Enantiomorph:  P 43 (absences can't distinguish it from P 41)                      │
+  │                                                                                    │
+  │            Likelihood  Z(CC)    CC  Reindex                                        │
+  │ P 4/m           0.843   6.65  0.87    b,c,a                                        │
+  │ P 1 2/m 1       0.129   4.37  0.87  -c,-a,b                                        │
+  │ P -1            0.019   3.11  0.85    a,b,c                                        │
+  ╰────────────────────────────────────────────────────────────────────────────────────╯
+Wrote: symmetrized.expt symmetrized.refl symmetrized.rflx mxi.symmetry.log
+       mxi.symmetry.json
+Time: 6 s

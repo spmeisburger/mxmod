@@ -1,0 +1,21 @@
+─────────────────────────────────────── symmetry ───────────────────────────────────────
+                                                 2026-11-30 12:10 (knobs.symmetry.jsonl)
+                                                                                   host1
+Command: knobs --nproc 64 symmetry integrated
+▸ dials.symmetry integrated.expt integrated.refl  (+5 set by knobs)
+✓ dials.symmetry  31 s
+  ╭─ Summary ──────────────────────────────────────────────────────────────────────────╮
+  │  Space group:  P 41                                                                │
+  │   Laue group:  P 4/m: likelihood 0.81 **, confidence 0.73                          │
+  │      Reindex:  -c,-b,-a  →  88.35 88.35 39.84 90.00 90.00 90.00                    │
+  │     Analysed:  382516 reflections to 1.45 Å; E(CC) 0.79                            │
+  │     Absences:  checked                                                             │
+  │ Enantiomorph:  P 43 (absences can't distinguish it from P 41)                      │
+  │                                                                                    │
+  │            Likelihood  Z(CC)    CC   Reindex                                       │
+  │ P 4/m           0.809   5.29  0.91  -c,-b,-a                                       │
+  │ P 1 2/m 1       0.141   3.86  0.91     c,a,b                                       │
+  │ P -1            0.026   3.09  0.92     a,b,c                                       │
+  ╰────────────────────────────────────────────────────────────────────────────────────╯
+Wrote: symmetrized.expt symmetrized.refl dials.symmetry.log
+Time: 32 s

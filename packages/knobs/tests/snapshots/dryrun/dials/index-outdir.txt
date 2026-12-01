@@ -1,0 +1,19 @@
+exit 0
+--- stdout
+backend command line:
+  dials.index strong.expt strong.refl indexing.joint_indexing=True indexing.nproc=8 output.experiments=out/indexed.expt output.reflections=out/indexed.refl output.log=out/dials.index.log
+inputs:
+  strong.expt
+  strong.refl
+parameters:
+  indexing.joint_indexing = True         [knobs]
+  indexing.nproc = 8                     [knobs detected]
+  output.experiments = out/indexed.expt  [knobs]
+  output.reflections = out/indexed.refl  [knobs]
+  output.log = out/dials.index.log       [knobs]
+outputs:
+  out/indexed.expt
+  out/indexed.refl
+  out/dials.index.log
+  out/knobs.index.jsonl
+--- stderr

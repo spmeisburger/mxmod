@@ -1,0 +1,23 @@
+exit 0
+--- stdout
+backend command line:
+  dials.index strong.expt strong.refl indexing.known_symmetry.space_group=P43 indexing.known_symmetry.unit_cell=88.2,88.2,39.4,90,90,90 indexing.joint_indexing=True indexing.nproc=8 output.experiments=indexed.expt output.reflections=indexed.refl output.log=dials.index.log
+inputs:
+  strong.expt
+  strong.refl
+parameters:
+  indexing.known_symmetry.space_group = P43                    [--space-group]
+  indexing.known_symmetry.unit_cell = 88.2,88.2,39.4,90,90,90  [--known-cell]
+  indexing.joint_indexing = True                               [knobs]
+  indexing.nproc = 8                                           [knobs detected]
+  output.experiments = indexed.expt                            [knobs]
+  output.reflections = indexed.refl                            [knobs]
+  output.log = dials.index.log                                 [knobs]
+outputs:
+  indexed.expt
+  indexed.refl
+  dials.index.log
+  knobs.index.jsonl
+removes (the same stem's, stale):
+  indexed.rflx
+--- stderr

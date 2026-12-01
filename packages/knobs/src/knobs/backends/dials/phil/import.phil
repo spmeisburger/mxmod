@@ -1,0 +1,33 @@
+# The curated parameters of dials.import: what knobs users may set.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30; don't edit
+# by hand except help text. The list is CURATED in programs/import.py.
+geometry {
+  beam {
+    wavelength = None
+      .type = float(allow_none=True)
+      .help = "Override the beam wavelength"
+  }
+  detector {
+    fast_slow_beam_centre = None
+      .type = floats(size_min=2, size_max=3)
+      .help = "Override the beam centre from the image headers. The first two values are the fast and slow pixel coordinate. If the third is supplied it specifies a panel number."
+    distance = None
+      .type = float(allow_none=True)
+      .help = "The detector distance (used when mosflm_beam_centre is set)"
+    panel {
+      trusted_range = None
+        .type = floats(size=2)
+        .help = "Override the panel trusted range: [min-trusted-value, max-trusted-value]"
+    }
+  }
+  scan {
+    oscillation = None
+      .type = floats(size=2)
+      .help = "Override the image oscillation"
+  }
+  goniometer {
+    axis = None
+      .type = floats(size=3)
+      .help = "Override the axis for a single axis goniometer. Equivalent to providing a single 3D vector to 'axes'."
+  }
+}

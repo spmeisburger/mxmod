@@ -1,0 +1,36 @@
+# The parameters of dials.scale that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+physical {
+  absorption_correction = None
+    .type = str
+  absorption_level = None
+    .type = str
+}
+output {
+  log = None
+    .type = str
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+  html = None
+    .type = str
+  json = None
+    .type = str
+}
+anomalous = None
+  .type = str
+cut_data {
+  d_min = None
+    .type = str
+  d_max = None
+    .type = str
+}
+exclude_images = None
+  .type = str
+input {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+}
