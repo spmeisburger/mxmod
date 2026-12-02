@@ -62,18 +62,19 @@ def test_plan_prefix_and_nproc():
     assert ["-j", "4"] == p.args[2:4]
 
 
-def test_space_group_is_advisory():
-    """Applied in part (the known cell's centring): a note; not at all (no known cell): an error."""
+def test_space_group_and_known_cell():
+    """As dials.index's space_group= and unit_cell=: the group imposed, with a known cell or without."""
     p = index.plan(job(space_group="P43"))
-    assert p.errors and "only with a known cell" in p.errors[0]
+    assert not p.errors and not p.notes and p.args[2:4] == ["--space-group", "P43"]
     p = index.plan(job(space_group="P43", known_cell=[89.3, 89.3, 40.2, 90, 90, 90]))
-    assert not p.errors
-    assert p.args[2:6] == ["--known-cell", "89.3,89.3,40.2,90,90,90", "--known-space-group", "P43"]
-    assert "indexes in P 1" in p.notes[0]
+    assert not p.errors and not p.notes
+    assert p.args[2:6] == ["--unit-cell", "89.3,89.3,40.2,90,90,90", "--space-group", "P43"]
 
 
 def test_version_check():
-    assert version_error({"mxi": "1.3.2"}) is None
+    """Exact releases: mxi changes options within a minor version (1.3.5 renamed index's)."""
+    assert version_error({"mxi": "1.3.5"}) is None
+    assert "found 1.3.4" in version_error({"knobs": "0.2", "mxi": "1.3.4"})
     assert "found 1.4.0" in version_error({"knobs": "0.2", "mxi": "1.4.0"})
     assert "isn't on the PATH" in version_error({})
 
@@ -212,13 +213,24 @@ def test_index_job_then_dials_refine(pipeline, tmp_path, monkeypatch):
 
     assert results["pct_indexed_by_image"] == _by_image(*dials_pair(tmp_path, "indexed"), None, None)
     assert main(["refine", "indexed"]) == 0
+    # in the space group, as dials.index space_group=; mxi refine keeps it (constrained)
+    assert main(["--backend", "mxi", "--prefix", "g", "--nproc", "2", "index", "imported", "strong", "--space-group", "P43"]) == 0
+    results = sidecar_read(tmp_path / "g_knobs.index.jsonl").footer["summary"]["results"]
+    assert results["space_group"] == ["P 43"]
+    a, b, c = results["cell"][0][:3]
+    assert a == pytest.approx(b, abs=1e-3) and c < a
+    assert main(["--backend", "mxi", "--prefix", "g", "--nproc", "2", "refine", "g_indexed"]) == 0
+    refined = sidecar_read(tmp_path / "g_knobs.refine.jsonl").footer["summary"]["results"]
+    assert refined["space_group"][0] == "P 43"
+    a, b, _, alpha, beta, gamma = refined["cell"][0]
+    assert a == pytest.approx(b, abs=1e-3) and (alpha, beta, gamma) == pytest.approx((90, 90, 90), abs=1e-3)
 
 
 def test_help_follows_the_backend(capsys):
     """--backend before the command chooses whose help it shows; DIALS's is unchanged after it."""
     assert main(["--backend", "mxi", "index", "--help"]) == 0
     out = capsys.readouterr().out
-    assert "Backend: mxi index." in out and "Backend: mxi " in out and "indexes in P 1" in out
+    assert "Backend: mxi index." in out and "Backend: mxi " in out and "mxi's --unit-cell" in out
     assert "dials.index" not in out
     assert main(["index", "--help"]) == 0
     assert "Backend: dials.index." in capsys.readouterr().out
@@ -452,8 +464,8 @@ def test_refine_follows_shared_models(tmp_path):
     assert grouping([0, 1], (" P 1", " P 1"), static=True) == ([], [])
     flags, notes = grouping([0, 0, 1], (" P 1", " P 1"), static=True)
     assert flags == ["--joint"] and "shares one crystal among all experiments or none" in notes[0]
-    p = refine.plan(refine_job(tmp_path, [0], [" P 4cw"]))  # P 43
-    assert p.notes == ["mxi refine doesn't constrain the cell to the space group (it refines a triclinic cell)"]
+    p = refine.plan(refine_job(tmp_path, [0], [" P 4cw"]))  # P 43: constrained by mxi, as by dials.refine
+    assert p.notes == []
 
 
 class Milestones:

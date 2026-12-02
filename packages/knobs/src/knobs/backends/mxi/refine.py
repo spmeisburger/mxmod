@@ -9,7 +9,7 @@ share a model:
 - otherwise, a beam, detector, goniometer (or, static, a crystal) shared → --joint (one fit, a
   crystal each: mxi shares one crystal among all experiments or none);
 - nothing shared → mxi's default: each sweep apart.
-mxi doesn't constrain the cell to the space group (mxi outstanding #14).
+Each crystal is refined constrained to its space group, as dials.refine does.
 """
 
 from __future__ import annotations
@@ -31,20 +31,17 @@ HELP = [
     "--static, --interval, --no-crystal, --no-detector and --no-beam pass to mxi's options of the "
     "same names; --nproc to -j. Several experiments are refined as dials.refine would: in one fit "
     "where the .expt shares a beam, detector or goniometer (--joint), with one crystal only when static "
-    "and the crystal is shared (--shared-crystal), else each sweep apart. mxi doesn't constrain the "
-    "cell to the space group.",
+    "and the crystal is shared (--shared-crystal), else each sweep apart. Each cell is constrained "
+    "to its crystal's space group.",
 ]
 
 
-def experiments(expt: str) -> tuple[list[dict], list[str]]:
-    """The experiments (each a dict of model indices) and the crystals' Hall symbols, from the
-    .expt's JSON."""
+def experiments(expt: str) -> list[dict]:
+    """The experiments, each a dict of model indices, from the .expt's JSON."""
     try:
-        data = json.loads(Path(expt).read_text())
+        return json.loads(Path(expt).read_text()).get("experiment", [])
     except (OSError, ValueError):
-        return [], []
-    halls = [str(c.get("space_group_hall_symbol", "")).strip() for c in data.get("crystal", [])]
-    return data.get("experiment", []), halls
+        return []
 
 
 def shared(exps: list[dict], model: str) -> bool:
@@ -82,14 +79,12 @@ def plan(job: dict[str, Any]) -> Plan:
     for model in ("crystal", "detector", "beam"):
         if params[f"no_{model}"]:
             p.flag(f"--no-{model}", True, f"--no-{model}")
-    exps, halls = experiments(expt) if expt else ([], [])
+    exps = experiments(expt) if expt else []
     flag, note = grouping(exps, params["static"])
     if flag:
         p.flag(flag, True, "knobs")
     if note:
         p.notes.append(f"{expt}: {note}")
-    if any(h and h != "P 1" for h in halls):
-        p.notes.append("mxi refine doesn't constrain the cell to the space group (it refines a triclinic cell)")
     p.nproc()
     p.via_rflx("refined")
     p.log = p.output(LOG_AS)
