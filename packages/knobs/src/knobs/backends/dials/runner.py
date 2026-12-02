@@ -106,6 +106,8 @@ def prepare(typed: Job) -> tuple[Report, Any, Any]:
                 warnings.append(warning)
 
     plan = module.plan(job)
+    if "reindex_reference" in plan.patches and patches.needs_reindex_reference(found["dials"]):
+        applied.append("reindex_reference")
     if memory is not None:  # recorded with its source, passed to no program: a patch
         plan.note_param("max_memory", memory[0], memory[1])
     errors += plan.errors
@@ -171,6 +173,8 @@ class Dials:
         patches.patch_print_help(self.plan.main.program)
         patches.patch_untrusted(self.plan.untrusted)  # first: it matches image sets by their absolute paths
         patches.patch_relative_paths(options.get("outdir") or ".")
+        if "reindex_reference" in self.applied:
+            patches.patch_reindex_reference()
         # before the program is imported, so a module that binds a wrapped function by name at
         # import gets the wrapper
         c.guard("log patch", capture.patch_log, c)
