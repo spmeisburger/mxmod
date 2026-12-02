@@ -19,6 +19,7 @@ CHANGES_OUTPUTS = {
     "memory_limit": False,
     "expt_untrusted": True,  # each image set's untrusted regions kept in the .expt
     "expt_relative_paths": True,  # image paths written relative to the job's directory
+    "reindex_reference": True,  # a reference in the data's Laue group accepted, compared merged
 }
 # Patches that say when they take effect (FIRED); the others are in effect throughout
 TRACKED = {"print_help", "expt_untrusted", "expt_relative_paths"}
@@ -193,3 +194,25 @@ def patch_relative_paths(job_directory: str) -> None:
         return result
 
     ExperimentList.to_dict = to_dict
+
+
+# The DIALS releases (major.minor) whose dials.reindex refuses a reference in another space group of
+# the data's Laue group: dials/dials pull request 3355, backported (backports/reindex_to_reference.py)
+REINDEX_REFERENCE_UNFIXED = {"3.30"}
+
+
+def needs_reindex_reference(dials_version: str) -> bool:
+    return ".".join(dials_version.split(".")[:2]) in REINDEX_REFERENCE_UNFIXED
+
+
+def patch_reindex_reference() -> None:
+    """dials.reindex against a reference: the comparison from dials/dials pull request 3355 (the
+    Laue groups compared, not the space groups; both data sets merged in the asymmetric unit).
+    Installed where it's looked up: dials.util.reindex binds it by name at import."""
+    from dials.algorithms.symmetry import reindex_to_reference
+    from dials.util import reindex
+
+    from knobs.backends.dials.backports.reindex_to_reference import determine_reindex_operator_against_reference
+
+    reindex_to_reference.determine_reindex_operator_against_reference = determine_reindex_operator_against_reference
+    reindex.determine_reindex_operator_against_reference = determine_reindex_operator_against_reference

@@ -81,6 +81,7 @@ class Plan(mxmod_control.plan.Plan):
         self.also_user: list[mxmod_control.plan.Step] = []  # later steps that take the user's values too (import's sweeps)
         self.temporary: list[str] = []  # written by one step for the next, removed after the job
         self.joined_logs: tuple[str, list[str]] | None = None  # (the log, its parts): joined after the job
+        self.patches: list[str] = []  # the program's own patches this job needs (patches.py)
 
     @property
     def args(self) -> list[str]:

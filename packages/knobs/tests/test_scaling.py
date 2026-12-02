@@ -206,6 +206,26 @@ def test_reindex(scaled, capfd):
 
 
 @pytest.mark.dials
+def test_reindex_reference_in_the_enantiomorph(scaled, capfd):
+    """P 41 data against the P 43 model: the reference's space group for the output, the indexing
+    chosen by the backported comparison (the reindex_reference patch)."""
+    if not PDB.is_file():
+        pytest.skip(f"local test data not found: {PDB}")
+    from cctbx import sgtbx
+
+    cwd = scaled
+    shutil.copy(PDB, cwd / "model.pdb")
+    assert main(["--prefix", "p41", "reindex", "scaled", "--space-group", "P41"]) == 0
+    assert main(["reindex", "p41_reindexed", "--reference", "model.pdb"]) == 0
+    rec = record(cwd, "dials.reindex")
+    assert "space_group=P 43" in rec.header["argv"]
+    assert "reindex_reference" in rec.header["patches"]
+    hall = json.loads((cwd / "reindexed.expt").read_text())["crystal"][0]["space_group_hall_symbol"]
+    assert sgtbx.space_group_info(symbol=f"Hall: {hall}").group() == sgtbx.space_group_info(symbol="P 43").group()
+    assert "N reflections" in (cwd / "dials.reindex.log").read_text()  # the backport's table
+
+
+@pytest.mark.dials
 def test_reindex_warns_on_several_experiments(pipeline, pipeline2, tmp_path, monkeypatch, capfd):
     if not PDB.is_file():
         pytest.skip(f"local test data not found: {PDB}")
