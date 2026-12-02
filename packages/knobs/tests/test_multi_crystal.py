@@ -1,6 +1,7 @@
 """Several crystals combined at symmetry: the inputs decide cosym; knobs
 checks the cells agree; DIALS runs dials.cosym then dials.symmetry (laue_group=None), mxi runs
-mxi combine, mxi symmetry and mxi convert."""
+mxi combine (a pair without its .rflx converted first), mxi symmetry and mxi convert. mxi scale joins
+several data sets the same way (no cosym)."""
 
 from mxmod_control.sidecar import read as sidecar_read
 import json
@@ -14,6 +15,7 @@ from knobs.commands import COMMANDS
 from knobs.inputs import resolve
 
 SYMMETRY = COMMANDS["symmetry"]
+SCALE = COMMANDS["scale"]
 
 
 def expt(path, cell=(88.4, 88.4, 39.9), crystals=1):
@@ -40,7 +42,7 @@ def test_several_stems_resolve_each_on_its_own(tmp_path):
     assert mxi.experiments == ["A_integrated.expt", "B_integrated.expt"]  # beside them, for the checks
     (tmp_path / "B_integrated.rflx").unlink()
     mixed = resolve(SYMMETRY, ["A_integrated", "B_integrated"], tmp_path, "mxi")
-    assert mixed.rflx == ["A_integrated.rflx"] and "B_integrated.expt" in mixed.experiments  # the plan refuses it
+    assert mixed.rflx == ["A_integrated.rflx"] and "B_integrated.expt" in mixed.experiments  # the plan converts it
 
 
 def test_cells_compared(tmp_path):
@@ -53,13 +55,17 @@ def test_cells_compared(tmp_path):
     assert cells.mismatched(["a.expt", "missing.expt"], tmp_path) == []  # unreadable: the backend's checks apply
 
 
-def mxi_job(*stems, inputs):
+def mxi_job(*stems, inputs, command="symmetry"):
+    params = {"max_delta": None, "report": False}
+    if command == "scale":
+        params = {"report": False, "d_min": None, "d_max": None, "anomalous": False, "exclude": [], "absorption_level": None,
+                  "no_absorption": False, "two_theta_refine": True}  # fmt: skip
     return {
-        "command": "symmetry",
-        "params": {"max_delta": None, "report": False},
+        "command": command,
+        "params": params,
         "given": [],
         "inputs": inputs,
-        "options": {"prefix": None, "outdir": None, "nproc": None, "rflx": None},
+        "options": {"prefix": None, "outdir": None, "nproc": 4, "rflx": None},
         "backend_args": [],
     }
 
@@ -72,14 +78,16 @@ def test_mxi_combines_several_crystals(tmp_path, monkeypatch):
     p = symmetry.plan(mxi_job(inputs=resolve(SYMMETRY, ["A_integrated", "B_integrated"], tmp_path, "mxi").__dict__))
     assert not p.errors
     assert [s.program for s in p.steps] == ["mxi combine", "mxi symmetry", "mxi convert"] and p.main_index == 1
-    assert p.steps[0].words() == ["A_integrated.rflx", "B_integrated.rflx", "-o", "mxi.combined.rflx"]
+    assert p.steps[0].words() == ["A_integrated.rflx", "B_integrated.rflx", "-o", "mxi.combined.rflx", "-j", "4"]
     assert p.main.words()[0] == "mxi.combined.rflx" and "--no-cosym" not in p.main.words()  # several crystals: cosym
     assert "mxi.combined.rflx" in p.transient() and "mxi.combined.rflx" not in p.outputs
     one = symmetry.plan(mxi_job(inputs=resolve(SYMMETRY, ["A_integrated"], tmp_path, "mxi").__dict__))
     assert "--no-cosym" in one.main.words() and one.combine is None  # one sample: pooled as it is
 
 
-def test_mxi_refuses_what_combine_cant_join(tmp_path, monkeypatch):
+def test_mxi_converts_a_pair_before_combining(tmp_path, monkeypatch):
+    """A stem with only the pair (integrated by DIALS, or reindexed) is converted to a .rflx for mxi
+    combine, in the order given; a crystal in another directory is taken as it is."""
     from knobs.backends.mxi import symmetry
 
     monkeypatch.chdir(tmp_path)
@@ -88,9 +96,40 @@ def test_mxi_refuses_what_combine_cant_join(tmp_path, monkeypatch):
     (tmp_path / "C").mkdir()
     crystals(tmp_path / "C", "integrated")
     inputs = resolve(SYMMETRY, ["A_integrated", "B_integrated", "C/integrated"], tmp_path, "mxi").__dict__
-    errors = symmetry.plan(mxi_job(inputs=inputs)).errors
-    assert any(e.startswith("B_integrated.expt: a DIALS pair; mxi combine joins mxi's own files") for e in errors)
-    assert not any(e.startswith("C/") for e in errors)  # another directory: its image paths rewritten after combine
+    p = symmetry.plan(mxi_job(inputs=inputs))
+    assert not p.errors
+    assert [s.program for s in p.steps] == ["mxi convert", "mxi combine", "mxi symmetry", "mxi convert"]
+    assert p.steps[0].words() == ["B_integrated.expt", "B_integrated.refl", "-o", "mxi.converted.2.rflx", "-j", "4"]
+    assert p.combine.words()[:3] == ["A_integrated.rflx", "mxi.converted.2.rflx", "C/integrated.rflx"]
+    assert {"mxi.converted.2.rflx", "mxi.combined.rflx"} <= set(p.transient()) and "mxi.converted.2.rflx" not in p.outputs
+    assert p.files_read == ["A_integrated.rflx", "B_integrated.expt", "B_integrated.refl", "C/integrated.rflx"]
+
+
+def test_mxi_scale_joins_several_data_sets(tmp_path, monkeypatch):
+    """Data sets already in one setting (reindexed: DIALS pairs) joined for mxi scale, no cosym;
+    their cells checked; one data set read as it is."""
+    from knobs.backends.mxi import scale
+
+    monkeypatch.chdir(tmp_path)
+    crystals(tmp_path, "A_reindexed", "B_reindexed", rflx=False)
+    inputs = resolve(SCALE, ["A_reindexed", "B_reindexed"], tmp_path, "mxi").__dict__
+    p = scale.plan(mxi_job(inputs=inputs, command="scale"))
+    assert not p.errors
+    assert [s.program for s in p.steps] == ["mxi convert", "mxi convert", "mxi combine", "mxi scale", "mxi convert"]
+    assert p.main.words()[0] == "mxi.combined.rflx"
+    crystals(tmp_path, "A_reindexed", "D_reindexed", rflx=False, cell=(92.8, 88.4, 39.9))  # D's differs
+    inputs = resolve(SCALE, ["A_reindexed", "D_reindexed"], tmp_path, "mxi").__dict__
+    assert any("its cell differs from A_reindexed.expt's by 5%" in e for e in scale.plan(mxi_job(inputs=inputs, command="scale")).errors)
+    expt(tmp_path / "E_reindexed.expt")  # another space group: refused, as dials.scale refuses it
+    data = json.loads((tmp_path / "E_reindexed.expt").read_text())
+    data["crystal"][0]["space_group_hall_symbol"] = " P 4w"
+    (tmp_path / "E_reindexed.expt").write_text(json.dumps(data))
+    (tmp_path / "E_reindexed.refl").write_bytes(b"refl")
+    inputs = resolve(SCALE, ["A_reindexed", "E_reindexed"], tmp_path, "mxi").__dict__
+    (error,) = scale.plan(mxi_job(inputs=inputs, command="scale")).errors
+    assert error.startswith("E_reindexed.expt: in space group Hall 'P 4w', A_reindexed.expt in 'P 1'")
+    one = scale.plan(mxi_job(inputs=resolve(SCALE, ["A_reindexed"], tmp_path, "mxi").__dict__, command="scale"))
+    assert one.combine is None and one.main.words()[:2] == ["A_reindexed.expt", "A_reindexed.refl"]
 
 
 def test_mxi_refuses_crystals_whose_cells_differ(tmp_path, monkeypatch):
@@ -168,3 +207,26 @@ def test_mxi_symmetry_of_two_crystals(mac1_h5, tmp_path, monkeypatch):
     assert {"action": "output", "paths": [], "into": "mxi.symmetry.log", "how": "prepend"} in rec.steps[0]["actions"]
     assert {"action": "move", "paths": ["mxi_symmetry.log"], "into": "mxi.symmetry.log"} in rec.steps[1]["actions"]
     assert rec.footer["actions"] == [{"action": "remove", "paths": ["mxi.combined.rflx"]}]
+    # B as a DIALS pair only (as integrated by DIALS, or reindexed): converted first
+    for ext in ("expt", "refl"):
+        shutil.copy(tmp_path / f"B_integrated.{ext}", tmp_path / f"P_integrated.{ext}")
+    assert main(["--backend", "mxi", "--prefix", "p", "symmetry", "A_integrated", "P_integrated"]) == 0
+    rec = sidecar_read(tmp_path / "p_knobs.symmetry.jsonl")
+    assert rec.status == "ok" and [p["backend"] for p in rec.plan] == ["mxi convert", "mxi combine", "mxi symmetry", "mxi convert"]
+    assert rec.footer["actions"] == [{"action": "remove", "paths": [f]} for f in ("p_mxi.converted.2.rflx", "p_mxi.combined.rflx")]
+    log = (tmp_path / "p_mxi.symmetry.log").read_text()
+    assert log.startswith("--- mxi convert P_integrated.expt P_integrated.refl") and "--- mxi combine A_integrated.rflx" in log
+    # mxi scale on two symmetrized sets, A's as mxi's file and C's (A's images again, imported anew)
+    # as a pair only, joined the same way. (B's 4° alone has no observations mxi scale can fit.)
+    axis = "geometry.goniometer.axis=-1,0,0"
+    assert main(["--prefix", "C", "import", f"h5/{mac1_h5.name}", "--image-range", "1,40", "--phil", axis]) == 0
+    for step in (["find_spots", "C_imported"], ["index", "C_strong"], ["refine", "C_indexed"], ["integrate", "C_refined"]):
+        assert main(["--backend", "mxi", "--prefix", "C", "--nproc", "4", *step]) == 0, step
+    for name in ("A", "C"):
+        assert main(["--backend", "mxi", "--prefix", name, "symmetry", f"{name}_integrated"]) == 0
+    (tmp_path / "C_symmetrized.rflx").unlink()
+    assert main(["--backend", "mxi", "--prefix", "s", "scale", "A_symmetrized", "C_symmetrized"]) == 0
+    rec = sidecar_read(tmp_path / "s_knobs.scale.jsonl")
+    assert rec.status == "ok" and [p["backend"] for p in rec.plan] == ["mxi convert", "mxi combine", "mxi scale", "mxi convert"]
+    assert "table1" in rec.footer["summary"]["results"] and len(rec.footer["experiments"]) == 2
+    assert not list(tmp_path.glob("*mxi.co*.rflx"))

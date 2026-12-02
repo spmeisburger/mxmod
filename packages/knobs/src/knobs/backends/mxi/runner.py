@@ -217,18 +217,20 @@ class Mxi:
         pass
 
     def run_step(self, step: Step, c: Events) -> Outcome:
-        from knobs.backends.mxi.plan import CONVERT_LOG
+        from knobs.backends.mxi.plan import COMBINE_LOG, CONVERT_LOG
 
         plan = self.plan
-        if step is plan.combine:  # its lines kept for the program's log (one job, one log)
-            from knobs.backends.mxi.symmetry import COMBINE_LOG
-
-            rc, error = stream([self.path, *step.argv()[1:]], plan.combine_lines.append)
-            if os.path.exists(COMBINE_LOG):
-                os.remove(COMBINE_LOG)
-                c.action("remove", [COMBINE_LOG])
+        joining = {id(s): out for s, out in plan.joining}
+        if id(step) in joining:  # mxi convert or combine before the program: lines kept for its log
+            printed: list[str] = []
+            plan.before_lines.append((step, printed))
+            rc, error = stream([self.path, *step.argv()[1:]], printed.append)
+            fixed = COMBINE_LOG if step is plan.combine else CONVERT_LOG
+            if os.path.exists(fixed):
+                os.remove(fixed)
+                c.action("remove", [fixed])
             c.action("output", into=plan.log, how="prepend")  # once the program's log is there
-            return self._rewrite(c, Outcome(rc, "interrupted" if rc == 130 else error), plan.combined, step)
+            return self._rewrite(c, Outcome(rc, "interrupted" if rc == 130 else error), joining[id(step)], step)
         if step is plan.convert:
             lines: list[str] = []
             rc, error = stream([self.path, *step.argv()[1:]], lines.append)
@@ -250,11 +252,15 @@ class Mxi:
             if os.path.exists(self.module.LOG):
                 os.replace(self.module.LOG, plan.log)
                 c.action("move", [self.module.LOG], into=plan.log)
-                if plan.combine is not None:  # what combine printed, before the program's own
+                if plan.before_lines:  # what the steps before it printed, before the program's own
                     with open(plan.log) as f:
                         own = f.read()
+                    before = "".join(
+                        f"--- {s.program} " + " ".join(s.words()) + "\n" + "\n".join(lines[1:]).strip("\n") + "\n\n"
+                        for s, lines in plan.before_lines
+                    )
                     with open(plan.log, "w") as f:
-                        f.write("--- mxi combine " + " ".join(plan.combine.words()) + "\n" + "\n".join(plan.combine_lines[1:]).strip("\n") + "\n\n" + own)
+                        f.write(before + own)
         outcome = Outcome(rc, "interrupted" if rc == 130 else error)
         return self._rewrite(c, outcome, plan.rflx, step) if plan.convert is not None and step is plan.main else outcome
 
@@ -276,7 +282,7 @@ class Mxi:
 
     def results(self, step: Step, c: Events, outcome: Outcome) -> None:
         plan, module = self.plan, self.module
-        if outcome.rc != 0 or step is plan.combine:
+        if outcome.rc != 0 or any(step is s for s, _ in plan.joining):
             return
         if step is plan.convert:
             if plan.options.get("rflx") is False and os.path.exists(plan.rflx):
@@ -293,9 +299,10 @@ class Mxi:
             c.result(results)
 
     def finish(self, c: Events, rc: int) -> Ending:
-        if self.plan.combined and os.path.exists(self.plan.combined):
-            os.remove(self.plan.combined)  # combine's output: an intermediate, not the job's
-            c.action("remove", [self.plan.combined])
+        for _, out in self.plan.joining:  # intermediates, not the job's
+            if os.path.exists(out):
+                os.remove(out)
+                c.action("remove", [out])
         return Ending(patches=[paths.PATCH] if self.rewritten else [])
 
     def hint(self, text: str) -> str | None:

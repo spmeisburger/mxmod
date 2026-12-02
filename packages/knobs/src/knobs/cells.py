@@ -59,3 +59,26 @@ def mismatched(expts: list[str], cwd: Path, tolerance: float = TOLERANCE) -> lis
                 "crystals combined must be of one form, indexed in comparable settings"
             )
     return errors
+
+
+def space_group(expt: Path) -> str | None:
+    """The first crystal's space group, as its Hall symbol (one setting, one symbol); None if unreadable."""
+    try:
+        crystals = json.loads(expt.read_text()).get("crystal", [])
+        return crystals[0]["space_group_hall_symbol"].strip() if crystals else None
+    except (OSError, ValueError, KeyError, AttributeError):
+        return None
+
+
+def other_space_groups(expts: list[str], cwd: Path) -> list[str]:
+    """Refusals for inputs whose space group (and setting) differs from the first input's, as
+    dials.scale refuses them; [] where they agree or can't be read."""
+    first = space_group(cwd / expts[0]) if expts else None
+    if first is None:
+        return []
+    return [
+        f"{expt}: in space group Hall '{group}', {expts[0]} in '{first}'; data sets scaled together must be "
+        "in one space group and setting: reindex them (--space-group, or --reference), or run symmetry on them together"
+        for expt in expts[1:]
+        if (group := space_group(cwd / expt)) is not None and group != first
+    ]

@@ -1,7 +1,9 @@
 """mxi scale: the plan, and the results from its summary and .rflx.
 
-mxi scale reads one DIALS pair (never the images): more than one data set is refused (mxi joins
-data sets in its own files, `mxi combine`). It always refines the cell against
+mxi scale reads one DIALS pair or .rflx (never the images). Several data sets, already in one
+setting (each reindexed against a reference, say), are joined into one file first (Plan.join: mxi
+combine, a pair without a .rflx converted first), their cells and space groups checked to agree
+(cells.py; dials.scale refuses differing space groups too); no cosym (symmetry does that). It always refines the cell against
 2θ, printing it with esds, but doesn't write it into scaled.expt (dials.two_theta_refine does): so
 --two-theta-refine and --no-two-theta-refine each get a note. No HTML report. Table 1 and the
 scale curves come from mxi's summary and scaling model (no DIALS).
@@ -9,8 +11,10 @@ scale curves come from mxi's summary and scaling model (no DIALS).
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
+from knobs import cells
 from knobs.backends.mxi.plan import Plan
 
 PROGRAM = "mxi scale"
@@ -20,8 +24,9 @@ LOG_AS = "mxi.scale.log"
 CC_HALF_LIMIT = 0.3  # mxi's --cc-half-limit default, as DIALS's: knobs doesn't set it
 
 HELP = [
-    "With mxi (a prototype): one DIALS pair goes to mxi scale, which never opens the images; more "
-    "than one data set is refused.",
+    "With mxi (a prototype): the DIALS pair goes to mxi scale, which never opens the images. Several "
+    "data sets in one setting are joined first by mxi combine (a pair without its .rflx converted "
+    "first); no cosym: bring them to one setting with symmetry or reindex.",
     "--d-min, --d-max, --anomalous, --exclude, --absorption-level and --no-absorption pass to mxi's "
     "options of the same names; --nproc to -j. mxi always refines the cell against 2θ but keeps it "
     "out of scaled.expt (recorded, not written): --two-theta-refine and --no-two-theta-refine get a "
@@ -32,10 +37,10 @@ HELP = [
 def plan(job: dict[str, Any]) -> Plan:
     p = Plan(job, PROGRAM)
     params, given = job["params"], job["given"]
-    p.read()
-    n = 1 if job["inputs"].get("rflx") else len(job["inputs"]["experiments"])
-    if n > 1:
-        p.errors.append(f"mxi scale takes one data set; got {n}. Scale several with the DIALS backend")
+    if p.join():
+        p.errors += cells.mismatched(p.joined, Path.cwd()) + cells.other_space_groups(p.joined, Path.cwd())
+    else:
+        p.read()
     if params["report"]:
         p.errors.append("--report: mxi scale writes no report; leave it out, or use the DIALS backend")
     p.given("--d-min", params["d_min"], "d_min", lambda v: f"{v:g}")

@@ -4,10 +4,9 @@ mxi symmetry reads the DIALS pair or its .rflx (never the images): it scores the
 elements and subgroups (as dials.symmetry does) and chooses a space group by the absences.
 - One input is one sample: a crystal's sweeps pooled as they are, as
   dials.symmetry does (--no-cosym, always).
-- Several inputs are several crystals: `mxi combine` joins their .rflx files (a knobs-owned
-  intermediate, removed after the job), then mxi symmetry brings them to one setting (cosym) and
-  goes on as for one. knobs checks their cells agree first (cells.py), and refuses a stem with no
-  .rflx (mxi combine reads only its own files).
+- Several inputs are several crystals: joined into one file (Plan.join: mxi combine, a pair
+  without a .rflx converted first), then mxi symmetry brings them to one setting (cosym) and goes on
+  as for one. knobs checks their cells agree first (cells.py).
 No HTML report.
 """
 
@@ -18,51 +17,28 @@ from pathlib import Path
 from typing import Any
 
 from knobs import cells
-from mxmod_control.outputs import place
-from mxmod_control.plan import INPUT
 from knobs.backends.mxi.plan import Plan
 
 PROGRAM = "mxi symmetry"
 HONOURS = {"rflx"}  # beyond what every mxi program honours (backends/mxi/__init__.py)
 LOG = "mxi_symmetry.log"  # mxi's fixed log name, in the working directory: moved to the planned name
 LOG_AS = "mxi.symmetry.log"
-COMBINE_LOG = "mxi_combine.log"  # mxi combine's fixed log: its lines go into the job's log instead
 
 HELP = [
     "With mxi (a prototype): the DIALS pair goes to mxi symmetry, which never opens the images.",
     "--max-delta passes to mxi's option of the same name; --nproc to -j. One input is one sample: "
     "its sweeps are pooled as they are, as dials.symmetry does (--no-cosym). Several inputs are "
-    "several crystals: mxi combine joins their .rflx files, and mxi symmetry brings them to one "
-    "setting (cosym) first. mxi writes no report: "
+    "several crystals: mxi combine joins them (a pair without its .rflx converted first), and mxi "
+    "symmetry brings them to one setting (cosym) first. mxi writes no report: "
     "--report is refused.",
 ]
 
 
 def plan(job: dict[str, Any]) -> Plan:
     p = Plan(job, PROGRAM)
-    params, given = job["params"], job["inputs"]
-    rflx = list(given.get("rflx") or [])
-    with_rflx = {r[: -len(".rflx")] for r in rflx}
-    pairs_only = [e for e in given["experiments"] if e[: -len(".expt")] not in with_rflx]
-    if len(rflx) + len(pairs_only) > 1:  # several crystals: combined first, then cosym
-        p.errors += [
-            f"{e}: a DIALS pair; mxi combine joins mxi's own files (.rflx): process the crystal with mxi, "
-            "or use the DIALS backend"
-            for e in pairs_only
-        ]
-        p.errors += cells.mismatched([r[: -len(".rflx")] + ".expt" for r in rflx], Path.cwd())
-        p.combined = place("mxi.combined.rflx", p.options.get("prefix"), p.options.get("outdir"))
-        combine = p.before("mxi combine", rflx)
-        for r in rflx:
-            combine.arg(r, role=INPUT)
-        combine.arg("-o", p.combined)
-        if p.options.get("nproc") is not None:
-            combine.arg("-j", str(p.options["nproc"]))
-        combine.transient += [p.combined, COMBINE_LOG]
-        p.combine = combine
-        p.files_read = rflx
-        p.main.inputs = [p.combined]
-        p.arg(p.combined)
+    params = job["params"]
+    if p.join():  # several crystals: joined, then cosym
+        p.errors += cells.mismatched(p.joined, Path.cwd())
     else:
         p.read()
     if params["report"]:

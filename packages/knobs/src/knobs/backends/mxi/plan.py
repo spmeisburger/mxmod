@@ -1,6 +1,7 @@
 """An mxi program's plan: its command line, the parameters with their sources, inputs, outputs, and
 what can't be done (errors) or is done only in part (notes).
-A step that writes its .rflx is followed by `mxi convert`, a step of its own, writing the pair."""
+A step that writes its .rflx is followed by `mxi convert`, a step of its own, writing the pair.
+Several data sets (symmetry, scale) are joined first (Plan.join)."""
 
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from mxmod_control.plan import INPUT, Step
 from knobs.options import DETECTED
 
 CONVERT_LOG = "mxi_convert.log"  # mxi convert's fixed log: its lines go into the job's log instead
+COMBINE_LOG = "mxi_combine.log"  # mxi combine's, likewise
 
 
 class Plan(mxmod_control.plan.Plan):
@@ -19,9 +21,11 @@ class Plan(mxmod_control.plan.Plan):
         super().__init__(job, program)
         self.log = ""
         self.convert: Step | None = None  # mxi convert, run after the program
-        self.combine: Step | None = None  # mxi combine, run before it (several inputs: symmetry)
-        self.combined = ""  # combine's output, the program's input: removed after the job
-        self.combine_lines: list[str] = []  # what combine printed: into the program's log
+        self.joining: list[tuple[Step, str]] = []  # run before it (Plan.join), each with the .rflx it writes
+        self.combine: Step | None = None  # mxi combine, the last of them
+        self.combined = ""  # combine's output, the program's input
+        self.joined: list[str] = []  # the data sets' .expt files, for the checks that read them
+        self.before_lines: list[tuple[Step, list[str]]] = []  # what they printed: into the program's log
         self.rflx = ""  # the step's .rflx; removed after the conversion with --no-rflx
         self.summary_json = ""  # mxi.<program>.json, written after the conversion
         self.summary: dict | None = None  # the step's summary, read from its .rflx
@@ -57,6 +61,60 @@ class Plan(mxmod_control.plan.Plan):
             self.arg(f)
         return (given["experiments"] or [None])[0]
 
+    def _threads(self) -> str:
+        from mxmod_control import machine
+
+        nproc = self.options.get("nproc")
+        return str(nproc if nproc is not None else machine.available()[0])
+
+    def join(self) -> bool:
+        """Several data sets in, one file for the program: `mxi combine` joins their .rflx files, a
+        pair without one converted first (`mxi convert`: combine reads only mxi's own files). The
+        converted files and the combined one are intermediates, removed after the job. False, with
+        nothing planned, for one data set."""
+        given = self.job["inputs"]
+        own = {r[: -len(".rflx")]: r for r in given.get("rflx") or []}
+        reflections = {r[: -len(".refl")]: r for r in given["reflections"]}
+        sets: list[tuple[str | None, str | None, str | None]] = []  # (.expt, .rflx, .refl)
+        for e in given["experiments"]:
+            stem = e[: -len(".expt")]
+            sets.append((e, own.pop(stem), None) if stem in own else (e, None, reflections.get(stem)))
+        sets += [(None, r, None) for r in own.values()]
+        if len(sets) < 2:
+            return False
+        prefix, outdir = self.options.get("prefix"), self.options.get("outdir")
+        files = []
+        for i, (expt, rflx, refl) in enumerate(sets):
+            if rflx:
+                files.append(rflx)
+                continue
+            if expt is None or refl is None:
+                self.errors.append(f"{expt}: no reflections beside it to convert for mxi combine; name the pair")
+                continue
+            out = place(f"mxi.converted.{i + 1}.rflx", prefix, outdir)
+            convert = self.before("mxi convert", [expt, refl])
+            convert.arg(expt, role=INPUT)
+            convert.arg(refl, role=INPUT)
+            convert.arg("-o", out)
+            convert.arg("-j", self._threads())
+            convert.transient += [out, CONVERT_LOG]
+            self.joining.append((convert, out))
+            files.append(out)
+        self.combined = place("mxi.combined.rflx", prefix, outdir)
+        combine = self.before("mxi combine", files)
+        for f in files:
+            combine.arg(f, role=INPUT)
+        combine.arg("-o", self.combined)
+        combine.arg("-j", self._threads())
+        combine.transient += [self.combined, COMBINE_LOG]
+        self.joining.append((combine, self.combined))
+        self.combine = combine
+        self.joined = [e for e, _, _ in sets if e]
+        self.files_read = [f for e, rflx, refl in sets for f in ([rflx] if rflx else [e, refl]) if f]
+        self.main.inputs = [self.combined]
+        self.arg(self.combined)
+        return True
+
     def nproc(self) -> None:
         """--nproc, else the cores this job may use (machine.available): mxi counts only its CPU
         affinity, so a container's quota (docker --cpus) would have it start a thread per host core."""
@@ -83,12 +141,7 @@ class Plan(mxmod_control.plan.Plan):
         convert.arg(self.rflx, role=INPUT)
         convert.arg("--output-expt", expt)
         convert.arg("--output-refl", refl)
-        if self.options.get("nproc") is not None:
-            convert.arg("-j", str(self.options["nproc"]))
-        else:
-            from mxmod_control import machine
-
-            convert.arg("-j", str(machine.available()[0]))
+        convert.arg("-j", self._threads())
         convert.transient.append(CONVERT_LOG)
         self.steps.append(convert)
         self.convert = convert
