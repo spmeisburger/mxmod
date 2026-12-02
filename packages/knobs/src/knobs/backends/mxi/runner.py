@@ -21,10 +21,10 @@ from typing import Any
 
 from mxmod_control.plan import Step
 from knobs.options import honour
-from mxmod_control.protocol import Channel, Job, Report
+from mxmod_control.protocol import Channel, Job, PatchUse, Report
 from mxmod_control.executor import Ending, Outcome
 from mxmod_control.events import Events
-from knobs.backends.mxi import CHECKED_VERSIONS, HONOURS, WHY, export, find_spots, index, integrate, refine, scale, symmetry
+from knobs.backends.mxi import CHECKED_VERSIONS, HONOURS, WHY, export, find_spots, index, integrate, paths, refine, scale, symmetry
 from knobs import request
 
 PROGRAMS = {
@@ -160,9 +160,11 @@ def prepare(typed: Job) -> tuple[Report, Any, Any]:
         plan.summary_json = plan.output(f"mxi.{module.PROGRAM.split()[1]}.json")
     plan.main.transient.insert(0, module.LOG)  # written during the run and moved: one already there is overwritten
     # an option the program doesn't honour is a note, or an error if it would change the results
-    # (--outdir: mxi copies relative image paths through as written)
     notes, errors = honour(job, HONOURS | module.HONOURS, module.PROGRAM, WHY)
     errors, notes = plan.errors + errors, plan.notes + notes
+    rewrites = paths.applies(found.get("mxi"))
+    if rewrites and getattr(module, "READS_IMAGES", False):
+        errors += [e for f in paths.experiments_input(plan.main.inputs) if (e := paths.elsewhere(f, module.PROGRAM))]
     given = job["inputs"]
     if len(given.get("rflx") or []) == 1 and given["experiments"] and given["reflections"]:
         # a stem with both: mxi prefers its own file (inputs.py); say so, and how to read the pair
@@ -181,6 +183,7 @@ def prepare(typed: Job) -> tuple[Report, Any, Any]:
         versions=found,
         notes=notes,
         errors=errors,
+        patches=[paths.PATCH] if rewrites and plan.convert else [],
     )
     return report, module, plan
 
@@ -197,11 +200,14 @@ class Mxi:
         self.module: Any = None
         self.job: dict[str, Any] = {}
         self.path = ""
+        self.rewrites = False  # image paths in each .rflx written made relative to it (paths.py)
+        self.rewritten = False
 
     def prepare(self, job: Job) -> Report:
         self.job = request.view(job)
         self.path = shutil.which("mxi") or ""
         report, self.module, self.plan = prepare(job)
+        self.rewrites = paths.PATCH in report.patches
         return report
 
     def events(self, channel: Channel) -> Events:
@@ -222,7 +228,7 @@ class Mxi:
                 os.remove(COMBINE_LOG)
                 c.action("remove", [COMBINE_LOG])
             c.action("output", into=plan.log, how="prepend")  # once the program's log is there
-            return Outcome(rc, "interrupted" if rc == 130 else error)
+            return self._rewrite(c, Outcome(rc, "interrupted" if rc == 130 else error), plan.combined, step)
         if step is plan.convert:
             lines: list[str] = []
             rc, error = stream([self.path, *step.argv()[1:]], lines.append)
@@ -249,7 +255,24 @@ class Mxi:
                         own = f.read()
                     with open(plan.log, "w") as f:
                         f.write("--- mxi combine " + " ".join(plan.combine.words()) + "\n" + "\n".join(plan.combine_lines[1:]).strip("\n") + "\n\n" + own)
-        return Outcome(rc, "interrupted" if rc == 130 else error)
+        outcome = Outcome(rc, "interrupted" if rc == 130 else error)
+        return self._rewrite(c, outcome, plan.rflx, step) if plan.convert is not None and step is plan.main else outcome
+
+    def _rewrite(self, c: Events, outcome: Outcome, rflx: str, step: Step) -> Outcome:
+        """After a program that wrote a .rflx: its image paths made relative to it (paths.py), before
+        mxi convert or the next program reads it."""
+        if not self.rewrites:
+            return outcome
+        fired = False
+        if outcome.rc == 0:
+            try:
+                fired = paths.rewrite(rflx, paths.experiments_input(step.inputs))
+            except (OSError, ValueError) as e:
+                return Outcome(1, f"image paths in {rflx}: {e}", patches=[PatchUse(paths.PATCH, True, False)])
+            if fired:
+                self.rewritten = True
+                c.action("rewrite", [rflx], how="image paths made relative to its directory")
+        return Outcome(outcome.rc, outcome.error, patches=[PatchUse(paths.PATCH, True, fired)])
 
     def results(self, step: Step, c: Events, outcome: Outcome) -> None:
         plan, module = self.plan, self.module
@@ -273,7 +296,7 @@ class Mxi:
         if self.plan.combined and os.path.exists(self.plan.combined):
             os.remove(self.plan.combined)  # combine's output: an intermediate, not the job's
             c.action("remove", [self.plan.combined])
-        return Ending()
+        return Ending(patches=[paths.PATCH] if self.rewritten else [])
 
     def hint(self, text: str) -> str | None:
         return None

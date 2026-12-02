@@ -16,6 +16,7 @@ from typing import Any
 from knobs.backends.mxi.plan import Plan
 
 PROGRAM = "mxi find"
+READS_IMAGES = True  # inputs elsewhere with relative image paths refused (paths.py)
 HONOURS = {"rflx", "verbose"}  # beyond what every mxi program honours (backends/mxi/__init__.py)
 LOG = "mxi_find.log"  # mxi's fixed log name, in the working directory: moved to the planned name
 LOG_AS = "mxi.find.log"

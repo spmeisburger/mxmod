@@ -157,7 +157,9 @@ def patch_relative_paths(job_directory: str) -> None:
     """Image paths keep the form the user gave, patched inside dxtbx.
 
     Read side: dxtbx resolves every path it reads from an .expt through `resolve_path`, which makes
-    a stored relative path absolute. The wrapper remembers the paths that were stored absolute.
+    a stored relative path absolute, but returns it as stored where nothing is found there (images
+    not present): it would then be taken from the working directory. The wrapper resolves it against
+    the .expt's directory either way, and remembers the paths that were stored absolute.
 
     Write side: dxtbx's `ExperimentList.to_dict` writes the in-memory paths (all absolute after
     reading; `abspath` explicitly for mask, gain, pedestal, dx, dy). The wrapper writes those
@@ -176,8 +178,13 @@ def patch_relative_paths(job_directory: str) -> None:
 
     def resolve_path(path, directory=None):
         result = original_resolve(path, directory=directory)
-        if path and result and os.path.isabs(os.path.expanduser(os.path.expandvars(path))):
+        if not path or not result or "://" in path:
+            return result
+        expanded = os.path.expanduser(os.path.expandvars(path))
+        if os.path.isabs(expanded):
             KEEP_ABSOLUTE.add(os.path.abspath(result))
+        elif result == path and directory:
+            result = os.path.abspath(os.path.join(directory, expanded))
         return result
 
     for name in RESOLVE_PATH_MODULES:
