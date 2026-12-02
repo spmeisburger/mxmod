@@ -1,7 +1,7 @@
 exit 0
 --- stdout
 backend command line:
-  mxi combine A_integrated.rflx B_integrated.rflx -o mxi.combined.rflx
+  mxi combine A_integrated.rflx B_integrated.rflx -o mxi.combined.rflx -j 8
   then: mxi symmetry mxi.combined.rflx -j 8 -o symmetrized.rflx
   then: mxi convert symmetrized.rflx --output-expt symmetrized.expt --output-refl symmetrized.refl -j 8
 inputs:

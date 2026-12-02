@@ -673,7 +673,8 @@ def test_scale_plan():
     assert p.notes == ["mxi scale's 2θ cell isn't written to scaled.expt (kept as results.cell_refined)"]  # the default
     p = scale.plan(scale_job(two_theta_refine=False))
     assert p.notes == ["--no-two-theta-refine: mxi scale always refines the cell against 2θ"]
-    assert scale.plan(scale_job(n=2)).errors == ["mxi scale takes one data set; got 2. Scale several with the DIALS backend"]
+    two = scale.plan(scale_job(n=2))  # joined first (test_multi_crystal.py)
+    assert not two.errors and two.main.words()[0] == "mxi.combined.rflx"
     assert scale.plan(scale_job(report=True)).errors == ["--report: mxi scale writes no report; leave it out, or use the DIALS backend"]
 
 

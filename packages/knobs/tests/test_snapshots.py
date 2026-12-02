@@ -64,6 +64,7 @@ DRY_RUNS = [
     ("symmetry", ["symmetry", "integrated"]),
     ("symmetry-crystals", ["symmetry", "A_integrated", "B_integrated"]),  # several crystals: cosym first
     ("scale", ["scale", "symmetrized"]),
+    ("scale-crystals", ["scale", "A_integrated", "B_integrated"]),  # several data sets: joined first with mxi
     ("scale-no-two-theta", ["scale", "symmetrized", "--no-two-theta-refine", "--d-min", "1.5"]),
     ("merge", ["merge", "scaled"]),
     ("export", ["export", "scaled"]),
