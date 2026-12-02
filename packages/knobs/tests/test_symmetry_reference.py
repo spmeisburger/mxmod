@@ -194,6 +194,7 @@ def test_dials_symmetry_with_reference(pipeline, tmp_path, monkeypatch):
     assert ref["file"] == "model.pdb" and ref["space_group"] == "P 43" and ref["reindex"] in ("h,k,l", "h,-k,-l")
     assert ref["cc"] > 0.5
     assert (tmp_path / "dials.reindex.log").is_file() and (tmp_path / "dials.symmetry.log").is_file()
+    assert not any("replaced" in str(w) for w in rec.footer["warnings"])  # P 4 (no screw seen) to P 43: no warning
     assert "results.reference" in rec.steps[1]["results"]
 
 
@@ -226,3 +227,35 @@ def test_mxi_symmetry_with_reference(pipeline, tmp_path, monkeypatch):
     assert r["space_group"] == ["P 43"]
     ref = r["reference"]
     assert ref["file"] == "model.pdb" and ref["space_group"] == "P 43" and ref["cc"] > 0.5
+
+
+@pytest.mark.dials
+@pytest.mark.parametrize(
+    "data, final, warned",
+    [
+        ("P 41", "P 43", False),  # enantiomorphs: the absences can't tell them apart
+        ("P 41 2 2", "P 4 2 2", True),  # the data showed a screw axis the reference denies
+        ("P 4", "P 43", False),  # no screw axis seen, none ruled out: the reference settles it
+        ("P 43", "P 43", False),
+    ],
+)
+def test_warning_where_the_reference_overrides_the_absences(data, final, warned):
+    from cctbx import sgtbx, uctbx
+
+    from mxmod_control.protocol import BackendWarning
+
+    cell = uctbx.unit_cell((88.4, 88.4, 39.9, 90, 90, 90))
+    assert reindex.overridden(sgtbx.space_group_info(data), sgtbx.space_group_info(final).group(), cell) is warned
+    sent, results = [], []
+    crystal = SimpleNamespace(get_space_group=lambda: sgtbx.space_group_info(final).group(), get_unit_cell=lambda: cell)
+    c = SimpleNamespace(
+        state={"reference": (sgtbx.change_of_basis_op("a,b,c"), sgtbx.space_group_info(data), sgtbx.space_group_info(final))},
+        saved_as=lambda suffix: [SimpleNamespace(crystal=crystal)],
+        send=sent.append,
+        result=results.append,
+    )
+    reindex.finish(c, {"command": "reindex", "reference": ["model.pdb"]}, 0)
+    assert results[0]["results"]["reference"]["reindex"] == "h,k,l"
+    assert [type(e) for e in sent] == ([BackendWarning] if warned else [])
+    if warned:
+        assert sent[0].text.startswith(f"the reference's space group {final} replaced {data}, whose systematic absences it lacks")

@@ -155,10 +155,11 @@ def capture(c, job) -> None:
 
 def finish(c, job, rc) -> None:
     """results.reference: the file, its space group, the indexing chosen (the operator applied, as
-    h,k,l) and its CC. After symmetry, the space group, cell and enantiomorph again, as saved."""
+    h,k,l) and its CC. After symmetry, the space group, cell and enantiomorph again, as saved. A
+    warning where the reference's space group lacks absences the data's had (a screw axis seen)."""
     if rc != 0 or "reference" not in c.state:
         return
-    op, _, theirs = c.state["reference"]
+    op, ours, theirs = c.state["reference"]
     label = "a, b, c (no reindex)" if op.is_identity_op() else str(op)
     reference = job["reference"]
     r: dict = {
@@ -179,7 +180,31 @@ def finish(c, job, rc) -> None:
         r["cell"] = [cell(e.crystal) for e in experiments]
         info = sgtbx.space_group_info(group=experiments[0].crystal.get_space_group())
         r["enantiomorph"] = str(info.change_hand()) if info.type().is_enantiomorphic() else None
+    if experiments is not None:
+        crystal = experiments[0].crystal
+        if overridden(ours, crystal.get_space_group(), crystal.get_unit_cell()):
+            from cctbx import sgtbx
+            from mxmod_control.protocol import BackendWarning
+
+            final = sgtbx.space_group_info(group=crystal.get_space_group())
+            c.send(BackendWarning(text=(
+                f"the reference's space group {final} replaced {ours}, whose systematic absences it lacks: "
+                "the reference may not be of this crystal form, or the absences may mislead (mxi would keep the data's)"
+            )))  # fmt: skip
     c.result({"results": r})
+
+
+def overridden(data, final, unit_cell) -> bool:
+    """Whether the space group written (final, a cctbx space_group) lacks a systematic absence of
+    the data's (space_group_info), over the cell's reflections to 3 Å: the data showed a screw axis
+    or centring the reference denies. Not the other way: a group the absences didn't choose (P 4
+    where they couldn't rule out a 41) is what the reference is there to settle."""
+    from cctbx import crystal, miller
+
+    if data is None or final == data.group():
+        return False
+    indices = miller.build_set(crystal.symmetry(unit_cell=unit_cell, space_group_symbol="P 1"), anomalous_flag=False, d_min=3).indices()
+    return any(data.group().is_sys_absent(h) and not final.is_sys_absent(h) for h in indices)
 
 
 def _cc(table: str, label: str) -> float | None:
