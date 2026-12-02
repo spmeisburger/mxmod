@@ -1,6 +1,6 @@
 """dials.symmetry (docs/programs.md, symmetry)."""
 
-from knobs.backends.dials.programs import Plan, report_outputs
+from knobs.backends.dials.programs import Plan, reindex, report_outputs
 
 PROGRAM = "dials.symmetry"
 
@@ -29,7 +29,8 @@ ABSENT = ()
 
 def plan(job) -> Plan:
     """One pair: dials.symmetry. Several (several crystals): dials.cosym, then dials.symmetry on
-    its output (programs/cosym.py)."""
+    its output (programs/cosym.py). Given --reference, then dials.reindex against it on the output
+    (programs/reindex.py)."""
     if len(job["inputs"]["experiments"]) > 1:
         from knobs.backends.dials.programs import cosym
 
@@ -37,10 +38,14 @@ def plan(job) -> Plan:
     p = Plan(job, PROGRAM)
     p.inputs += p.files()
     p.command_param("lattice_symmetry_max_delta", "max_delta")
-    p.set("output.experiments", p.output("symmetrized.expt"), "knobs")
-    p.set("output.reflections", p.output("symmetrized.refl"), "knobs")
+    expt = p.output("symmetrized.expt")
+    refl = p.output("symmetrized.refl")
+    p.set("output.experiments", expt, "knobs")
+    p.set("output.reflections", refl, "knobs")
     p.set("output.log", p.output("dials.symmetry.log"), "knobs")
     report_outputs(p, job["params"]["report"], "dials.symmetry")
+    if job.get("reference"):
+        reindex.reference_step(p, expt, refl)
     return p
 
 

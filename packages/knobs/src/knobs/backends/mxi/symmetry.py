@@ -7,6 +7,9 @@ elements and subgroups (as dials.symmetry does) and chooses a space group by the
 - Several inputs are several crystals: joined into one file (Plan.join: mxi combine, a pair
   without a .rflx converted first), then mxi symmetry brings them to one setting (cosym) and goes on
   as for one. knobs checks their cells agree first (cells.py).
+- --reference: a model (PDB or mmCIF), mxi's --reference: of the lattice's indexings, the one whose
+  intensities best match its |F_calc|^2; its space group where the absences can't tell it from the
+  one chosen.
 No HTML report.
 """
 
@@ -29,8 +32,8 @@ HELP = [
     "--max-delta passes to mxi's option of the same name; --nproc to -j. One input is one sample: "
     "its sweeps are pooled as they are, as dials.symmetry does (--no-cosym). Several inputs are "
     "several crystals: mxi combine joins them (a pair without its .rflx converted first), and mxi "
-    "symmetry brings them to one setting (cosym) first. mxi writes no report: "
-    "--report is refused.",
+    "symmetry brings them to one setting (cosym) first. --reference passes to mxi's option of the "
+    "same name, which takes a model (PDB or mmCIF) only. mxi writes no report: --report is refused.",
 ]
 
 
@@ -44,12 +47,48 @@ def plan(job: dict[str, Any]) -> Plan:
     if params["report"]:
         p.errors.append("--report: mxi symmetry writes no report; leave it out, or use the DIALS backend")
     p.given("--max-delta", params["max_delta"], "max_delta", lambda v: f"{v:g}")
+    if job.get("reference"):
+        reference(p, job["reference"])
     if p.combine is None:
         p.flag("--no-cosym", True, "knobs")  # one sample: its sweeps pooled as they are
     p.nproc()
     p.via_rflx("symmetrized")
     p.log = p.output(LOG_AS)
     return p
+
+
+def reference(p: Plan, files: list[str]) -> None:
+    """--reference: a model only (mxi reads no intensities, MTZ or mmCIF, and no DIALS pair)."""
+    path = files[0]
+    if len(files) == 2:
+        p.errors.append(f"--reference {path.removesuffix('.expt')}: mxi symmetry takes a model (PDB or mmCIF), not a DIALS pair; use the DIALS backend")
+        return
+    if not path.endswith((".pdb", ".cif", ".mmcif")):
+        p.errors.append(f"--reference {path}: mxi symmetry takes a model (PDB or mmCIF), not intensities; use the DIALS backend")
+        return
+    try:
+        model_space_group(path)
+    except ValueError as e:
+        p.errors.append(f"--reference {path}: {e}; mxi symmetry takes a model (PDB or mmCIF)")
+        return
+    p.flag("--reference", path, "--reference")
+    p.main.inputs.append(path)
+    if p.files_read is not None:  # several crystals: the files joined, then the reference
+        p.files_read.append(path)
+
+
+def model_space_group(path: str):
+    """The model's space group (cctbx's space_group_info), from its crystal symmetry. ValueError
+    where it has none, or isn't a model iotbx reads (mmCIF intensities, say)."""
+    from iotbx import pdb
+
+    try:
+        symmetry = pdb.input(file_name=path).crystal_symmetry()
+    except Exception as e:  # iotbx's Sorry, or its parser's error
+        raise ValueError(f"not a model ({str(e).strip() or type(e).__name__})") from None
+    if symmetry is None or symmetry.space_group_info() is None or symmetry.unit_cell() is None:
+        raise ValueError("the model has no crystal symmetry (CRYST1, or its mmCIF equivalent)")
+    return symmetry.space_group_info()
 
 
 # --- live lines from what mxi symmetry prints: cosym's choice for each crystal ---------------
@@ -111,6 +150,14 @@ def results(c, job: dict[str, Any], plan: Plan) -> dict:
     info = sgtbx.space_group_info(group=sgtbx.space_group(str(crystals[0]["space_group_hall_symbol"]).strip()))
     r["enantiomorph"] = str(info.change_hand()) if info.type().is_enantiomorphic() else None
     r["subgroup_scores"] = rows[:5]
+    if s.get("reference_indexing"):  # the indexing the reference chose, relative to mxi's own setting
+        path = job["reference"][0]
+        r["reference"] = {
+            "file": path,
+            "space_group": str(model_space_group(path)),
+            "reindex": s["reference_indexing"],
+            "cc": round(s["reference_cc"], 4),
+        }
     return {"results": r}
 
 

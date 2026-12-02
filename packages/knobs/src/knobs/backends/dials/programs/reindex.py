@@ -1,7 +1,11 @@
-"""dials.reindex (docs/programs.md, reindex)."""
+"""dials.reindex (docs/programs.md, reindex), and as symmetry's last step given --reference."""
+
+from __future__ import annotations
 
 import json
 from pathlib import Path
+
+from mxmod_control.plan import INPUT
 
 from knobs.backends.dials.programs import Plan, check_space_group
 
@@ -49,23 +53,47 @@ def data_space_group(expt: str):
         return None
 
 
-def reference_space_group(p: Plan, expt: str, path: str) -> None:
-    """A reference in another space group of the data's Laue group (an enantiomorph, or a group the
-    absences tell apart): its space group for the output, as DIALS does from dials/dials pull
-    request 3355 on. Another Laue group is left to dials.reindex to refuse."""
-    from knobs.backends.dials import reference
+def reference_params(p: Plan, expt: str | None) -> list[tuple[str, str]]:
+    """dials.reindex's reference parameters for --reference (a file, or a DIALS pair of one
+    experiment), the errors said on the plan. A file's space group is taken for the output where
+    it's another of the data's Laue group (an enantiomorph, or a group the absences tell apart), as
+    DIALS does from dials/dials pull request 3355 on; another Laue group is left to dials.reindex
+    to refuse. Without the data (expt None: symmetry's output, not written yet) it's always taken."""
+    reference = p.job["reference"]
+    if len(reference) == 2:  # a DIALS pair: one experiment only (docs/programs.md, reindex)
+        n = experiments(reference[0])
+        if n != 1:
+            p.errors.append(f"--reference {reference[0]} has {n} experiments; a DIALS reference must have one")
+        return [("reference.experiments", reference[0]), ("reference.reflections", reference[1])]
+    path = reference[0]
+    out = [("reference.file", path)]
+    from knobs.backends.dials import reference as files
 
     try:
-        theirs = reference.space_group(path)
+        theirs = files.space_group(path)
     except Exception as e:
         p.errors.append(f"--reference {path}: {e}")
-        return
-    ours = data_space_group(expt)
-    if ours is None or theirs.group() == ours.group():
-        return
-    if theirs.group().build_derived_laue_group() != ours.group().build_derived_laue_group():
-        return
-    p.set("space_group", symbol(theirs), "--reference")
+        return out
+    ours = data_space_group(expt) if expt is not None else None
+    if expt is not None and (ours is None or theirs.group() == ours.group()):
+        return out
+    if ours is not None and theirs.group().build_derived_laue_group() != ours.group().build_derived_laue_group():
+        return out
+    return [*out, ("space_group", symbol(theirs))]
+
+
+def reference_step(p: Plan, expt: str, refl: str) -> None:
+    """symmetry --reference: dials.reindex against the reference after the symmetry, on its output
+    (the indexing the reference chooses among the twin laws, the reference's space group)."""
+    s = p.step(PROGRAM, [expt, refl, *p.job["reference"]])
+    s.arg(expt, role=INPUT)
+    s.arg(refl, role=INPUT)
+    for key, value in reference_params(p, None):
+        s.args.append(p.param(key, value, "--reference", f"{key}={value}"))
+    s.arg(f"output.experiments={p.output('symmetrized.expt', s)}")
+    s.arg(f"output.reflections={p.output('symmetrized.refl', s)}")
+    s.arg(f"output.log={p.output('dials.reindex.log', s)}")
+    p.patches.append("reindex_reference")
 
 
 def symbol(info) -> str:
@@ -87,16 +115,9 @@ def plan(job) -> Plan:
     reference = job["reference"]
     if not (reference or params["change_of_basis"] or params["space_group"]):
         p.errors.append("reindex needs --reference, --change-of-basis or --space-group")
-    if len(reference) == 2:  # a DIALS pair: one experiment only (docs/programs.md, reindex)
-        n = experiments(reference[0])
-        if n != 1:
-            p.errors.append(f"--reference {reference[0]} has {n} experiments; a DIALS reference must have one")
-        p.set("reference.experiments", reference[0], "--reference")
-        p.set("reference.reflections", reference[1], "--reference")
-    elif reference:
-        p.set("reference.file", reference[0], "--reference")
-        reference_space_group(p, expt, reference[0])
     if reference:
+        for key, value in reference_params(p, expt):
+            p.set(key, value, "--reference")
         p.patches.append("reindex_reference")
     if reference and (n := experiments(expt)) > 1:
         p.warnings.append(
@@ -111,3 +132,63 @@ def plan(job) -> Plan:
     p.set("output.reflections", p.output("reindexed.refl"), "knobs")
     p.set("output.log", p.output("dials.reindex.log"), "knobs")
     return p
+
+
+# --- results: the comparison with the reference ------------------------------------------------
+
+LOG_MESSAGES = [("dials.algorithms.symmetry.reindex_to_reference", "CC to reference")]
+
+
+def capture(c, job) -> None:
+    """Against a reference: the operator the comparison chose (it's wrapped where dials.reindex
+    looks it up, the backport or DIALS's own), the two space groups, and its table of CCs."""
+    if not job.get("reference"):
+        return
+
+    def compared(op, test, reference, *args, **kwargs):
+        c.state["reference"] = (op, test.space_group_info(), reference.space_group_info())
+
+    c.wrap("dials.util.reindex", "determine_reindex_operator_against_reference", compared)
+    c.tap(r"CC to reference", lambda m, r: c.state.__setitem__("reference_table", r.getMessage()))
+    c.keep_saved()
+
+
+def finish(c, job, rc) -> None:
+    """results.reference: the file, its space group, the indexing chosen (the operator applied, as
+    h,k,l) and its CC. After symmetry, the space group, cell and enantiomorph again, as saved."""
+    if rc != 0 or "reference" not in c.state:
+        return
+    op, _, theirs = c.state["reference"]
+    label = "a, b, c (no reindex)" if op.is_identity_op() else str(op)
+    reference = job["reference"]
+    r: dict = {
+        "reference": {
+            "file": reference[0] if len(reference) == 1 else reference[0].removesuffix(".expt"),
+            "space_group": str(theirs),
+            "reindex": op.as_hkl(),
+            "cc": _cc(c.state.get("reference_table", ""), label),
+        }
+    }
+    experiments = c.saved_as(".expt")
+    if job["command"] == "symmetry" and experiments is not None:
+        from cctbx import sgtbx
+
+        from knobs.backends.dials.results import cell, space_group
+
+        r["space_group"] = [space_group(e.crystal) for e in experiments]
+        r["cell"] = [cell(e.crystal) for e in experiments]
+        info = sgtbx.space_group_info(group=experiments[0].crystal.get_space_group())
+        r["enantiomorph"] = str(info.change_hand()) if info.type().is_enantiomorphic() else None
+    c.result({"results": r})
+
+
+def _cc(table: str, label: str) -> float | None:
+    """The CC in the comparison's table for the operator labelled so."""
+    for line in table.splitlines():
+        cells = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0] == label:
+            try:
+                return round(float(cells[1]), 4)
+            except ValueError:
+                return None
+    return None

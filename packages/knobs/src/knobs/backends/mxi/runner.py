@@ -22,7 +22,7 @@ from typing import Any
 from mxmod_control import env
 from mxmod_control.plan import Step
 from knobs.options import honour
-from mxmod_control.protocol import Channel, Job, PatchUse, Report
+from mxmod_control.protocol import BackendWarning, Channel, Job, PatchUse, Report
 from mxmod_control.executor import Ending, Outcome
 from mxmod_control.events import Events
 from knobs.backends.mxi import CHECKED_VERSIONS, HONOURS, WHY, export, find_spots, index, integrate, paths, refine, scale, symmetry
@@ -45,10 +45,15 @@ _ERROR = re.compile(r"^mxi(?: [a-z_]+)?: (.+)$")
 # the status line: mxi's lines saying what it's doing (Indexing 4899 reflections…, Scoring …)
 STATUS_LINE = re.compile(r"^[A-Z][a-z]+ing\b")
 
+# mxi's warnings: a line of its output (stdout), `WARNING: …`, perhaps indented
+WARNING = re.compile(r"^\s*WARNING: (.+)$")
+
 
 def _status(c: Events, line: str) -> None:
     if STATUS_LINE.match(line):
         c.status(line.strip())
+    elif m := WARNING.match(line):
+        c.send(BackendWarning(text=m.group(1).strip()))
 
 
 def stream(command: list[str], read) -> tuple[int, str | None]:
