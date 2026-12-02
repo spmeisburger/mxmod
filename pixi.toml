@@ -13,7 +13,7 @@ mypy = "*"
 ruff = "*"
 
 [pypi-dependencies]
-mxi = "==1.3.4"  # the mxi backend (`--backend mxi`)
+mxi = "==1.3.5"  # the mxi backend (`--backend mxi`)
 mxmod-control = { path = "packages/control", editable = true }
 mxmod-knobs = { path = "packages/knobs", editable = true }
 

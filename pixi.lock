@@ -301,7 +301,7 @@ environments:
       - pypi: ./packages/control
       - pypi: ./packages/knobs
       - pypi: https://files.pythonhosted.org/packages/39/8f/bf975b5d2111e4954a0f8567fc6b60bab22c8766dd4fa509af1334c91a4f/msgpack-1.2.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
-      - pypi: https://files.pythonhosted.org/packages/8e/e0/7b7f77a9f3ff116f0e9ff561bc3ea1946b8c30944a20a5b3041bc6d8077e/mxi-1.3.4-py3-none-manylinux_2_28_x86_64.whl
+      - pypi: https://files.pythonhosted.org/packages/a6/ad/872dd2436a2ac0aa847820baefb7bd9b6b894330c7c3f501f937e6f11bfa/mxi-1.3.5-py3-none-manylinux_2_28_x86_64.whl
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/alembic-1.20.1-pyh5ded981_0.conda
@@ -499,7 +499,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
       - pypi: ./packages/control
       - pypi: ./packages/knobs
-      - pypi: https://files.pythonhosted.org/packages/12/b5/8a37694a392bbaa37f2f3aec5b1b3cfc04fec2bffa59fe5186c896501643/mxi-1.3.4-py3-none-macosx_13_0_arm64.whl
+      - pypi: https://files.pythonhosted.org/packages/62/8d/b92a7292be29f1ca7e5a9fd31d1f4709d2a5dc1a1f2dc92d05722ecfb7ea/mxi-1.3.5-py3-none-macosx_13_0_arm64.whl
       - pypi: https://files.pythonhosted.org/packages/83/7e/52d208cb1561f869762c17be0e2c004e4d34f2842d239a450492d6246d62/msgpack-1.2.4-cp314-cp314-macosx_11_0_arm64.whl
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
@@ -4233,7 +4233,7 @@ packages:
   license: BSD-3-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/flexparser?source=hash-mapping
+  - pkg:pypi/flexparser?source=compressed-mapping
   run_exports: {}
   size: 30745
   timestamp: 1788605800152
@@ -7060,10 +7060,15 @@ packages:
   - click>=8.1
   - rich-click>=1.8
   requires_python: '>=3.11'
-- pypi: https://files.pythonhosted.org/packages/12/b5/8a37694a392bbaa37f2f3aec5b1b3cfc04fec2bffa59fe5186c896501643/mxi-1.3.4-py3-none-macosx_13_0_arm64.whl
+- pypi: https://files.pythonhosted.org/packages/39/8f/bf975b5d2111e4954a0f8567fc6b60bab22c8766dd4fa509af1334c91a4f/msgpack-1.2.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+  name: msgpack
+  version: 1.2.4
+  sha256: 5d65b791ce4283e02b6267742ad540899155e1b32887b9cbdda47f38f5a076b5
+  requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/62/8d/b92a7292be29f1ca7e5a9fd31d1f4709d2a5dc1a1f2dc92d05722ecfb7ea/mxi-1.3.5-py3-none-macosx_13_0_arm64.whl
   name: mxi
-  version: 1.3.4
-  sha256: 0756448e8ae5638077e337e7fc6f89931f78e230244f17c9b67797e9bf75f956
+  version: 1.3.5
+  sha256: 01ca9cbc8859e68662c3396df486cd540261a131dddd8dac00d2537dd631fcc8
   requires_dist:
   - numpy>=1.22
   - scipy>=1.8
@@ -7077,20 +7082,15 @@ packages:
   - matplotlib>=3.5 ; extra == 'plots'
   - h5py>=3.6 ; extra == 'fixtures'
   requires_python: '>=3.10'
-- pypi: https://files.pythonhosted.org/packages/39/8f/bf975b5d2111e4954a0f8567fc6b60bab22c8766dd4fa509af1334c91a4f/msgpack-1.2.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
-  name: msgpack
-  version: 1.2.4
-  sha256: 5d65b791ce4283e02b6267742ad540899155e1b32887b9cbdda47f38f5a076b5
-  requires_python: '>=3.10'
 - pypi: https://files.pythonhosted.org/packages/83/7e/52d208cb1561f869762c17be0e2c004e4d34f2842d239a450492d6246d62/msgpack-1.2.4-cp314-cp314-macosx_11_0_arm64.whl
   name: msgpack
   version: 1.2.4
   sha256: c97f5f17407e1761f23f1944be33cbf1d5ce67017db32544dcd5e16e0b1b4a3b
   requires_python: '>=3.10'
-- pypi: https://files.pythonhosted.org/packages/8e/e0/7b7f77a9f3ff116f0e9ff561bc3ea1946b8c30944a20a5b3041bc6d8077e/mxi-1.3.4-py3-none-manylinux_2_28_x86_64.whl
+- pypi: https://files.pythonhosted.org/packages/a6/ad/872dd2436a2ac0aa847820baefb7bd9b6b894330c7c3f501f937e6f11bfa/mxi-1.3.5-py3-none-manylinux_2_28_x86_64.whl
   name: mxi
-  version: 1.3.4
-  sha256: 34e52287762a449bb666ac72a5194d7fee6d8b8f498f755b5cc909a118505a9c
+  version: 1.3.5
+  sha256: e10b885e46677957203c7ce4dea21ae8bf5ce9b1c502d7a60ba778e5f4c91237
   requires_dist:
   - numpy>=1.22
   - scipy>=1.8

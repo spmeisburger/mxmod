@@ -18,5 +18,3 @@ outputs:
   mxi.refine.json
   knobs.refine.jsonl
 --- stderr
-  knobs  note: mxi refine doesn't constrain the cell to the space group (it refines a
-         triclinic cell)

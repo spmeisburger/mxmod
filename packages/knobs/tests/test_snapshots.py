@@ -128,10 +128,11 @@ def _available(backend: str) -> str | None:
         return "needs DIALS"
     if backend == "mxi":
         from knobs.backends.mxi import CHECKED_VERSIONS
+        from mxmod_control import env
         from knobs.backends.mxi.runner import mxi_version
 
         found = shutil.which("mxi") and mxi_version(shutil.which("mxi"))
-        if not found or ".".join(found.split(".")[:2]) not in CHECKED_VERSIONS:
+        if not found or not env.matches(found, CHECKED_VERSIONS):
             return f"needs mxi {', '.join(CHECKED_VERSIONS)} on the PATH"
     return None
 

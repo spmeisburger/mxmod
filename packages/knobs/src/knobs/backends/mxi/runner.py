@@ -19,6 +19,7 @@ import threading
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
+from mxmod_control import env
 from mxmod_control.plan import Step
 from knobs.options import honour
 from mxmod_control.protocol import Channel, Job, PatchUse, Report
@@ -139,7 +140,7 @@ def version_error(found: dict[str, str]) -> str | None:
     mxi = found.get("mxi")
     if mxi is None:
         return "mxi isn't on the PATH (or didn't say its version); see github.com/graeme-winter/mxi for releases"
-    if ".".join(mxi.split(".")[:2]) not in CHECKED_VERSIONS:
+    if not env.matches(mxi, CHECKED_VERSIONS):
         return f"knobs {found.get('knobs', '?')} is checked with mxi {', '.join(CHECKED_VERSIONS)}; found {mxi}"
     return None
 

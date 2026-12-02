@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from knobs import paths
-from mxmod_control import outputs
+from mxmod_control import env, outputs
 from mxmod_control.plan import USER, Arg, Step
 from knobs.options import DETECTED, honour
 from mxmod_control.protocol import Channel, Job, PatchUse, Report
@@ -68,7 +68,7 @@ def version_error(found: dict[str, str]) -> str | None:
     dials = found.get("dials")
     if dials is None:
         return "DIALS isn't installed for this Python; knobs runs DIALS in the Python that runs knobs"
-    if ".".join(dials.split(".")[:2]) not in CHECKED_VERSIONS:
+    if not env.matches(dials, CHECKED_VERSIONS):
         checked = ", ".join(CHECKED_VERSIONS)
         return f"knobs {found.get('knobs', '?')} is checked with DIALS {checked}; found {dials}. Install DIALS {checked}."
     return None

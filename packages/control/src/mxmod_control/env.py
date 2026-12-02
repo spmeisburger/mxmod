@@ -33,11 +33,16 @@ def where(module: str) -> str | None:
     return os.path.dirname(spec.origin) if spec.origin else None
 
 
+def matches(found: str, against: tuple[str, ...]) -> bool:
+    """Whether a version is one of those listed: each a release (1.3.5) or a series (3.30, any 3.30.x)."""
+    return any(found == a or found.startswith(a + ".") for a in against)
+
+
 def checked(found: str | None, against: tuple[str, ...], front_end: str) -> str:
-    """Whether a backend's version is one the front end is checked with (major.minor)."""
+    """Whether a backend's version is one the front end is checked with."""
     if found is None:
         return "not found"
-    if ".".join(found.split(".")[:2]) in against:
+    if matches(found, against):
         return "checked"
     return f"not checked ({front_end} is checked with {', '.join(against)}: a job refuses it)"
 

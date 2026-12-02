@@ -116,7 +116,7 @@ def test_applies_to_the_checked_releases():
     wrong) and lift find's and integrate's refusal."""
     from knobs.backends.mxi import CHECKED_VERSIONS
 
-    assert set(CHECKED_VERSIONS) <= set(paths.PATHS_FROM_CWD)
+    assert all(paths.applies(v) for v in CHECKED_VERSIONS)
     assert paths.applies("1.3.4") and not paths.applies("9.0.0") and not paths.applies(None)
 
 
