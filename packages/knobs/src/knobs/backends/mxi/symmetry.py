@@ -6,15 +6,13 @@ elements and subgroups (as dials.symmetry does) and chooses a space group by the
   dials.symmetry does (--no-cosym, always).
 - Several inputs are several crystals: `mxi combine` joins their .rflx files (a knobs-owned
   intermediate, removed after the job), then mxi symmetry brings them to one setting (cosym) and
-  goes on as for one. knobs checks their cells agree first (cells.py); inputs in other directories
-  are refused (mxi combine copies relative image paths as written), and so is a stem with no .rflx
-  (mxi combine reads only its own files).
+  goes on as for one. knobs checks their cells agree first (cells.py), and refuses a stem with no
+  .rflx (mxi combine reads only its own files).
 No HTML report.
 """
 
 from __future__ import annotations
 
-import os
 import re
 from pathlib import Path
 from typing import Any
@@ -35,7 +33,7 @@ HELP = [
     "--max-delta passes to mxi's option of the same name; --nproc to -j. One input is one sample: "
     "its sweeps are pooled as they are, as dials.symmetry does (--no-cosym). Several inputs are "
     "several crystals: mxi combine joins their .rflx files, and mxi symmetry brings them to one "
-    "setting (cosym) first; run in one directory, a --prefix per crystal. mxi writes no report: "
+    "setting (cosym) first. mxi writes no report: "
     "--report is refused.",
 ]
 
@@ -51,12 +49,6 @@ def plan(job: dict[str, Any]) -> Plan:
             f"{e}: a DIALS pair; mxi combine joins mxi's own files (.rflx): process the crystal with mxi, "
             "or use the DIALS backend"
             for e in pairs_only
-        ]
-        p.errors += [
-            f"{r}: in another directory; mxi combine copies relative image paths as written, so run in "
-            "one directory, with a --prefix per crystal"
-            for r in rflx
-            if os.path.dirname(r)
         ]
         p.errors += cells.mismatched([r[: -len(".rflx")] + ".expt" for r in rflx], Path.cwd())
         p.combined = place("mxi.combined.rflx", p.options.get("prefix"), p.options.get("outdir"))

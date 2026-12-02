@@ -235,3 +235,21 @@ def test_hdf5_master(mac1_h5, tmp_path):
     written = imagesets(tmp_path / "imported.expt")[0]
     assert written["template"] == master  # through the symlink, as given
     assert loads_from(tmp_path / "imported.expt", tmp_path)
+
+
+@pytest.mark.dials
+def test_relative_stays_right_without_the_images(cbf):
+    """dxtbx returns a relative path as stored where it finds no images there; knobs resolves it
+    against the .expt's directory all the same, so it isn't taken from the working directory."""
+    dials(cbf, "dials.import", "template=data/mac1_12_1_#####.cbf", "image_range=1,3",
+          "output.experiments=out/imported.expt", "output.log=out/dials.import.log", job_dir="out")  # fmt: skip
+    (cbf / "data").rename(cbf / "moved")
+    (cbf / "B").mkdir()
+    code = (
+        "import sys; from knobs.backends.dials import patches; patches.patch_relative_paths('B'); "
+        "from dxtbx.model.experiment_list import ExperimentList; "
+        "ExperimentList.from_file('out/imported.expt', check_format=False).as_file('B/copied.expt')"
+    )
+    r = subprocess.run([sys.executable, "-c", code], cwd=cbf, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+    assert imagesets(cbf / "B" / "copied.expt")[0]["template"] == "../data/mac1_12_1_#####.cbf"

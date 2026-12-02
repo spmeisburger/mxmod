@@ -51,6 +51,7 @@ DRY_RUNS = [
     ("import-sweeps", ["import", "data/x_#####.cbf:1:10:5"]),  # two sweeps, each its range
     ("generate_mask", ["generate_mask", "imported", "--untrusted-circle", "1220,1225,14"]),
     ("find_spots", ["find_spots", "masked"]),
+    ("find_spots-elsewhere", ["find_spots", "A/masked"]),  # its image paths relative to A/: mxi refuses
     ("find_spots-nproc-prefix", ["--nproc", "4", "--prefix", "p", "find_spots", "masked", "--max-separation", "2"]),
     ("index", ["index", "strong"]),
     ("index-space-group", ["index", "strong", "--space-group", "P43"]),
@@ -113,6 +114,8 @@ def workspace(tmp_path_factory) -> Path:
         (root / f"{stem}.refl").write_bytes(b"refl")
         (root / f"{stem}.rflx").write_bytes(b"rflx")
     (root / "out").mkdir()
+    (root / "A").mkdir()
+    (root / "A" / "masked.expt").write_text(_expt(0).replace('"data/x_master.h5"', '"../data/x_master.h5"'))
     return root
 
 

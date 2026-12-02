@@ -90,7 +90,7 @@ def test_mxi_refuses_what_combine_cant_join(tmp_path, monkeypatch):
     inputs = resolve(SYMMETRY, ["A_integrated", "B_integrated", "C/integrated"], tmp_path, "mxi").__dict__
     errors = symmetry.plan(mxi_job(inputs=inputs)).errors
     assert any(e.startswith("B_integrated.expt: a DIALS pair; mxi combine joins mxi's own files") for e in errors)
-    assert any(e.startswith("C/integrated.rflx: in another directory") for e in errors)
+    assert not any(e.startswith("C/") for e in errors)  # another directory: its image paths rewritten after combine
 
 
 def test_mxi_refuses_crystals_whose_cells_differ(tmp_path, monkeypatch):

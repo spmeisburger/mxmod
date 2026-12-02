@@ -1,0 +1,4 @@
+exit 2
+--- stdout
+--- stderr
+knobs: error: A/masked.expt: in another directory, with image paths relative to it; mxi find reads them from the working directory. Run in A, or use the DIALS backend

@@ -1,4 +1,19 @@
-exit 2
+exit 0
 --- stdout
+backend command line:
+  mxi index strong.expt strong.refl -j 8 -o out/indexed.rflx
+  then: mxi convert out/indexed.rflx --output-expt out/indexed.expt --output-refl out/indexed.refl -j 8
+inputs:
+  strong.expt
+  strong.refl
+parameters:
+  -j = 8                 [knobs detected]
+  -o = out/indexed.rflx  [knobs]
+outputs:
+  out/indexed.expt
+  out/indexed.refl
+  out/indexed.rflx
+  out/mxi.index.log
+  out/mxi.index.json
+  out/knobs.index.jsonl
 --- stderr
-knobs: error: --outdir: not with mxi index (mxi doesn't rewrite relative image paths)

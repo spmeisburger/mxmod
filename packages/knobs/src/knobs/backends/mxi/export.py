@@ -12,7 +12,7 @@ from typing import Any
 from knobs.backends.mxi.plan import Plan
 
 PROGRAM = "mxi export"
-HONOURS = {"outdir"}  # beyond every mxi program's: no image paths in its outputs, so --outdir is fine
+HONOURS: set[str] = set()  # beyond what every mxi program honours (backends/mxi/__init__.py)
 LOG = "mxi_export.log"  # mxi's fixed log name, in the working directory: moved to the planned name
 LOG_AS = "mxi.export.log"
 
