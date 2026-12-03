@@ -1,5 +1,5 @@
 line-length = 100
-target-version = "py311"
+target-version = "py313"
 # DIALS's code, kept as DIALS has it so that it diffs cleanly against the original
 extend-exclude = ["packages/knobs/src/knobs/backends/dials/backports"]
 

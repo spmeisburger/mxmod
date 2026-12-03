@@ -7,7 +7,7 @@ name = "mxmod-knobs"  # the command and the import package are `knobs`
 version = "0.1.0.dev0"
 description = "knobs: a stateless front end for DIALS, setting the stage for performance backends"
 license = "MIT"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 # DIALS (conda-forge, not PyPI) is needed for the dials backend: 3.30.1, the version knobs checks
 dependencies = [
     "mxmod-control==0.1.0.dev0",

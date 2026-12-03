@@ -26,13 +26,14 @@ jobs:
       - run: ruff check
       - run: ruff format --check
 
-  # The packages as pip installs them, without DIALS or mxi: their tests are skipped
+  # The packages as pip installs them, at the oldest Python they support and the newest, without
+  # DIALS or mxi: their tests are skipped
   tests:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.11", "3.14"]
+        python: ["3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
