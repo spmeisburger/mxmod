@@ -3,7 +3,7 @@ controller fills them (mxmod_control.schema)."""
 
 from __future__ import annotations
 
-from mxmod_control.schema import ONCE, REFINED, RESULTS, Schema  # noqa: F401  (REFINED: none yet)
+from mxmod_control.schema import ONCE, REFINED, RESULTS, Schema
 
 TABLE1 = {"table1": ONCE}
 
@@ -38,7 +38,9 @@ SCHEMA: Schema = {
         RESULTS: {
             "laue_group": ONCE, "mx_group": ONCE, "likelihood": ONCE, "confidence": ONCE,
             "reindex": ONCE, "n_ref": ONCE, "d_min": ONCE, "cc_unrelated": ONCE, "e_cc": ONCE,
-            "space_group": ONCE, "cell": ONCE, "enantiomorph": ONCE, "absences": ONCE, "subgroup_scores": ONCE,
+            # REFINED: after dials.reindex against a reference
+            "space_group": REFINED, "cell": REFINED, "enantiomorph": REFINED, "absences": ONCE, "subgroup_scores": ONCE,
+            "reference": ONCE,
         },
     },
     "scale": {
@@ -50,7 +52,7 @@ SCHEMA: Schema = {
     },
     "merge": {RESULTS: dict(TABLE1)},
     "export": {RESULTS: {}},
-    "reindex": {RESULTS: {}},
+    "reindex": {RESULTS: {"reference": ONCE}},
     "report": {RESULTS: {}},
 }
 

@@ -1,8 +1,9 @@
 """dials.cosym, for `knobs symmetry` given several crystals (docs/programs.md, symmetry): one
 common setting and the Laue group, then dials.symmetry on its output with
 `laue_group=None` (the Laue group taken from the file: the absences checked, the space group
-assigned), two programs in one job. Not a knobs command of its own: symmetry's plan for several
-inputs, its tables (curated parameters: phil/cosym.*) and its hooks."""
+assigned), two programs in one job; given --reference, dials.reindex against it after them. Not a
+knobs command of its own: symmetry's plan for several inputs, its tables (curated parameters:
+phil/cosym.*) and its hooks."""
 
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ from pathlib import Path
 
 from knobs import cells
 from mxmod_control.plan import INPUT
-from knobs.backends.dials.programs import Plan, report_outputs
+from knobs.backends.dials.programs import Plan, reindex, report_outputs
 
 PROGRAM = "dials.cosym"
 COMMAND = "symmetry"  # the knobs command that runs it (its signature)
@@ -40,8 +41,10 @@ OWNED = {
     "unit_cell_clustering.*": "",
     "space_group": "not yet: a known space group at symmetry",
     "lattice_group": "not yet",
-    "reference": "not yet: reindex --reference after scaling",
-    "reference_model.*": "not yet",
+    # --reference: dials.reindex after dials.symmetry (programs/reindex.py); cosym's own reference
+    # only seeds its clustering, and its basis reduction may change the reference's hand
+    "reference": "--reference",
+    "reference_model.*": "--reference",
 }
 
 # Output and file parameters deliberately left unset: neither curated nor owned.
@@ -73,6 +76,8 @@ def plan(job) -> Plan:
     s.arg(f"output.log={p.output('dials.symmetry.log', s)}")
     s.arg("output.html=None")
     s.arg("output.json=None")
+    if job.get("reference"):
+        reindex.reference_step(p, expt, refl)
     return p
 
 

@@ -63,6 +63,8 @@ DRY_RUNS = [
     ("integrate-report", ["integrate", "refined", "--report"]),
     ("symmetry", ["symmetry", "integrated"]),
     ("symmetry-crystals", ["symmetry", "A_integrated", "B_integrated"]),  # several crystals: cosym first
+    ("symmetry-reference", ["symmetry", "integrated", "--reference", "model.pdb"]),  # DIALS: then dials.reindex
+    ("symmetry-crystals-reference", ["symmetry", "A_integrated", "B_integrated", "--reference", "model.pdb"]),
     ("scale", ["scale", "symmetrized"]),
     ("scale-crystals", ["scale", "A_integrated", "B_integrated"]),  # several data sets: joined first with mxi
     ("scale-no-two-theta", ["scale", "symmetrized", "--no-two-theta-refine", "--d-min", "1.5"]),
@@ -114,6 +116,7 @@ def workspace(tmp_path_factory) -> Path:
         (root / f"{stem}.expt").write_text(_expt(1))
         (root / f"{stem}.refl").write_bytes(b"refl")
         (root / f"{stem}.rflx").write_bytes(b"rflx")
+    (root / "model.pdb").write_text("CRYST1   88.400   88.400   39.900  90.00  90.00  90.00 P 43            4\nEND\n")
     (root / "out").mkdir()
     (root / "A").mkdir()
     (root / "A" / "masked.expt").write_text(_expt(0).replace('"data/x_master.h5"', '"../data/x_master.h5"'))

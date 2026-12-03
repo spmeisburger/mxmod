@@ -199,12 +199,29 @@ def _symmetry(summary):
     lines.append(kv("Absences", v(r.get("absences", "—"))))
     if r.get("enantiomorph"):
         lines.append(kv("Enantiomorph", f"{v(r['enantiomorph'])} (absences can't distinguish it from {groups[0]})"))
+    if r.get("reference"):
+        lines.append(_reference(r["reference"]))
     if r.get("subgroup_scores"):
         lines += ["", *_subgroups(r["subgroup_scores"])]
     return lines
 
 
 RENDERERS["symmetry"] = _symmetry
+
+
+def _reference(ref) -> str:
+    """`Reference:` the file and its space group; the indexing it chose (the operator applied) and
+    its CC with it."""
+    cc = f", CC {v(format(ref['cc'], '.3f'))}" if ref.get("cc") is not None else ""
+    return kv("Reference", f"{v(ref['file'])} ({v(ref['space_group'])}): indexing {v(ref['reindex'])}{cc}")
+
+
+def _reindex(summary):
+    r = summary.get("results", {})
+    return [_reference(r["reference"])] if r.get("reference") else []
+
+
+RENDERERS["reindex"] = _reindex
 
 
 TABLE1_ROWS = (  # (label, key, format); anomalous rows only where DIALS computed them

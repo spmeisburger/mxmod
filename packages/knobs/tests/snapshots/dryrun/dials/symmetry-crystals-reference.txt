@@ -1,0 +1,30 @@
+exit 0
+--- stdout
+backend command line:
+  dials.cosym A_integrated.expt A_integrated.refl B_integrated.expt B_integrated.refl unit_cell_clustering.threshold=None nproc=8 output.experiments=symmetrized.expt output.reflections=symmetrized.refl output.log=dials.cosym.log output.html=None output.json=None
+  then: dials.symmetry symmetrized.expt symmetrized.refl laue_group=None output.experiments=symmetrized.expt output.reflections=symmetrized.refl output.log=dials.symmetry.log output.html=None output.json=None
+  then: dials.reindex symmetrized.expt symmetrized.refl reference.file=model.pdb 'space_group=P 43' output.experiments=symmetrized.expt output.reflections=symmetrized.refl output.log=dials.reindex.log
+inputs:
+  A_integrated.expt
+  A_integrated.refl
+  B_integrated.expt
+  B_integrated.refl
+  model.pdb
+parameters:
+  unit_cell_clustering.threshold = None  [knobs]
+  nproc = 8                              [knobs detected]
+  output.experiments = symmetrized.expt  [knobs]
+  output.reflections = symmetrized.refl  [knobs]
+  output.log = dials.cosym.log           [knobs]
+  output.html = None                     [knobs default]
+  output.json = None                     [knobs default]
+  reference.file = model.pdb             [--reference]
+  space_group = P 43                     [--reference]
+outputs:
+  symmetrized.expt
+  symmetrized.refl
+  dials.cosym.log
+  dials.symmetry.log
+  dials.reindex.log
+  knobs.symmetry.jsonl
+--- stderr

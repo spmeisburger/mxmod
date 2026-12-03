@@ -1,0 +1,22 @@
+exit 0
+--- stdout
+backend command line:
+  mxi symmetry integrated.expt integrated.refl --reference model.pdb --no-cosym -j 8 -o symmetrized.rflx
+  then: mxi convert symmetrized.rflx --output-expt symmetrized.expt --output-refl symmetrized.refl -j 8
+inputs:
+  integrated.expt
+  integrated.refl
+  model.pdb
+parameters:
+  --reference = model.pdb  [--reference]
+  --no-cosym = True        [knobs]
+  -j = 8                   [knobs detected]
+  -o = symmetrized.rflx    [knobs]
+outputs:
+  symmetrized.expt
+  symmetrized.refl
+  symmetrized.rflx
+  mxi.symmetry.log
+  mxi.symmetry.json
+  knobs.symmetry.jsonl
+--- stderr
