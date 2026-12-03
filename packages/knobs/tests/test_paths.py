@@ -88,7 +88,8 @@ def test_safety_net(tmp_path, monkeypatch):
     ending = _dials_finish(tmp_path, monkeypatch, {"fake.expt": expt})
     assert ending.warnings == [f"fake.expt had absolute image paths ({tmp_path}/data/x_#####.cbf, …); knobs made them relative"]
     assert json.loads((tmp_path / "fake.expt").read_text())["imageset"][0]["template"] == "data/x_#####.cbf"
-    assert ending.actions == [(("rewrite", ["fake.expt"]), {"how": "image paths made relative"})]  # in the record
+    # in the record
+    assert ending.actions == [(("rewrite", ["fake.expt"]), {"how": "image paths made relative"})]
 
 
 def test_safety_net_keeps_absolute_inputs_and_others_files(tmp_path, monkeypatch):

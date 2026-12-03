@@ -252,7 +252,8 @@ try knobs find_spots imported --phil spotfinder.threshold.algorithm=r
     assert out == [
         "compopt -o nospace",
         "spotfinder.threshold.dispersion.sigma_strong=",
-        "dispersion_extended,dispersion,radial_profile",  # cursor right after "=": bash's word is "="
+        # cursor right after "=": bash's word is "="
+        "dispersion_extended,dispersion,radial_profile",
         "radial_profile",  # bash split at "=": only the value is replaced
         "spotfinder.threshold.algorithm=radial_profile",  # "=" not a word break
     ]
@@ -272,7 +273,8 @@ def test_complete_phil_values(tmp_path):
         ("plain", "spotfinder.filter.ice_rings.filter=True"),
         ("plain", "spotfinder.filter.ice_rings.filter=False"),
     ]
-    assert complete(tmp_path, "knobs find_spots --phil spotfinder.filter.d_min=") == []  # default None
+    # default None
+    assert complete(tmp_path, "knobs find_spots --phil spotfinder.filter.d_min=") == []
     # a short key typed by hand works too, and a partial value narrows the options
     assert complete(tmp_path, "knobs find_spots --phil algorithm=r") == [("plain", "algorithm=radial_profile")]
 

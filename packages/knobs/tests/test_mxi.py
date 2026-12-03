@@ -41,7 +41,8 @@ def job(**params):
 def test_plan():
     p = index.plan(job(max_cell=120.0))
     assert p.args == [
-        "imported.expt", "strong.refl", "--max-cell", "120", "-j", "8", "-o", "indexed.rflx",  # -j: the cores detected
+        # -j: the cores detected
+        "imported.expt", "strong.refl", "--max-cell", "120", "-j", "8", "-o", "indexed.rflx",
     ]  # fmt: skip
     assert p.outputs == ["indexed.expt", "indexed.refl", "indexed.rflx", "mxi.index.log"] and p.log == "mxi.index.log"
     assert p.convert.argv() == ["mxi", "convert", "indexed.rflx", "--output-expt", "indexed.expt", "--output-refl", "indexed.refl", "-j", "8"]
@@ -407,7 +408,8 @@ def test_export_job_matches_dials(pipeline, tmp_path, monkeypatch):
     assert main(["--outdir", "d", "export", "ds/integrated"]) == 0
     rec = sidecar_read(tmp_path / "m" / "knobs.export.jsonl")
     assert rec.status == "ok" and rec.header["backend"] == "mxi export"
-    assert [o["path"] for o in rec.footer["outputs"]] == ["integrated.mtz", "mxi.export.log"]  # the record's in m/
+    # the record's in m/
+    assert [o["path"] for o in rec.footer["outputs"]] == ["integrated.mtz", "mxi.export.log"]
     assert (tmp_path / "m" / "mxi.export.log").is_file()
     assert not (tmp_path / "mxi_export.log").exists()
     ours, theirs = (iotbx.mtz.object(str(tmp_path / d / "integrated.mtz")) for d in "md")
@@ -464,7 +466,8 @@ def test_refine_follows_shared_models(tmp_path):
     assert grouping([0, 1], (" P 1", " P 1"), static=True) == ([], [])
     flags, notes = grouping([0, 0, 1], (" P 1", " P 1"), static=True)
     assert flags == ["--joint"] and "shares one crystal among all experiments or none" in notes[0]
-    p = refine.plan(refine_job(tmp_path, [0], [" P 4cw"]))  # P 43: constrained by mxi, as by dials.refine
+    # P 43: constrained by mxi, as by dials.refine
+    p = refine.plan(refine_job(tmp_path, [0], [" P 4cw"]))
     assert p.notes == []
 
 
@@ -520,7 +523,8 @@ def test_refine_job_then_dials_integrate(pipeline, tmp_path, monkeypatch):
     results = rec.footer["summary"]["results"]
     assert results["space_group"] == ["P 43"] and results["cell_esd"] == [None] and "mxi" not in rec.footer["summary"]
     (ours,) = results["rmsd"]
-    step = json.loads((tmp_path / "mxi.refine.json").read_text())["summary"]  # mxi's own, at full precision
+    # mxi's own, at full precision
+    step = json.loads((tmp_path / "mxi.refine.json").read_text())["summary"]
     assert step["program"] == "mxi_refine"
     assert abs(ours["x"] - step["rmsd_px_px_images"][0]) < 0.001 and ours["n_ref"] <= step["refined_on"]  # measured on the output
     assert results["residuals_by_image"][0]["x"]["first"] == 1
@@ -561,7 +565,8 @@ def test_symmetry_plan(tmp_path):
     p = symmetry.plan(symmetry_job(tmp_path, max_delta=3.0))
     assert p.args[1:] == ["integrated.refl", "--max-delta", "3", "--no-cosym", "-j", "8", "-o", "symmetrized.rflx"]  # one input: one sample
     assert p.outputs == ["symmetrized.expt", "symmetrized.refl", "symmetrized.rflx", "mxi.symmetry.log"] and not p.errors
-    assert "--no-cosym" in symmetry.plan(symmetry_job(tmp_path, n_crystals=2)).args  # pooled as they are, as DIALS
+    # pooled as they are, as DIALS
+    assert "--no-cosym" in symmetry.plan(symmetry_job(tmp_path, n_crystals=2)).args
     assert symmetry.plan(symmetry_job(tmp_path, report=True)).errors == [
         "--report: mxi symmetry writes no report; leave it out, or use the DIALS backend"
     ]
@@ -616,7 +621,8 @@ def test_symmetry_results():
     r = symmetry.Reader(Events())  # live lines only: cosym's choice for each crystal
     r.line("  experiment 1: h,k,l to -k,h,l; cosine 0.999; CC with the first 0.984 over 1256 reflections")
     assert len(r.c.milestones) == 1 and "-k,h,l" in r.c.milestones[0]
-    assert symmetry.space_groups("P -1") == ["P 1"]  # nothing for the absences to choose: "none to check"
+    # nothing for the absences to choose: "none to check"
+    assert symmetry.space_groups("P -1") == ["P 1"]
 
 
 def test_symmetry_digest_without_dials_only_values():
@@ -625,7 +631,8 @@ def test_symmetry_digest_without_dials_only_values():
         "laue_group": "P 4/m", "likelihood": 0.917, "reindex": "b,c,a",
         "space_group": ["P 41"], "cell": [], "absences": "checked",
     }})  # fmt: skip
-    text = "".join(ch for ch in "\n".join(lines) if ch not in "\x01\x02\x03")  # the value and key marks
+    # the value and key marks
+    text = "".join(ch for ch in "\n".join(lines) if ch not in "\x01\x02\x03")
     assert "confidence" not in text and "Analysed" not in text and "Absences" in text
 
 
@@ -724,7 +731,8 @@ def test_scale_job_then_dials_merge(pipeline, tmp_path, monkeypatch):
     assert rec.status == "ok" and rec.header["backend"] == "mxi scale" and "summary_error" not in rec.footer
     assert [o["path"] for o in rec.footer["outputs"]] == ["scaled.expt", "scaled.refl", "mxi.scale.log", "mxi.scale.json"]  # --no-rflx
     t = rec.footer["summary"]["results"]["table1"]
-    saved = json.loads((tmp_path / "mxi.scale.json").read_text())  # the step and the model, the .rflx gone
+    # the step and the model, the .rflx gone
+    saved = json.loads((tmp_path / "mxi.scale.json").read_text())
     assert set(t) == {"overall", "low", "high"} and t["overall"]["n_obs"] == saved["summary"]["observations"]
     assert 0 < t["overall"]["r_merge"] < 0.2 and len(rec.footer["summary"]["results"]["cell_refined"]) == 6
     # the scale curves from mxi's model, plotted as DIALS's (results.scale_by_image) ...
@@ -768,7 +776,8 @@ def test_integrate_plan(tmp_path):
     p = integrate.plan(integrate_job(tmp_path, h5, d_min=1.5))
     assert p.args[1:] == ["refined.refl", "--d-min", "1.5", "-j", "4", "-o", "integrated.rflx"]
     assert p.outputs == ["integrated.expt", "integrated.refl", "integrated.rflx", "mxi.integrate.log"] and not p.errors
-    assert integrate.plan(integrate_job(tmp_path, h5, refls=())).args[1] == "-j"  # experiments only: the .expt's profile
+    # experiments only: the .expt's profile
+    assert integrate.plan(integrate_job(tmp_path, h5, refls=())).args[1] == "-j"
     job = integrate_job(tmp_path, h5)
     job["options"]["max_memory"] = 12 * 2**30  # bytes, as --max-memory 12G gives them: mxi takes GB
     assert integrate.plan(job).args[1:5] == ["refined.refl", "-j", "4", "--max-memory"] and integrate.plan(job).args[5] == "12.9"

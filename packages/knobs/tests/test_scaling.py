@@ -50,7 +50,8 @@ def test_scale_plan():
     ]
     assert p.steps[0].outputs == p.outputs[:5] and p.check() == []
     assert {"key": "two_theta_refine", "value": "True", "source": "knobs default"} in p.params
-    assert not any(a.startswith("two_theta") for a in p.args)  # chooses what runs; not a dials.scale parameter
+    # chooses what runs; not a dials.scale parameter
+    assert not any(a.startswith("two_theta") for a in p.args)
     p = scale.plan(job(SCALE | {"report": False, "two_theta_refine": False}, given=["report", "two_theta_refine"]))
     assert "output.html=None" in p.args and "output.json=None" in p.args
     assert p.outputs == ["scaled.expt", "scaled.refl", "dials.scale.log"] and len(p.steps) == 1
@@ -104,7 +105,8 @@ def here(tmp_path, monkeypatch, *pipelines):
 
 
 def record(root, name):
-    return sidecar_read(root / (name.replace("dials.", "knobs.") + ".jsonl"))  # dials.scale -> knobs.scale.jsonl
+    # dials.scale -> knobs.scale.jsonl
+    return sidecar_read(root / (name.replace("dials.", "knobs.") + ".jsonl"))
 
 
 @pytest.mark.dials
@@ -113,7 +115,8 @@ def test_symmetry(pipeline, tmp_path, monkeypatch):
     assert main(["symmetry", "ds1/integrated"]) == 0
     for name in ("symmetrized.expt", "symmetrized.refl", "dials.symmetry.log"):
         assert (cwd / name).is_file(), name
-    assert not (cwd / "dials.symmetry.html").exists() and not (cwd / "dials.symmetry.json").exists()  # opt-in
+    # opt-in
+    assert not (cwd / "dials.symmetry.html").exists() and not (cwd / "dials.symmetry.json").exists()
     rec = record(cwd, "dials.symmetry")
     assert "summary_error" not in rec.footer, rec.footer.get("summary_error")
     r = rec.footer["summary"]["results"]
@@ -135,7 +138,8 @@ def test_scale_merge_export(scaled):
     ]  # fmt: skip
     assert not (cwd / "dials.scale.html").exists()  # reports are opt-in
     rec = record(cwd, "dials.scale")
-    first, second = ({**p, **b} for p, b in zip(rec.plan, rec.steps))  # the fused command's two programs: each as planned, and its body
+    # the fused command's two programs: each as planned, and its body
+    first, second = ({**p, **b} for p, b in zip(rec.plan, rec.steps))
     assert first["backend"] == "dials.scale" and "results.table1" in first["results"]
     assert second["backend"] == "dials.two_theta_refine" and second["exit_code"] == 0 and second["wall"] >= 0
     assert second["outputs"] == ["scaled.expt", "dials.two_theta_refine.log"] and "results.cell_refined" in second["results"]
@@ -148,13 +152,15 @@ def test_scale_merge_export(scaled):
     assert {u["name"] for u in first["patches"] if u["took_effect"]} >= {"expt_relative_paths"}
     r = rec.footer["summary"]["results"]
     assert len(r["cell_refined"]) == 6 and r["cell_refined_esd"][0] > 0 and r["space_group"]
-    assert "two_theta" not in (cwd / "dials.scale.log").read_text()  # each program writes its own log only
+    # each program writes its own log only
+    assert "two_theta" not in (cwd / "dials.scale.log").read_text()
     rec = record(cwd, "dials.scale")
     assert "summary_error" not in rec.footer, rec.footer.get("summary_error")
     t = rec.footer["summary"]["results"]["table1"]
     assert set(t) == {"overall", "low", "high"} and 0 < t["overall"]["completeness"] <= 100
     assert rec.footer["summary"]["results"]["error_model"][0]["a"] > 0
-    assert rec.footer["summary"]["results"]["cc_half_limit"] == 0.3  # the fit's limit, from the call (logged only with a suggestion)
+    # the fit's limit, from the call (logged only with a suggestion)
+    assert rec.footer["summary"]["results"]["cc_half_limit"] == 0.3
     assert main(["merge", "scaled", "--report"]) == 0
     overall = record(cwd, "dials.merge").footer["summary"]["results"]["table1"]["overall"]
     assert overall["cc_half"] is not None and overall["wilson_b"] > 0  # merge's Wilson B, kept
@@ -198,7 +204,8 @@ def test_reindex(scaled, capfd):
     capfd.readouterr()
     assert main(["reindex", "scaled", "--reference", "model.pdb"]) == 0
     rec = record(cwd, "dials.reindex")
-    assert "model.pdb" in [i["path"] for i in rec.header["inputs"]]  # the reference is recorded as an input
+    # the reference is recorded as an input
+    assert "model.pdb" in [i["path"] for i in rec.header["inputs"]]
     assert "reference.file=model.pdb" in rec.header["argv"]
     # a DIALS pair as the reference: one experiment
     assert main(["--prefix", "r", "reindex", "scaled", "--reference", "reindexed"]) == 0

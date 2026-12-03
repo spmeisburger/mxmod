@@ -52,8 +52,10 @@ class Step:
     args: list[Arg] = field(default_factory=list)
     inputs: list[str] = field(default_factory=list)  # the files it reads
     outputs: list[str] = field(default_factory=list)  # the files it writes
-    transient: list[str] = field(default_factory=list)  # written under fixed names, then moved or removed
-    noted: int = 0  # parameters the front end set for it that are on no command line (Plan.note_param)
+    # written under fixed names, then moved or removed
+    transient: list[str] = field(default_factory=list)
+    # parameters the front end set for it that are on no command line (Plan.note_param)
+    noted: int = 0
 
     def arg(self, *words: str, role: str = FRONT_END, shown: str | None = None) -> None:
         self.args.append(Arg(list(words), role, shown))
@@ -105,7 +107,8 @@ class Plan:
         self.notes: list[str] = []  # printed as the front end's notes
         self.warnings: list[str] = []  # printed as its warnings
         self.errors: list[str] = []  # refusals found while planning
-        self.files_read: list[str] | None = None  # the job's input files for the record, if not the given ones
+        # the job's input files for the record, if not the given ones
+        self.files_read: list[str] | None = None
 
     @property
     def main(self) -> Step:

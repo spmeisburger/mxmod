@@ -80,7 +80,8 @@ def test_1_sequential(at):
         assert record(at / name)["imageset"][0]["untrusted"] == regions, name
     params = record(at / "knobs.index.jsonl").header["params"]
     assert {"key": "indexing.known_symmetry.space_group", "value": "P43", "source": "--space-group"} in params
-    assert {"key": "indexing.joint_indexing", "value": "True", "source": "knobs"} in params  # always (one file, one sample)
+    # always (one file, one sample)
+    assert {"key": "indexing.joint_indexing", "value": "True", "source": "knobs"} in params
 
 
 def test_2_parameter_files(at, tmp_path, monkeypatch, capsys):
@@ -142,7 +143,8 @@ def test_5_multi_sweep_import(at, tmp_path, monkeypatch, capfd):
     capfd.readouterr()
     assert main(["--dry-run", "index", "imported", "strong"]) == 0
     out, err = capfd.readouterr()
-    assert "indexing.joint_indexing = True" in out and "sweeps" not in err  # always joint: one crystal's sweeps, no note
+    # always joint: one crystal's sweeps, no note
+    assert "indexing.joint_indexing = True" in out and "sweeps" not in err
 
 
 def test_6_several_data_sets(pipeline, pipeline2, tmp_path, monkeypatch):

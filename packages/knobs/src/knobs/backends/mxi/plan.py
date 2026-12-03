@@ -21,15 +21,18 @@ class Plan(mxmod_control.plan.Plan):
         super().__init__(job, program)
         self.log = ""
         self.convert: Step | None = None  # mxi convert, run after the program
-        self.joining: list[tuple[Step, str]] = []  # run before it (Plan.join), each with the .rflx it writes
+        # run before it (Plan.join), each with the .rflx it writes
+        self.joining: list[tuple[Step, str]] = []
         self.combine: Step | None = None  # mxi combine, the last of them
         self.combined = ""  # combine's output, the program's input
         self.joined: list[str] = []  # the data sets' .expt files, for the checks that read them
-        self.before_lines: list[tuple[Step, list[str]]] = []  # what they printed: into the program's log
+        # what they printed: into the program's log
+        self.before_lines: list[tuple[Step, list[str]]] = []
         self.rflx = ""  # the step's .rflx; removed after the conversion with --no-rflx
         self.summary_json = ""  # mxi.<program>.json, written after the conversion
         self.summary: dict | None = None  # the step's summary, read from its .rflx
-        self.rflx_experiments: dict | None = None  # the .rflx's experiment list (models, scaling model)
+        # the .rflx's experiment list (models, scaling model)
+        self.rflx_experiments: dict | None = None
 
     @property
     def inputs(self) -> list[str]:

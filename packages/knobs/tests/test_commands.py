@@ -63,7 +63,8 @@ def test_signatures():
     assert sig["import"] is Signature.IMAGES
     assert sig["generate_mask"] is sig["find_spots"] is Signature.EXPT
     assert sig["integrate"] is Signature.PAIR_OR_EXPT
-    assert sig["scale"] is sig["symmetry"] is Signature.PAIRS  # symmetry: several crystals, combined
+    # symmetry: several crystals, combined
+    assert sig["scale"] is sig["symmetry"] is Signature.PAIRS
     assert {n for n, s in sig.items() if s is Signature.PAIR} == {
         "index", "refine", "report", "reindex", "merge", "export",
     }  # fmt: skip

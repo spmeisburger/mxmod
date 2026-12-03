@@ -194,7 +194,8 @@ def test_dials_symmetry_with_reference(pipeline, tmp_path, monkeypatch):
     assert ref["file"] == "model.pdb" and ref["space_group"] == "P 43" and ref["reindex"] in ("h,k,l", "h,-k,-l")
     assert ref["cc"] > 0.5
     assert (tmp_path / "dials.reindex.log").is_file() and (tmp_path / "dials.symmetry.log").is_file()
-    assert not any("replaced" in str(w) for w in rec.footer["warnings"])  # P 4 (no screw seen) to P 43: no warning
+    # P 4 (no screw seen) to P 43: no warning
+    assert not any("replaced" in str(w) for w in rec.footer["warnings"])
     assert "results.reference" in rec.steps[1]["results"]
 
 

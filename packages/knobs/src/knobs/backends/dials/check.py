@@ -199,7 +199,8 @@ def check_hooks(out) -> int:
     for command in curated.PROGRAMS:
         module = programs.load(command)
         rows.append((command, hook_problems(getattr(module, "INTERCEPTS", []), getattr(module, "LOG_MESSAGES", []))))
-    for program in ("dials.two_theta_refine", "dials.combine_experiments"):  # programs a fused command runs after its main one
+    # programs a fused command runs after its main one
+    for program in ("dials.two_theta_refine", "dials.combine_experiments"):
         module = programs.load_program(program)
         rows.append((program.removeprefix("dials."), hook_problems(module.INTERCEPTS, module.LOG_MESSAGES)))
     for name, problems in rows:

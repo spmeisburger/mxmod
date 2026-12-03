@@ -24,7 +24,8 @@ from knobs.backends.mxi.plan import Plan
 
 PROGRAM = "mxi symmetry"
 HONOURS = {"rflx"}  # beyond what every mxi program honours (backends/mxi/__init__.py)
-LOG = "mxi_symmetry.log"  # mxi's fixed log name, in the working directory: moved to the planned name
+# mxi's fixed log name, in the working directory: moved to the planned name
+LOG = "mxi_symmetry.log"
 LOG_AS = "mxi.symmetry.log"
 
 HELP = [
@@ -150,7 +151,8 @@ def results(c, job: dict[str, Any], plan: Plan) -> dict:
     info = sgtbx.space_group_info(group=sgtbx.space_group(str(crystals[0]["space_group_hall_symbol"]).strip()))
     r["enantiomorph"] = str(info.change_hand()) if info.type().is_enantiomorphic() else None
     r["subgroup_scores"] = rows[:5]
-    if s.get("reference_indexing"):  # the indexing the reference chose, relative to mxi's own setting
+    # the indexing the reference chose, relative to mxi's own setting
+    if s.get("reference_indexing"):
         path = job["reference"][0]
         r["reference"] = {
             "file": path,

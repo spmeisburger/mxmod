@@ -27,7 +27,8 @@ class Inputs:
     experiments: list[str] = field(default_factory=list)
     reflections: list[str] = field(default_factory=list)
     images: list[str] = field(default_factory=list)  # import only
-    rflx: list[str] = field(default_factory=list)  # the backend's own file (mxi's .rflx), read in place of the pair
+    # the backend's own file (mxi's .rflx), read in place of the pair
+    rflx: list[str] = field(default_factory=list)
 
     @property
     def files(self) -> list[str]:

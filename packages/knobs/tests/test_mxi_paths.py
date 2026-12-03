@@ -104,10 +104,12 @@ def test_inputs_elsewhere(tree):
     assert error.startswith("A/imported.expt: in another directory, with image paths relative to it")
     assert "Run in A" in error
     expt(tree / "B" / "imported.expt", str(tree / "data" / "a_master.h5"))
-    assert paths.elsewhere("B/imported.expt", "mxi find") is None  # absolute: read the same anywhere
+    # absolute: read the same anywhere
+    assert paths.elsewhere("B/imported.expt", "mxi find") is None
     expt(tree / "imported.expt", "data/a_master.h5")
     assert paths.elsewhere("imported.expt", "mxi find") is None
-    assert paths.elsewhere(os.path.join(str(tree), "imported.expt"), "mxi find") is None  # here, named absolute
+    # here, named absolute
+    assert paths.elsewhere(os.path.join(str(tree), "imported.expt"), "mxi find") is None
 
 
 def test_applies_to_the_checked_releases():

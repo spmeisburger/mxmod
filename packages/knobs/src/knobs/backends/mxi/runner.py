@@ -176,7 +176,8 @@ def prepare(typed: Job) -> tuple[Report, Any, Any]:
     plan = module.plan(job)
     if plan.convert:  # the step's summary, from its .rflx: a machine-readable supplement to the log
         plan.summary_json = plan.output(f"mxi.{module.PROGRAM.split()[1]}.json")
-    plan.main.transient.insert(0, module.LOG)  # written during the run and moved: one already there is overwritten
+    # written during the run and moved: one already there is overwritten
+    plan.main.transient.insert(0, module.LOG)
     # an option the program doesn't honour is a note, or an error if it would change the results
     notes, errors = honour(job, HONOURS | module.HONOURS, module.PROGRAM, WHY)
     errors, notes = plan.errors + errors, plan.notes + notes
@@ -308,7 +309,8 @@ class Mxi:
                 c.action("remove", [plan.rflx])
             return
         c.progress("results")
-        if plan.convert:  # the summary step, from the .rflx: mxi.<program>.json, and for the results
+        # the summary step, from the .rflx: mxi.<program>.json, and for the results
+        if plan.convert:
             c.guard("the .rflx summary", summary, c, module, plan)
             if plan.rflx_experiments:  # the data sets the results are listed by: the .rflx's
                 c.guard("the .rflx's experiments", _send_experiments, c, results_experiments(plan.rflx_experiments), os.path.dirname(plan.rflx) or ".")

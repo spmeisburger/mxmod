@@ -162,7 +162,8 @@ def capture(c, job) -> None:
         return
     c.state["import wrapped"] = True
     given = image_inputs.sweeps(job["inputs"]["images"])
-    ranged = given is not None and len(given) > 1  # several sweeps: recorded with combine_experiments
+    # several sweeps: recorded with combine_experiments
+    ranged = given is not None and len(given) > 1
 
     def imported(experiments, *args, **kwargs):
         from dxtbx.imageset import ImageSequence

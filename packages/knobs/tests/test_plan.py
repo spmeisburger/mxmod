@@ -118,7 +118,8 @@ def test_max_memory_only_for_integrate(workspace, monkeypatch):  # noqa: F811
 
     from knobs.backends.dials.runner import prepare
 
-    monkeypatch.setattr(system, "MEMORY_LIMIT", system.MEMORY_LIMIT)  # restored after: the patch sets it
+    # restored after: the patch sets it
+    monkeypatch.setattr(system, "MEMORY_LIMIT", system.MEMORY_LIMIT)
     monkeypatch.chdir(workspace)
     report, _, _ = prepare(_job(["--max-memory", "4G", "refine", "indexed"], monkeypatch))
     assert "--max-memory has no effect on dials.refine" in report.notes and "memory_limit" not in report.patches

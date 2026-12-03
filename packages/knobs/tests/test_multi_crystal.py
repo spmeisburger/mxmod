@@ -39,10 +39,12 @@ def test_several_stems_resolve_each_on_its_own(tmp_path):
     assert dials.experiments == ["A_integrated.expt", "B_integrated.expt"] and not dials.rflx
     mxi = resolve(SYMMETRY, ["A_integrated", "B_integrated"], tmp_path, "mxi")
     assert mxi.rflx == ["A_integrated.rflx", "B_integrated.rflx"]
-    assert mxi.experiments == ["A_integrated.expt", "B_integrated.expt"]  # beside them, for the checks
+    # beside them, for the checks
+    assert mxi.experiments == ["A_integrated.expt", "B_integrated.expt"]
     (tmp_path / "B_integrated.rflx").unlink()
     mixed = resolve(SYMMETRY, ["A_integrated", "B_integrated"], tmp_path, "mxi")
-    assert mixed.rflx == ["A_integrated.rflx"] and "B_integrated.expt" in mixed.experiments  # the plan converts it
+    # the plan converts it
+    assert mixed.rflx == ["A_integrated.rflx"] and "B_integrated.expt" in mixed.experiments
 
 
 def test_cells_compared(tmp_path):
@@ -52,7 +54,8 @@ def test_cells_compared(tmp_path):
     assert cells.mismatched(["a.expt", "b.expt"], tmp_path) == []
     (error,) = cells.mismatched(["a.expt", "b.expt", "c.expt"], tmp_path)
     assert error.startswith("c.expt: its cell differs from a.expt's by 5%")
-    assert cells.mismatched(["a.expt", "missing.expt"], tmp_path) == []  # unreadable: the backend's checks apply
+    # unreadable: the backend's checks apply
+    assert cells.mismatched(["a.expt", "missing.expt"], tmp_path) == []
 
 
 def mxi_job(*stems, inputs, command="symmetry"):
@@ -79,7 +82,8 @@ def test_mxi_combines_several_crystals(tmp_path, monkeypatch):
     assert not p.errors
     assert [s.program for s in p.steps] == ["mxi combine", "mxi symmetry", "mxi convert"] and p.main_index == 1
     assert p.steps[0].words() == ["A_integrated.rflx", "B_integrated.rflx", "-o", "mxi.combined.rflx", "-j", "4"]
-    assert p.main.words()[0] == "mxi.combined.rflx" and "--no-cosym" not in p.main.words()  # several crystals: cosym
+    # several crystals: cosym
+    assert p.main.words()[0] == "mxi.combined.rflx" and "--no-cosym" not in p.main.words()
     assert "mxi.combined.rflx" in p.transient() and "mxi.combined.rflx" not in p.outputs
     one = symmetry.plan(mxi_job(inputs=resolve(SYMMETRY, ["A_integrated"], tmp_path, "mxi").__dict__))
     assert "--no-cosym" in one.main.words() and one.combine is None  # one sample: pooled as it is
@@ -117,7 +121,8 @@ def test_mxi_scale_joins_several_data_sets(tmp_path, monkeypatch):
     assert not p.errors
     assert [s.program for s in p.steps] == ["mxi convert", "mxi convert", "mxi combine", "mxi scale", "mxi convert"]
     assert p.main.words()[0] == "mxi.combined.rflx"
-    crystals(tmp_path, "A_reindexed", "D_reindexed", rflx=False, cell=(92.8, 88.4, 39.9))  # D's differs
+    # D's differs
+    crystals(tmp_path, "A_reindexed", "D_reindexed", rflx=False, cell=(92.8, 88.4, 39.9))
     inputs = resolve(SCALE, ["A_reindexed", "D_reindexed"], tmp_path, "mxi").__dict__
     assert any("its cell differs from A_reindexed.expt's by 5%" in e for e in scale.plan(mxi_job(inputs=inputs, command="scale")).errors)
     expt(tmp_path / "E_reindexed.expt")  # another space group: refused, as dials.scale refuses it
@@ -151,7 +156,8 @@ def test_dials_runs_cosym_then_symmetry(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "dials.cosym A_integrated.expt A_integrated.refl B_integrated.expt B_integrated.refl dimensions=2 unit_cell_clustering.threshold=None" in out
     assert "then: dials.symmetry symmetrized.expt symmetrized.refl laue_group=None" in out
-    assert main(["--dry-run", "symmetry", "A_integrated", "--phil", "dimensions=2"]) == 2  # dials.symmetry has no dimensions
+    # dials.symmetry has no dimensions
+    assert main(["--dry-run", "symmetry", "A_integrated", "--phil", "dimensions=2"]) == 2
     assert "dimensions is not a knobs parameter for symmetry" in capsys.readouterr().err
     expt(tmp_path / "B_integrated.expt", cell=(92.8, 88.4, 39.9))
     assert main(["--dry-run", "symmetry", "A_integrated", "B_integrated"]) == 2
@@ -199,7 +205,8 @@ def test_mxi_symmetry_of_two_crystals(mac1_h5, tmp_path, monkeypatch):
     assert [p["backend"] for p in rec.plan] == ["mxi combine", "mxi symmetry", "mxi convert"]
     r = rec.footer["summary"]["results"]
     assert r["laue_group"] and r["space_group"] and r["absences"]
-    assert len(rec.footer["experiments"]) == 2  # the crystals; their sweeps' experiments of unindexed spots left out
+    # the crystals; their sweeps' experiments of unindexed spots left out
+    assert len(rec.footer["experiments"]) == 2
     assert not (tmp_path / "mxi.combined.rflx").exists()
     assert (tmp_path / "mxi.symmetry.log").read_text().startswith("--- mxi combine A_integrated.rflx B_integrated.rflx")
     # knobs's file actions: combine's output into the log, mxi's log moved, the

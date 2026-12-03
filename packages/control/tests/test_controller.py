@@ -363,8 +363,10 @@ def test_summary_reads_the_current_format_only(ws, fake_runner, monkeypatch):
         return json.dumps({"kind": "header", **record.header, **changed}) + "\n"
 
     (ws / "toy.old.jsonl").write_text(header(format="toy-job/4"))  # before the layout was control's
-    (ws / "toy.layout.jsonl").write_text(header(format="mxmod-job/0"))  # control's layout, another version
-    (ws / "toy.results.jsonl").write_text(header(front_end_format="toy-results/0"))  # the front end's content, another
+    # control's layout, another version
+    (ws / "toy.layout.jsonl").write_text(header(format="mxmod-job/0"))
+    # the front end's content, another
+    (ws / "toy.results.jsonl").write_text(header(front_end_format="toy-results/0"))
     (ws / "toy.other.jsonl").write_text(header(front_end="jacks"))
     out = summarize("toy.fake.jsonl", "toy.old.jsonl", "toy.layout.jsonl", "toy.results.jsonl", "toy.other.jsonl")
     assert "▸ fake.run" in out
@@ -379,7 +381,8 @@ def test_summary_of_a_failed_job(ws, fake_runner, monkeypatch):
     run(ws)
     monkeypatch.chdir(ws)
     lines = summarize(".").splitlines()
-    assert lines[5:] == ["✗ fake.run  0 s  failed", "  error: Sorry: no lattice found"]  # after the machine line
+    # after the machine line
+    assert lines[5:] == ["✗ fake.run  0 s  failed", "  error: Sorry: no lattice found"]
 
 
 def test_summary_wraps_a_long_error(ws, fake_runner, monkeypatch):
@@ -401,7 +404,8 @@ def test_summary_completion_offers_records_and_directories(ws, fake_runner, monk
     (ws / "sub").mkdir()
     (ws / "notes.json").write_text("{}")
     monkeypatch.chdir(ws)
-    assert [i.value for i in complete("", TOY)] == ["sub", "toy.fake.jsonl"]  # sorted, records and directories alike
+    # sorted, records and directories alike
+    assert [i.value for i in complete("", TOY)] == ["sub", "toy.fake.jsonl"]
 
 
 def test_digest_lines_fit_the_standard_width():
@@ -419,9 +423,11 @@ def test_digest_lines_fit_the_standard_width():
     lines = "\n".join(digest.render(record, "toy.x.jsonl", TOY)).splitlines()
     assert max(len(line) for line in lines) <= 88
     assert lines[0] == "─" * 42 + " x " + "─" * 43
-    assert lines[3].startswith("▸ dials.x input_0.expt") and lines[4].startswith("    ")  # wrapped, indented
+    # wrapped, indented
+    assert lines[3].startswith("▸ dials.x input_0.expt") and lines[4].startswith("    ")
     assert any(line.startswith("    (+") for line in lines)  # the count, whole, on its own line
-    assert lines[-2].startswith("       output_number_") and lines[-1] == "Time: 5 s"  # wrote's continuation, under its paths
+    # wrote's continuation, under its paths
+    assert lines[-2].startswith("       output_number_") and lines[-1] == "Time: 5 s"
 
 
 def test_long_lines_backend_cut_front_end_wrapped():
@@ -436,7 +442,8 @@ def test_long_lines_backend_cut_front_end_wrapped():
     lines = err.getvalue().splitlines()
     assert lines[0] == "  fake   " + "w" * 78 + "…" and len(lines[0]) == 88  # cut, with …
     assert lines[1].startswith("  toy    warning: file_0.expt") and len(lines) > 2
-    assert all(len(line) <= 88 for line in lines) and lines[2].startswith(" " * 9 + "file_")  # wrapped, under the text
+    # wrapped, under the text
+    assert all(len(line) <= 88 for line in lines) and lines[2].startswith(" " * 9 + "file_")
 
 
 def test_fused_command_record_and_lines(ws, fake_runner):
@@ -461,7 +468,8 @@ def test_fused_command_record_and_lines(ws, fake_runner):
     rc, out, err = run(ws)
     assert rc == 0, err
     rec = sidecar(ws / "toy.fake.jsonl")
-    first, second = ({**p, **b} for p, b in zip(rec.plan, rec.steps))  # each step: as planned, and its BODY
+    # each step: as planned, and its BODY
+    first, second = ({**p, **b} for p, b in zip(rec.plan, rec.steps))
     assert first["backend"] == "fake.run" and first["exit_code"] == 0
     assert first["outputs"] == ["fake.out", "fake.log"] and first["results"] == ["results.n_spots"]
     assert second == {**second, "backend": "fake.later", "argv": later, "inputs": ["fake.out"], "exit_code": 0, "wall": 1.5}
@@ -469,7 +477,8 @@ def test_fused_command_record_and_lines(ws, fake_runner):
     assert [o["path"] for o in rec.footer["outputs"]] == ["fake.out", "fake.log", "later.log"]
     lines = out.splitlines()
     assert lines[3] == "▸ fake.run in.expt  (+1 set by toy)" and "▸ fake.later fake.out  (+1 set by toy)" in lines
-    assert "✓ fake.run  " in err and "✓ fake.later  2 s" in err  # a fixed status line each (1.5 s, as reported)
+    # a fixed status line each (1.5 s, as reported)
+    assert "✓ fake.run  " in err and "✓ fake.later  2 s" in err
     assert lines[-2:] == ["Wrote: fake.out fake.log later.log", "Time: 0 s"]
 
 

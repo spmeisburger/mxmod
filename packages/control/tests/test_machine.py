@@ -41,7 +41,8 @@ def test_cgroup_limits(tmp_path):
     job's (deeper in the hierarchy, the tightest of it and its parents), v1's, and none."""
     root, proc = _cgroup(tmp_path / "docker", "0::/", {"cpu.max": "400000 100000", "memory.max": str(16 * 2**30)})
     assert machine.cgroup_limits(root, proc) == {"cpus": 4.0, "memory": 16 * 2**30}
-    assert machine.cores({"cpus": 2.5}) == min(3, machine.cores({}))  # a fractional quota rounded up
+    # a fractional quota rounded up
+    assert machine.cores({"cpus": 2.5}) == min(3, machine.cores({}))
     root, proc = _cgroup(tmp_path / "slurm", "0::/system.slice/slurm/job_7/step_0", {
         "system.slice/memory.max": "max", "system.slice/slurm/job_7/memory.max": str(8 * 2**30),
         "system.slice/slurm/job_7/cpu.max": "max 100000", "system.slice/slurm/job_7/step_0/memory.max": "max",
@@ -53,6 +54,7 @@ def test_cgroup_limits(tmp_path):
     assert machine.cgroup_limits(root, proc) == {"cpus": 2.0, "memory": 2**30}
     root, proc = _cgroup(tmp_path / "none", "0::/", {"cpu.max": "max 100000", "memory.max": "max"})
     assert machine.cgroup_limits(root, proc) == {}
-    assert machine.cgroup_limits(tmp_path / "absent", tmp_path / "absent_proc") == {}  # macOS: no cgroups
+    # macOS: no cgroups
+    assert machine.cgroup_limits(tmp_path / "absent", tmp_path / "absent_proc") == {}
     m = {"host": "c1", "os": "Linux", "arch": "x86_64", "cpu": None, "cores": 4, "memory": 16 * 2**30, "limited": ["cpus", "memory"]}
     assert machine.line(m) == "c1: Linux x86_64, 4 cores, 16 GB (cgroup limits)"

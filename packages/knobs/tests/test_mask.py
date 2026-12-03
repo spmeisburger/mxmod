@@ -36,7 +36,8 @@ def test_rectangle_without_pixel_centres():
 
 def test_circle():
     assert gm.circle(729.3, 866.0, 40.2) == ((729, 866, 40), "circle (729.3, 866, 40.2) applied as (729.5, 866.5, 40)")
-    assert gm.circle(1220.5, 1225.5, 14) == ((1220, 1225, 14), None)  # exactly representable: no note
+    # exactly representable: no note
+    assert gm.circle(1220.5, 1225.5, 14) == ((1220, 1225, 14), None)
     assert gm.circle(1220, 1225, 14)[0] == (1220, 1225, 14)  # half up, not round-half-to-even
     # DIALS's circle, (i - xc)² + (j - yc)² < r², is centred on pixel (xc, yc)'s centre
     xc, yc, r = gm.circle(5.5, 5.5, 3)[0]
@@ -100,7 +101,8 @@ def test_mask_then_find_spots(tmp_path, monkeypatch, capfd):
     assert main(["import", "data/mac1_12_1_#####.cbf", "--image-range", "1,5"]) == 0
     # the left half of the detector, corner to corner, mxi-style
     assert main(["generate_mask", "imported", "--untrusted-rectangle", "0,0,1200,2527", "--untrusted-circle", "1220,1225,14"]) == 0
-    assert "applied as (1220.5, 1225.5, 14)" in capfd.readouterr().err.replace("\n" + " " * 9, " ")  # knobs's messages wrap
+    # knobs's messages wrap
+    assert "applied as (1220.5, 1225.5, 14)" in capfd.readouterr().err.replace("\n" + " " * 9, " ")
     expt = json.loads((tmp_path / "masked.expt").read_text())
     assert expt["imageset"][0]["mask"] == "pixels.mask"
     # the regions as applied, for mxi, grouped by kind

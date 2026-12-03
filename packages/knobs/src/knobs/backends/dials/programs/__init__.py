@@ -78,10 +78,13 @@ class Plan(mxmod_control.plan.Plan):
         self.owned: list[Arg] = []  # what knobs sets (and command parameters' equivalents)
         self.keep_absolute: list[str] = []  # paths the user gave absolute
         self.extra_files: dict[str, str] = {}  # written by knobs after a successful run
-        self.untrusted: list | None = None  # generate_mask: the regions written into every image set
-        self.also_user: list[mxmod_control.plan.Step] = []  # later steps that take the user's values too (import's sweeps)
+        # generate_mask: the regions written into every image set
+        self.untrusted: list | None = None
+        # later steps that take the user's values too (import's sweeps)
+        self.also_user: list[mxmod_control.plan.Step] = []
         self.temporary: list[str] = []  # written by one step for the next, removed after the job
-        self.joined_logs: tuple[str, list[str]] | None = None  # (the log, its parts): joined after the job
+        # (the log, its parts): joined after the job
+        self.joined_logs: tuple[str, list[str]] | None = None
         self.patches: list[str] = []  # the program's own patches this job needs (patches.py)
 
     @property

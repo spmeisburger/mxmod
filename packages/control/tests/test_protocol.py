@@ -36,7 +36,8 @@ MESSAGES = [
         reads=["strong.a", "strong.b"],
         param_files=["index.params"],
         options=JobOptions(prefix="p", nproc=4),
-        request={"cell": [88.0, 88.0, 39.0, 90, 90, 90], "nested": {"any": ["json"]}},  # the front end's: not read
+        # the front end's: not read
+        request={"cell": [88.0, 88.0, 39.0, 90, 90, 90], "nested": {"any": ["json"]}},
     ),
     Go(),
     Abort(),

@@ -50,4 +50,4 @@ KNOBS = FrontEnd(
     ),
     env_sections=env_sections,
     experiments_at_end=experiments.at_end,
-)
+)  # fmt: skip

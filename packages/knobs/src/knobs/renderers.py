@@ -106,7 +106,8 @@ def _refine(summary):
         parts = ([f"{v(round(mean))} Å³ mean"] if mean else []) + ([f"{v(format(change, '+.2f') + '%')} from the first image to the last"] if change is not None else [])
         if parts:
             lines.append(kv("Cell volume", "; ".join(parts)))
-    for i, series in enumerate(volumes):  # as the change from the sweep's mean (the bins' mean, stated above), in %
+    # as the change from the sweep's mean (the bins' mean, stated above), in %
+    for i, series in enumerate(volumes):
         known = [x for x in (series or {}).get("values", []) if x is not None]
         if known:
             mean = sum(known) / len(known)

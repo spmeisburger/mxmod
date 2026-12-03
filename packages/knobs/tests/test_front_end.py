@@ -91,7 +91,8 @@ def test_digest_images_key_and_indexed_plots():
     assert lines[1].startswith("  │ Images:  ../data/mac1_2/mac1_3_50_master.h5  1–100")
     assert not any(": Scale" in line for line in lines)
     merge = Record({"command": "merge", "plan": [{"backend": "dials.merge"}]}, footer=footer)
-    assert not any("Images" in line for line in digest.job_summary(merge, FAKE))  # the data as a whole: no key
+    # the data as a whole: no key
+    assert not any("Images" in line for line in digest.job_summary(merge, FAKE))
     # a long path: cut on the left with …, the box's width kept
     footer["experiments"] = [{**experiments[0], "images": "a_very_long_directory_name/" * 4 + "x_master.h5", "range": [1, 3600]}]
     lines = digest.job_summary(record, FAKE)
@@ -117,7 +118,8 @@ def test_live_summary_labels_data_sets_from_the_output(ws, fake_runner):
     keyed = [line for line in out.splitlines() if "_master.h5" in line]
     assert len(keyed) == 2 and "0  data/one_master.h5  1–100" in keyed[0] and "1  data/two_master.h5  1–100" in keyed[1]
     assert "0: Scale" in out and "1: Scale" in out
-    assert sidecar(ws / "knobs.scale.jsonl").footer["experiments"] == items  # the record's directory is the job's
+    # the record's directory is the job's
+    assert sidecar(ws / "knobs.scale.jsonl").footer["experiments"] == items
 
 
 def test_summary_of_a_file_that_is_no_record(ws, monkeypatch, capsys):
@@ -158,9 +160,11 @@ def test_record_bins_by_five_degrees():
 
 def test_record_plot_draws_one_column_per_bin():
     def columns(lines):
-        return [len(line.split("│", 1)[1]) for line in lines if "│" in line][::4]  # each plot's top row
+        # each plot's top row
+        return [len(line.split("│", 1)[1]) for line in lines if "│" in line][::4]
 
     s = binned([float(i % 7) for i in range(7200)], 1, osc=0.1)
-    assert columns(record_plot(s, caption_line=False)) == [72, 72]  # 144 bins: two lines of 72, none repeated
+    # 144 bins: two lines of 72, none repeated
+    assert columns(record_plot(s, caption_line=False)) == [72, 72]
     s = binned([1.0, 2.0] * 5, 1, osc=0.1)
     assert columns(record_plot(s, caption_line=False)) == [20]  # 10 bins, each 2 columns wide

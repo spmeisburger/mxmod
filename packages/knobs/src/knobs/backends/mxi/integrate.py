@@ -21,7 +21,8 @@ from knobs.backends.mxi.plan import Plan
 PROGRAM = "mxi integrate"
 READS_IMAGES = True  # inputs elsewhere with relative image paths refused (paths.py)
 HONOURS = {"rflx", "max_memory"}  # beyond what every mxi program honours (backends/mxi/__init__.py)
-LOG = "mxi_integrate.log"  # mxi's fixed log name, in the working directory: moved to the planned name
+# mxi's fixed log name, in the working directory: moved to the planned name
+LOG = "mxi_integrate.log"
 LOG_AS = "mxi.integrate.log"
 
 HELP = [

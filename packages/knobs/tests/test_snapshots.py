@@ -51,22 +51,27 @@ DRY_RUNS = [
     ("import-sweeps", ["import", "data/x_#####.cbf:1:10:5"]),  # two sweeps, each its range
     ("generate_mask", ["generate_mask", "imported", "--untrusted-circle", "1220,1225,14"]),
     ("find_spots", ["find_spots", "masked"]),
-    ("find_spots-elsewhere", ["find_spots", "A/masked"]),  # its image paths relative to A/: mxi refuses
+    # its image paths relative to A/: mxi refuses
+    ("find_spots-elsewhere", ["find_spots", "A/masked"]),
     ("find_spots-nproc-prefix", ["--nproc", "4", "--prefix", "p", "find_spots", "masked", "--max-separation", "2"]),
     ("index", ["index", "strong"]),
     ("index-space-group", ["index", "strong", "--space-group", "P43"]),
     ("index-known-cell", ["index", "strong", "--known-cell", "88.2,88.2,39.4,90,90,90", "--space-group", "P43"]),
     ("index-outdir", ["--outdir", "out", "index", "strong"]),
-    ("refine", ["refine", "indexed"]),  # indexed.rflx is there: mxi reads it; refined.rflx is stale for DIALS
+    # indexed.rflx is there: mxi reads it; refined.rflx is stale for DIALS
+    ("refine", ["refine", "indexed"]),
     ("refine-pair", ["refine", "indexed.expt", "indexed.refl", "--static"]),
     ("integrate", ["integrate", "refined"]),
     ("integrate-report", ["integrate", "refined", "--report"]),
     ("symmetry", ["symmetry", "integrated"]),
-    ("symmetry-crystals", ["symmetry", "A_integrated", "B_integrated"]),  # several crystals: cosym first
-    ("symmetry-reference", ["symmetry", "integrated", "--reference", "model.pdb"]),  # DIALS: then dials.reindex
+    # several crystals: cosym first
+    ("symmetry-crystals", ["symmetry", "A_integrated", "B_integrated"]),
+    # DIALS: then dials.reindex
+    ("symmetry-reference", ["symmetry", "integrated", "--reference", "model.pdb"]),
     ("symmetry-crystals-reference", ["symmetry", "A_integrated", "B_integrated", "--reference", "model.pdb"]),
     ("scale", ["scale", "symmetrized"]),
-    ("scale-crystals", ["scale", "A_integrated", "B_integrated"]),  # several data sets: joined first with mxi
+    # several data sets: joined first with mxi
+    ("scale-crystals", ["scale", "A_integrated", "B_integrated"]),
     ("scale-no-two-theta", ["scale", "symmetrized", "--no-two-theta-refine", "--d-min", "1.5"]),
     ("merge", ["merge", "scaled"]),
     ("export", ["export", "scaled"]),
@@ -112,7 +117,8 @@ def workspace(tmp_path_factory) -> Path:
             (root / f"{stem}.refl").write_bytes(b"refl")
     for stem in ("indexed", "refined"):
         (root / f"{stem}.rflx").write_bytes(b"rflx")
-    for stem in ("A_integrated", "B_integrated"):  # two crystals, each processed with a prefix of its own
+    # two crystals, each processed with a prefix of its own
+    for stem in ("A_integrated", "B_integrated"):
         (root / f"{stem}.expt").write_text(_expt(1))
         (root / f"{stem}.refl").write_bytes(b"refl")
         (root / f"{stem}.rflx").write_bytes(b"rflx")
@@ -165,6 +171,7 @@ RECORDS = sorted((SNAPSHOTS / "records").glob("*/*.jsonl"))
 def test_digest(record):
     from mxmod_control import digest
 
-    lines = digest.render(sidecar.read(record), record.name, KNOBS, machine=True)  # as knobs summary shows it
+    # as knobs summary shows it
+    lines = digest.render(sidecar.read(record), record.name, KNOBS, machine=True)
     name = record.stem.removeprefix("knobs.")
     check(SNAPSHOTS / "digest" / record.parent.name / f"{name}.txt", "\n".join(lines) + "\n")

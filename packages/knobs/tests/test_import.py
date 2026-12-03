@@ -177,7 +177,8 @@ def test_import_absolute_template_stays_absolute(data):
 def test_import_listed_files(data):
     files = [f"data/mac1_12_1_0000{n}.cbf" for n in (1, 2, 3)]
     assert main(["import", *files]) == 0
-    assert expt_template(data / "imported.expt") == "data/mac1_12_1_#####.cbf"  # DIALS's absolute, made relative
+    # DIALS's absolute, made relative
+    assert expt_template(data / "imported.expt") == "data/mac1_12_1_#####.cbf"
 
 
 @pytest.mark.dials
@@ -263,7 +264,8 @@ def test_sweeps_with_ranges():
         Sweep("data/x_master.h5", 1, 900), Sweep("data/y_#####.cbf", 5, 20),
     ]  # fmt: skip
     assert sweeps(["x_master.h5:1:100:40"]) == [Sweep("x_master.h5", 1, 40), Sweep("x_master.h5", 41, 80), Sweep("x_master.h5", 81, 100)]
-    assert sweeps(["run:2/x_master.h5:1:10"]) == [Sweep("run:2/x_master.h5", 1, 10)]  # the range is the end's
+    # the range is the end's
+    assert sweeps(["run:2/x_master.h5:1:10"]) == [Sweep("run:2/x_master.h5", 1, 10)]
     for bad, message in (
         (["x_master.h5:1:100", "y_master.h5"], "y_master.h5: give every input its range"),
         (["x_master.h5:10:1"], "expected 1 <= START <= END"),
@@ -322,8 +324,10 @@ def test_two_sweeps_from_one_master(mac1_h5, tmp_path, monkeypatch, capsys):
     # knobs's file actions, in the record: the logs joined, the temporaries removed
     assert rec.footer["actions"][0] == {"action": "join", "paths": ["dials.import.1.log", "dials.import.2.log"], "into": "dials.import.log"}
     assert {"action": "remove", "paths": ["imported.1.expt"]} in rec.footer["actions"]
-    assert all(p["args"] and p["args"][0]["role"] == "input" for p in rec.plan)  # every step's arguments
+    # every step's arguments
+    assert all(p["args"] and p["args"][0]["role"] == "input" for p in rec.plan)
     assert "1  h5/" in capsys.readouterr().out  # the Images key: a row per sweep
     for step in (["find_spots", "imported"], ["index", "strong", "--space-group", "P43"]):
         assert main(["--nproc", "4", *step]) == 0
-    assert len(json.loads((tmp_path / "indexed.expt").read_text())["crystal"]) == 1  # one crystal's sweeps
+    # one crystal's sweeps
+    assert len(json.loads((tmp_path / "indexed.expt").read_text())["crystal"]) == 1

@@ -32,7 +32,8 @@ def plan(job: dict[str, Any]) -> Plan:
     p.given("--min-isigi", params["min_isigi"], "min_isigi", lambda v: f"{v:g}")
     p.given("--d-min", params["d_min"], "d_min", lambda v: f"{v:g}")
     p.nproc()
-    stem = os.path.splitext(os.path.basename(p.inputs[-1]))[0]  # the reflections' (or .rflx's), as DIALS's
+    # the reflections' (or .rflx's), as DIALS's
+    stem = os.path.splitext(os.path.basename(p.inputs[-1]))[0]
     p.flag("-o", p.output(f"{stem}.mtz"), "knobs")
     p.log = p.output(LOG_AS)
     return p

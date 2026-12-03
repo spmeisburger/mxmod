@@ -132,7 +132,8 @@ def test_data_files_without_a_master_and_unfetched_masters(eiger, tmp_path):
     eiger("b", [(1, 100)], nimages=100)
     (tmp_path / "a_master.h5").unlink()
     (tmp_path / "b_master.h5").unlink()
-    os.symlink(".git/annex/objects/m", tmp_path / "a_master.h5")  # a's data files are taken as its own
+    # a's data files are taken as its own
+    os.symlink(".git/annex/objects/m", tmp_path / "a_master.h5")
     assert rows(tmp_path) == [
         ("a_master.h5", "?", 0, "not fetched (broken link)"),
         ("b_data_*.h5", "?", 0, "1 data file that no master here links"),

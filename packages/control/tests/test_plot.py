@@ -11,7 +11,8 @@ from mxmod_control.plot import axis, caption, layout, series_plot
     "dmin, dmax, y_min, y_max, expect",
     [
         (33, 59, 0, 100, (0, 100, 0, 100)),  # bounded at both ends: the bounds
-        (0, 158, 0, None, (0, 160, 0, 140)),  # bounded below: a round tick mid top line, the limit beyond
+        # bounded below: a round tick mid top line, the limit beyond
+        (0, 158, 0, None, (0, 160, 0, 140)),
         (98.2, 100, None, 100, (97.71, 100, 98, 100)),  # bounded above
         (143, 162, None, None, (135.83, 169.17, 140, 165)),  # free at both ends
     ],

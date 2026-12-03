@@ -104,7 +104,8 @@ def test_command_parameter_and_its_override(tmp_path, monkeypatch, capsys):
 
 
 def record(root, program):
-    return sidecar_read(root / (program.replace("dials.", "knobs.") + ".jsonl"))  # dials.index -> knobs.index.jsonl
+    # dials.index -> knobs.index.jsonl
+    return sidecar_read(root / (program.replace("dials.", "knobs.") + ".jsonl"))
 
 
 @pytest.mark.dials
@@ -121,7 +122,8 @@ def test_pipeline_outputs(pipeline):
     assert not (root / "dials.integrate.phil").exists()
     assert (root / "dials.integrate.report.json").is_file()
     assert (root / "dials.report.html").is_file() and (root / "dials.report.json").is_file()
-    assert not (root / "dials.report.log").exists()  # dials.report writes no log; the sidecar records the job
+    # dials.report writes no log; the sidecar records the job
+    assert not (root / "dials.report.log").exists()
     # the relative template survives every step
     for expt in ("imported", "indexed", "refined", "integrated"):
         templates = {i["template"] for i in json.loads((root / f"{expt}.expt").read_text())["imageset"]}
@@ -155,12 +157,14 @@ def test_two_sweeps_indexed_jointly(tmp_path, monkeypatch, capfd):
         pytest.skip(f"local test data not found: {MAC1_CBF}")
     (tmp_path / "data").symlink_to(MAC1_CBF)
     monkeypatch.chdir(tmp_path)
-    images = [f"data/mac1_12_1_{n:05d}.cbf" for n in (*range(1, 7), *range(8, 14))]  # a gap: two sweeps
+    # a gap: two sweeps
+    images = [f"data/mac1_12_1_{n:05d}.cbf" for n in (*range(1, 7), *range(8, 14))]
     assert main(["import", *images]) == 0
     assert len(json.loads((tmp_path / "imported.expt").read_text())["imageset"]) == 2
     assert main(["--nproc", "4", "find_spots", "imported"]) == 0
     assert main(["--nproc", "4", "index", "imported", "strong", "--space-group", "P43"]) == 0
-    assert len(json.loads((tmp_path / "indexed.expt").read_text())["crystal"]) == 1  # one crystal: one file, one sample
+    # one crystal: one file, one sample
+    assert len(json.loads((tmp_path / "indexed.expt").read_text())["crystal"]) == 1
 
 
 # --- the digest's results, recorded in each sidecar ------------------------
@@ -208,16 +212,20 @@ def test_digest_on_stdout(pipeline, tmp_path, monkeypatch, capfd):
     lines = out.splitlines()
     assert lines[0].strip("─") == " index "  # the banner
     assert lines[1].endswith(" (knobs.index.jsonl)")  # when, where, the record
-    assert lines[2] == "Command: knobs --nproc 2 index imported strong --space-group P43"  # as typed
+    # as typed
+    assert lines[2] == "Command: knobs --nproc 2 index imported strong --space-group P43"
     assert lines[3] == "▸ dials.index imported.expt strong.refl space_group=P43 nproc=2  (+4 set by knobs)"
     assert lines[4].startswith("  ╭─ Summary ──")  # the job's summary, boxed under its programs
-    assert any(re.match(r"  │ +Space group:  P 43 ", line) for line in lines)  # results in a gutter (marks)
-    i = next(i for i, line in enumerate(lines) if line.startswith("  │ Indexed (%) "))  # a plot group: a blank row, the title, the plot
+    # results in a gutter (marks)
+    assert any(re.match(r"  │ +Space group:  P 43 ", line) for line in lines)
+    # a plot group: a blank row, the title, the plot
+    i = next(i for i, line in enumerate(lines) if line.startswith("  │ Indexed (%) "))
     blank = "  │" + " " * 84 + "│"
     assert lines[i - 1] == blank and "▔│" in lines[i + 1] and "image" in lines[i + 5] and lines[i + 6].startswith("  ╰─")  # no blank row closing the box
     assert all(len(line) == 88 for line in lines[4 : i + 7])  # the box: the standard width
     assert lines[-2:] == ["Wrote: indexed.expt indexed.refl dials.index.log", lines[-1]] and lines[-1].startswith("Time: ")
-    assert "  d_min  lattice " in err and "\n✓ dials.index  " in err  # the live table, the frozen line
+    # the live table, the frozen line
+    assert "  d_min  lattice " in err and "\n✓ dials.index  " in err
     assert "Indexed crystal models" not in out + err  # DIALS's own text: in the log only
     rec = sidecar_read(tmp_path / "knobs.index.jsonl")
     assert rec.header["command_line"] == ["knobs", "--nproc", "2", "index", "imported", "strong", "--space-group", "P43"]

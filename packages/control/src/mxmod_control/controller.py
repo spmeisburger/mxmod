@@ -82,7 +82,8 @@ def describe(job: Job, report: Report, sidecar_path: str, stale: Sequence[str] =
 TRACEBACK_LINES = 6
 
 
-def _failure(console: Console, record: dict, backend: str, sidecar_path: str) -> None:  # record: the FOOTER
+# record: the FOOTER
+def _failure(console: Console, record: dict, backend: str, sidecar_path: str) -> None:
     """With the backend's output hidden: the reason (the error, the end of a traceback, a hint for
     a known failure); the last lines of its output only when no reason was found."""
     tb = record.get("traceback")
@@ -318,7 +319,8 @@ def _supervise(job: Job, cwd, front: FrontEnd, channel: Channel, process, sideca
         "removed": [sidecar.file_info(f, cwd, sidecar_dir) for f in stale],
         "patches": report.patches,
         "environment": {k: os.environ[k] for k in front.environment if k in os.environ},
-        "cwd": sidecar.relative(".", cwd, sidecar_dir),  # where the backend ran, from the record's directory
+        # where the backend ran, from the record's directory
+        "cwd": sidecar.relative(".", cwd, sidecar_dir),
         "versions": report.versions,
         "machine": machine.detect(),
         "pid": process.pid,
@@ -363,7 +365,8 @@ def _supervise(job: Job, cwd, front: FrontEnd, channel: Channel, process, sideca
         while True:
             try:
                 message = channel.recv()
-            except ProtocolError as e:  # the runner and the controller disagree: the job fails, said
+            # the runner and the controller disagree: the job fails, said
+            except ProtocolError as e:
                 done = Done(error=f"the job runner sent a malformed message: {e}")
                 channel.close()
                 break
@@ -425,7 +428,8 @@ def _supervise(job: Job, cwd, front: FrontEnd, channel: Channel, process, sideca
             if os.environ.get("MXMOD_STRICT_RESULTS"):  # the tests
                 raise AssertionError("; ".join(summary.errors))
         writer.end(record)  # the FOOTER, whatever the exit status
-        box = digest.job_summary(record, front, style, plot_colour(out))  # the job's, after its last program
+        # the job's, after its last program
+        box = digest.job_summary(record, front, style, plot_colour(out))
         if box:
             out.write("\n".join(box) + "\n")
             out.flush()
@@ -446,7 +450,8 @@ def _supervise(job: Job, cwd, front: FrontEnd, channel: Channel, process, sideca
                 reason = footer.get("error", "")
                 reason = "" if reason.startswith(f"{failed_program} exited") or reason == "interrupted" else f": {reason.rstrip('.')}"
                 _say(err, "error", f"{failed_program} failed (exit {rc}){reason}{see}")
-            return 130 if interrupted else rc  # 130: as a shell reports Ctrl-C, however the runner ended
+            # 130: as a shell reports Ctrl-C, however the runner ended
+            return 130 if interrupted else rc
         if missing:
             _say(err, "error", f"{failed_program} exited 0 but didn't write {', '.join(missing)}{see}")
         if sync_errors:

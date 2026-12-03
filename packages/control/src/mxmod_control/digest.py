@@ -30,7 +30,8 @@ def marked(line: str, condition: bool = True) -> str:
     return _MARKED + line if condition else line
 
 
-_KEY = "\x01"  # a renderer's `Key: value` line: the key, this, the value (the box aligns the values)
+# a renderer's `Key: value` line: the key, this, the value (the box aligns the values)
+_KEY = "\x01"
 _ON, _OFF = "\x02", "\x03"  # around a value in a renderer's line: coloured; the rest of the box dim
 
 
@@ -164,7 +165,8 @@ def label(kind: str, i: int, n: int) -> str | None:
     if kind == "experiment":
         return str(i) if len(_EXPERIMENTS) == n else None
     first: dict[tuple, int] = {}
-    for k, e in enumerate(_EXPERIMENTS):  # a sweep: an image set and range, numbered by its first experiment
+    # a sweep: an image set and range, numbered by its first experiment
+    for k, e in enumerate(_EXPERIMENTS):
         first.setdefault((e.get("images"), tuple(e.get("range") or ())), k)
     sweeps = list(first.values())
     return str(sweeps[i]) if len(sweeps) == n else None
@@ -190,7 +192,8 @@ def wrap(line: str, indent: str = "  ", width: int = RULE_WIDTH) -> list[str]:
     """A text line wrapped at the standard width, at word boundaries, later lines indented."""
     import textwrap
 
-    if "\x1b" in line or len(line) <= width:  # coloured lines (plots) are laid out to fit: never wrapped
+    # coloured lines (plots) are laid out to fit: never wrapped
+    if "\x1b" in line or len(line) <= width:
         return [line]
     return textwrap.wrap(line, width, subsequent_indent=indent, break_long_words=False, break_on_hyphens=False)
 

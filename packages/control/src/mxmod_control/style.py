@@ -22,10 +22,12 @@ WIDTH = 88
 STYLES = {
     "command": "bold",  # the backend's name in the command line (help: the usage's command)
     "dim": "dim",  # annotations: counts, the backend's own lines, table headers, rules
-    "live": "bright_blue",  # the live data feed: milestone lines and table rows (a colour --help doesn't use)
+    # the live data feed: milestone lines and table rows (a colour --help doesn't use)
+    "live": "bright_blue",
     "banner": "green",  # the full-width line that opens each job (its name in bold green)
     "banner_name": "bold green",
-    "value": "bright_blue",  # a value in the digest's summary boxes, as the live rows (the rest of a box dim)
+    # a value in the digest's summary boxes, as the live rows (the rest of a box dim)
+    "value": "bright_blue",
     "plot": "bright_blue",  # the digest's plots, one solid colour
     "front_end": "bold cyan",  # the front end's source tag (help: command names)
     "backend": "dim",  # the backend's source tag
@@ -48,7 +50,8 @@ def colour_system(stream: TextIO) -> str | None:
         system = Console(file=stream).color_system
     except Exception:
         return None
-    if system is None or os.environ.get("NO_COLOR"):  # rich keeps the system under NO_COLOR, stripping at render
+    # rich keeps the system under NO_COLOR, stripping at render
+    if system is None or os.environ.get("NO_COLOR"):
         return None
     override = os.environ.get("MXMOD_COLOR", "").lower()
     if override in ("none", "0", "no"):

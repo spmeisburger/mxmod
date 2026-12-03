@@ -56,10 +56,13 @@ def test_mxi_prefers_a_stems_rflx(ws):
     assert (i.rflx, i.experiments, i.reflections, i.files) == (["indexed.rflx"], ["indexed.expt"], ["indexed.refl"], ["indexed.rflx"])
     assert inputs("refine", "only", cwd=cwd, backend="mxi").rflx == ["only.rflx"]  # no pair needed
     assert inputs("refine", "indexed", cwd=cwd).rflx == []  # DIALS: the pair
-    assert inputs("refine", "indexed.expt", "indexed.refl", cwd=cwd, backend="mxi").rflx == []  # named
+    # named
+    assert inputs("refine", "indexed.expt", "indexed.refl", cwd=cwd, backend="mxi").rflx == []
     assert inputs("index", "imported", "strong", cwd=cwd, backend="mxi").rflx == []  # two stems
-    assert inputs("find_spots", "indexed", cwd=cwd, backend="mxi").rflx == []  # reads experiments only
-    assert inputs("refine", "indexed.rflx", cwd=cwd, backend="mxi").rflx == ["indexed.rflx"]  # named
+    # reads experiments only
+    assert inputs("find_spots", "indexed", cwd=cwd, backend="mxi").rflx == []
+    # named
+    assert inputs("refine", "indexed.rflx", cwd=cwd, backend="mxi").rflx == ["indexed.rflx"]
     with pytest.raises(UsageError, match="indexed.rflx: an mxi file, which dials can't read"):
         inputs("refine", "indexed.rflx", cwd=cwd)
     with pytest.raises(UsageError, match="a .rflx is the whole input"):

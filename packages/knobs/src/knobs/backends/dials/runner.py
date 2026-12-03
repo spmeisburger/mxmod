@@ -89,7 +89,8 @@ def prepare(typed: Job) -> tuple[Report, Any, Any]:
     # just before the program module is imported: errors and --dry-run come back without them.
     applied = ["print_help", "expt_untrusted", "expt_relative_paths"]
     honours = HONOURS | getattr(module, "HONOURS", set())
-    memory = None  # integrate's memory limit (DIALS's MEMORY_LIMIT): --max-memory, else what the job may use
+    # integrate's memory limit (DIALS's MEMORY_LIMIT): --max-memory, else what the job may use
+    memory = None
     if "max_memory" in honours:
         from mxmod_control import machine
 
@@ -98,10 +99,12 @@ def prepare(typed: Job) -> tuple[Report, Any, Any]:
         # deeper in the hierarchy; knobs's limit is the tightest of them (machine.available)
         requested = given or machine.available()[1]
         if requested:
-            _, warning = patches.patch_memory_limit(requested)  # DIALS takes the least of it and what's free
+            # DIALS takes the least of it and what's free
+            _, warning = patches.patch_memory_limit(requested)
             memory = (requested, "--max-memory" if given else DETECTED)
             applied.append("memory_limit")
-            if warning and given:  # what's free is often less than what's there: said only when asked for
+            # what's free is often less than what's there: said only when asked for
+            if warning and given:
                 warnings.append(warning)
 
     plan = module.plan(job)
@@ -170,7 +173,8 @@ class Dials:
         options = self.job["options"]
         self.before = outputs.stamps(self.plan.outputs, Path.cwd())  # for the image-path safety net
         patches.patch_print_help(self.plan.main.program)
-        patches.patch_untrusted(self.plan.untrusted)  # first: it matches image sets by their absolute paths
+        # first: it matches image sets by their absolute paths
+        patches.patch_untrusted(self.plan.untrusted)
         patches.patch_relative_paths(options.get("outdir") or ".")
         if "reindex_reference" in self.applied:
             patches.patch_reindex_reference()

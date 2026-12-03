@@ -138,7 +138,8 @@ def test_verbose(mac1, monkeypatch, capsys):
     monkeypatch.chdir(mac1)
     assert main(["--verbose", "--dry-run", "find_spots", "imported"]) == 0
     line = next(x for x in capsys.readouterr().out.split("parameters:")[1].splitlines() if "spotfinder.mp.nproc" in x)
-    assert line.split() == ["spotfinder.mp.nproc", "=", "8", "[knobs", "detected]"]  # not given: the cores detected
+    # not given: the cores detected
+    assert line.split() == ["spotfinder.mp.nproc", "=", "8", "[knobs", "detected]"]
     assert main(["--verbose", "--dry-run", "find_spots", "imported"]) == 0
     assert capsys.readouterr().out.split("\n")[1].endswith(" -v")
 

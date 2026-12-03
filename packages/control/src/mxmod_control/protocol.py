@@ -108,7 +108,8 @@ class Job:
     backend: str
     command_line: list[str] = field(default_factory=list)
     reads: list[str] = field(default_factory=list)  # the files it reads, in order
-    param_files: list[str] = field(default_factory=list)  # parameter files the user gave, recorded with their hashes
+    # parameter files the user gave, recorded with their hashes
+    param_files: list[str] = field(default_factory=list)
     options: JobOptions = field(default_factory=JobOptions)
     request: dict[str, Any] = field(default_factory=dict)  # the front end's
     protocol: int = PROTOCOL
@@ -189,7 +190,8 @@ class Report:
     params: list[Setting] = field(default_factory=list)
     outputs: list[str] = field(default_factory=list)  # every planned output, in order
     inputs: list[str] = field(default_factory=list)  # the files read, for the record
-    transient: list[str] = field(default_factory=list)  # written under fixed names, moved or removed
+    # written under fixed names, moved or removed
+    transient: list[str] = field(default_factory=list)
     versions: dict[str, str] = field(default_factory=dict)
     patches: list[str] = field(default_factory=list)  # planned
     warnings: list[str] = field(default_factory=list)
@@ -284,7 +286,8 @@ class ProgramEvent(Event):
     program: str
     exit_code: int | None = None
     wall: float | None = None
-    patches: list[PatchUse] = field(default_factory=list)  # at its end: the patches in effect during it
+    # at its end: the patches in effect during it
+    patches: list[PatchUse] = field(default_factory=list)
 
 
 @dataclass(frozen=True, kw_only=True)

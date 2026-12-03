@@ -63,7 +63,8 @@ class InputType(click.ParamType):
         extensions = (".expt", ".refl") if sig.reads_reflections else (".expt",)
         own = backends.backend(ctx.find_root().params.get("backend") if ctx is not None else None).own
         if own and sig.reads_reflections:
-            extensions += (own,)  # a stem reads the backend's own file (mxi's .rflx; inputs.resolve)
+            # a stem reads the backend's own file (mxi's .rflx; inputs.resolve)
+            extensions += (own,)
         directory, prefix = os.path.split(incomplete)
         try:
             names = sorted(os.listdir(directory or "."))

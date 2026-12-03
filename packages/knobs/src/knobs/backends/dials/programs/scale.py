@@ -130,7 +130,8 @@ def finish(c, job, rc) -> None:
     r = {"table1": s.get("table1"), "d_min_suggested": s.get("d_min_suggested"), "cc_half_limit": s.get("cc_half_limit")}
     if s.get("table1_cut"):
         r["table1_cut"] = s["table1_cut"]
-    experiments = c.saved_as(".expt")  # dials.scale's (its hooks finish before a later program runs)
+    # dials.scale's (its hooks finish before a later program runs)
+    experiments = c.saved_as(".expt")
     if experiments is not None:
         r["error_model"] = c.guard("error model", _error_models, experiments) or []
         curves = c.guard("scaling model curves", _curves, experiments)

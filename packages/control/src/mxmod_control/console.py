@@ -49,7 +49,8 @@ class Console:
         self.backend = backend
         self.style = styler(err)
         self.lock = threading.Lock()
-        self.tail: collections.deque[str] = collections.deque(maxlen=TAIL_LINES)  # stdout's last lines
+        # stdout's last lines
+        self.tail: collections.deque[str] = collections.deque(maxlen=TAIL_LINES)
         self.err_tail: collections.deque[str] = collections.deque(maxlen=TAIL_LINES)  # stderr's
         self._buf = ""
         if status is None:
@@ -92,7 +93,8 @@ class Console:
             import textwrap
 
             lines = []
-            for i, paragraph in enumerate(text.split("\n")):  # explicit line breaks stay; each part wraps
+            # explicit line breaks stay; each part wraps
+            for i, paragraph in enumerate(text.split("\n")):
                 part = f"{kind}: {paragraph}" if i == 0 else paragraph.strip()
                 lines += textwrap.wrap(part, room, break_long_words=False, break_on_hyphens=False) or ([f"{kind}:"] if i == 0 else [])
             lines[0] = lines[0].replace(f"{kind}:", self.style(kind + ":", ROLES.get(kind, "")), 1)
@@ -151,7 +153,8 @@ class Console:
                     to.flush()
                     continue
             if passed_on:
-                if text.startswith(f"{self.name}: "):  # the runner's own messages (e.g. no usable input)
+                # the runner's own messages (e.g. no usable input)
+                if text.startswith(f"{self.name}: "):
                     self.write(text + "\n")
                 else:
                     self.message(self.tag, text)
