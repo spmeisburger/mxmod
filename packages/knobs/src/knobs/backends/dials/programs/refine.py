@@ -1,5 +1,7 @@
 """dials.refine (docs/programs.md, refine)."""
 
+import itertools
+
 from knobs.backends.dials.programs import Plan
 
 PROGRAM = "dials.refine"
@@ -24,9 +26,7 @@ OWNED = {
 }
 
 # Output and file parameters deliberately left unset: neither curated nor owned.
-ABSENT = (
-    "refinement.refinery.log",
-)
+ABSENT = ("refinement.refinery.log",)
 
 
 def plan(job) -> Plan:
@@ -66,7 +66,14 @@ def capture(c, job) -> None:
         s["runs"] += 1
         s["rmsd"] = rmsd_rows(result[1])
         for i, x in enumerate(s["rmsd"]):
-            row = RUN_FORMAT.format(s["runs"] if i == 0 else "", i, f"{x['x']:.2f}", f"{x['y']:.2f}", f"{x['z']:.2f}", x["n_ref"])
+            row = RUN_FORMAT.format(
+                s["runs"] if i == 0 else "",
+                i,
+                f"{x['x']:.2f}",
+                f"{x['y']:.2f}",
+                f"{x['z']:.2f}",
+                x["n_ref"],
+            )
             c.milestone(row, RUN_HEADER, "refine.runs")
 
     c.wrap("dials.algorithms.refinement.refiner", "Refiner.calc_exp_rmsd_table", rmsds)
@@ -91,7 +98,9 @@ def finish(c, job, rc) -> None:
         # measured on the output, per experiment: the last RMSD table covers only the last group of
         # experiments DIALS refined (numbered from 0 within it) when it refines groups apart
         r["rmsd"] = c.guard("RMSDs", rmsd_by_experiment, reflections) or r["rmsd"]
-        r["residuals_by_image"] = c.guard("residuals by image", residuals_by_image, experiments, reflections) or []
+        r["residuals_by_image"] = (
+            c.guard("residuals by image", residuals_by_image, experiments, reflections) or []
+        )
     c.result({"results": r})
 
 
@@ -101,7 +110,14 @@ def models(experiments) -> dict:
     from knobs.backends.dials.results import beam_centre, cell, space_group
     from knobs.results import binned
 
-    out = {"cell": [], "cell_esd": [], "space_group": [], "beam_centre": [], "cell_volume_change": [], "cell_volume_by_image": []}
+    out = {
+        "cell": [],
+        "cell_esd": [],
+        "space_group": [],
+        "beam_centre": [],
+        "cell_volume_change": [],
+        "cell_volume_by_image": [],
+    }
     for e in experiments:
         out["cell"].append(cell(e.crystal))
         out["cell_esd"].append([round(v, 5) for v in (e.crystal.get_cell_parameter_sd() or [])])
@@ -110,10 +126,19 @@ def models(experiments) -> dict:
         n = e.crystal.num_scan_points
         if n > 1 and e.scan is not None:
             volumes = [e.crystal.get_unit_cell_at_scan_point(i).volume() for i in range(n)]
-            out["cell_volume_change"].append(round(100 * (volumes[-1] - volumes[0]) / volumes[0], 3))
+            out["cell_volume_change"].append(
+                round(100 * (volumes[-1] - volumes[0]) / volumes[0], 3)
+            )
             # scan points are at image boundaries: n = images + 1; a value per image, the mean of its two
-            per_image = [(a + b) / 2 for a, b in zip(volumes, volumes[1:])]
-            out["cell_volume_by_image"].append(binned(per_image, e.scan.get_image_range()[0], digits=1, osc=e.scan.get_oscillation()[1]))
+            per_image = [(a + b) / 2 for a, b in itertools.pairwise(volumes)]
+            out["cell_volume_by_image"].append(
+                binned(
+                    per_image,
+                    e.scan.get_image_range()[0],
+                    digits=1,
+                    osc=e.scan.get_oscillation()[1],
+                )
+            )
         else:
             out["cell_volume_change"].append(None)
             out["cell_volume_by_image"].append(None)
@@ -145,7 +170,9 @@ def residuals_by_image(experiments, reflections) -> list[dict]:
             sums = np.bincount(image[keep], weights=d[keep], minlength=n)[:n]
             counts = np.bincount(image[keep], minlength=n)[:n]
             series[name] = binned(
-                [float(a / b) if b else None for a, b in zip(sums, counts)], scan.get_image_range()[0], osc=scan.get_oscillation()[1]
+                [float(a / b) if b else None for a, b in zip(sums, counts)],
+                scan.get_image_range()[0],
+                osc=scan.get_oscillation()[1],
             )
         out.append(series)
     return out
@@ -164,5 +191,12 @@ def rmsd_by_experiment(reflections) -> list[dict]:
         if i < 0:
             continue
         d = np.sqrt(((calc[ids == i] - obs[ids == i]) ** 2).mean(axis=0))
-        out.append({"x": round(float(d[0]), 4), "y": round(float(d[1]), 4), "z": round(float(d[2]), 4), "n_ref": int((ids == i).sum())})
+        out.append(
+            {
+                "x": round(float(d[0]), 4),
+                "y": round(float(d[1]), 4),
+                "z": round(float(d[2]), 4),
+                "n_ref": int((ids == i).sum()),
+            }
+        )
     return out

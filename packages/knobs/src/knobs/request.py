@@ -46,7 +46,14 @@ class Request:
         return [a.value for a in self.backend_args if a.kind == "file"]
 
 
-def job(command: str, backend: str, request: Request, *, command_line: list[str] | None = None, options: protocol.JobOptions | None = None) -> protocol.Job:
+def job(
+    command: str,
+    backend: str,
+    request: Request,
+    *,
+    command_line: list[str] | None = None,
+    options: protocol.JobOptions | None = None,
+) -> protocol.Job:
     """A job message carrying knobs's request."""
     return protocol.Job(
         command=command,

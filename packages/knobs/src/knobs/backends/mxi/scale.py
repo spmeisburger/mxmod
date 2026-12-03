@@ -38,11 +38,15 @@ def plan(job: dict[str, Any]) -> Plan:
     p = Plan(job, PROGRAM)
     params, given = job["params"], job["given"]
     if p.join():
-        p.errors += cells.mismatched(p.joined, Path.cwd()) + cells.other_space_groups(p.joined, Path.cwd())
+        p.errors += cells.mismatched(p.joined, Path.cwd()) + cells.other_space_groups(
+            p.joined, Path.cwd()
+        )
     else:
         p.read()
     if params["report"]:
-        p.errors.append("--report: mxi scale writes no report; leave it out, or use the DIALS backend")
+        p.errors.append(
+            "--report: mxi scale writes no report; leave it out, or use the DIALS backend"
+        )
     p.given("--d-min", params["d_min"], "d_min", lambda v: f"{v:g}")
     p.given("--d-max", params["d_max"], "d_max", lambda v: f"{v:g}")
     if params["anomalous"]:
@@ -72,7 +76,10 @@ def results(c, job: dict[str, Any], plan: Plan) -> dict:
     with its esds, Table 1 (mxi's merging summary, which agrees with dials.scale's calculation on mxi's output to
     ~0.1%); the scale curves from the .rflx's scaling model. No DIALS."""
     s = plan.summary
-    r: dict[str, Any] = {"d_min_suggested": round(s["resolution_cc_half"], 2), "cc_half_limit": CC_HALF_LIMIT}
+    r: dict[str, Any] = {
+        "d_min_suggested": round(s["resolution_cc_half"], 2),
+        "cc_half_limit": CC_HALF_LIMIT,
+    }
     if s.get("merging_summary"):
         r.update(table1_from_summary(s["merging_summary"]))
     if plan.rflx_experiments:
@@ -81,7 +88,12 @@ def results(c, job: dict[str, Any], plan: Plan) -> dict:
         # as DIALS's error_model (a list); on larger data a second a, for the variance with no
         # signal: a is then the one for the rest, which ISa uses
         a, b = s["error_model_a"], s["error_model_b"]
-        model = {"type": None, "a": round(a, 4), "b": round(b, 4), "isa": round(1 / (a * b), 2) if a * b else None}
+        model = {
+            "type": None,
+            "a": round(a, 4),
+            "b": round(b, 4),
+            "isa": round(1 / (a * b), 2) if a * b else None,
+        }
         if s.get("error_model_a_background") is not None:
             model["a_no_signal"] = round(s["error_model_a_background"], 4)
         r["error_model"] = [model]
@@ -137,7 +149,12 @@ def spline(points: list[float], t):
     u = np.clip(t, 0.0, 1.0) * (n + 1)
     i = np.minimum(np.floor(u), n).astype(int)
     f = u - i
-    weights = ((1 - 3 * f + 3 * f**2 - f**3) / 6, (4 - 6 * f**2 + 3 * f**3) / 6, (1 + 3 * f + 3 * f**2 - 3 * f**3) / 6, f**3 / 6)
+    weights = (
+        (1 - 3 * f + 3 * f**2 - f**3) / 6,
+        (4 - 6 * f**2 + 3 * f**3) / 6,
+        (1 + 3 * f + 3 * f**2 - 3 * f**3) / 6,
+        f**3 / 6,
+    )
     return sum(w * p[np.clip(i + k - 2, 0, n - 1)] for k, w in enumerate(weights))
 
 

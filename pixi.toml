@@ -24,3 +24,6 @@ PYTHONNOUSERSITE = "1"  # a format class in the user site would take precedence 
 test-control = { cmd = "pytest", cwd = "packages/control" }
 test-knobs = { cmd = "pytest", cwd = "packages/knobs" }
 test = { depends-on = ["test-control", "test-knobs"] }
+lint = "ruff check && ruff format --check"
+format = "ruff check --fix && ruff format"
+check-dials = "python -m knobs.backends.dials.check"  # the curated phils against this DIALS

@@ -23,7 +23,11 @@ def _imports(path: Path) -> set[str]:
 
 
 def _outside(modules: set[str]) -> set[str]:
-    return {m for m in modules if m.split(".")[0] in ("knobs", "jacks", "dials", "dxtbx", "cctbx", "iotbx", "mdx2")}
+    return {
+        m
+        for m in modules
+        if m.split(".")[0] in ("knobs", "jacks", "dials", "dxtbx", "cctbx", "iotbx", "mdx2")
+    }
 
 
 def test_control_imports_no_front_end():
@@ -40,7 +44,15 @@ def test_control_tests_import_no_front_end():
 
 def test_importing_control_loads_no_front_end():
     """Every module of control, imported in a fresh process, brings in no front end."""
-    names = [f"mxmod_control.{f.stem}" for f in sorted(CONTROL.glob("*.py")) if f.stem != "__init__"]
+    names = [
+        f"mxmod_control.{f.stem}" for f in sorted(CONTROL.glob("*.py")) if f.stem != "__init__"
+    ]
     code = f"import importlib, json, sys; [importlib.import_module(n) for n in {names!r}]; print(json.dumps(sorted(sys.modules)))"
-    loaded = set(json.loads(subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True).stdout))
+    loaded = set(
+        json.loads(
+            subprocess.run(
+                [sys.executable, "-c", code], check=True, capture_output=True, text=True
+            ).stdout
+        )
+    )
     assert _outside(loaded) == set()

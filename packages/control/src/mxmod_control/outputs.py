@@ -5,6 +5,7 @@ Outputs keep their default names; `--prefix NAME` gives `NAME_<name>` for every 
 
 from __future__ import annotations
 
+import itertools
 import os
 import stat
 from pathlib import Path
@@ -33,7 +34,9 @@ def input_prefix(inputs: list[str], data_outputs: tuple[str, ...]) -> str | None
     return found.pop() if len(found) == 1 else None
 
 
-def prefix_warning(inputs: list[str], prefix: str | None, data_outputs: tuple[str, ...]) -> str | None:
+def prefix_warning(
+    inputs: list[str], prefix: str | None, data_outputs: tuple[str, ...]
+) -> str | None:
     found = input_prefix(inputs, data_outputs)
     if found and not prefix:
         return f"inputs are prefixed '{found}_' but outputs are not; use --prefix {found}?"
@@ -102,4 +105,4 @@ def sync(paths: list[str], cwd: Path) -> list[str]:
 def shadow_directory(cwd: Path) -> bool:
     """Snakemake's `shadow:` directories break relative image paths."""
     parts = Path(os.path.abspath(cwd)).parts
-    return any(a == ".snakemake" and b == "shadow" for a, b in zip(parts, parts[1:]))
+    return any(a == ".snakemake" and b == "shadow" for a, b in itertools.pairwise(parts))

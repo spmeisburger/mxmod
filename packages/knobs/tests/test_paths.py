@@ -1,16 +1,16 @@
 """Relative image paths in .expt files."""
 
-from fakes import FAKE
-from mxmod_control.sidecar import read as sidecar_read
 import json
 import os
 import subprocess
 import sys
 
 import pytest
+from fakes import FAKE
 
-from testdata import MAC1_CBF
 from knobs.paths import absolute_paths, make_relative, relative_imageset_paths
+from mxmod_control.sidecar import read as sidecar_read
+from testdata import MAC1_CBF
 
 # --- without DIALS --------------------------------------------------------------------------
 
@@ -51,7 +51,9 @@ def test_relative_keeps_symlinks(tmp_path, monkeypatch):
 def test_safety_net_rewrites(tmp_path):
     expt = tmp_path / "sub" / "a.expt"
     expt.parent.mkdir()
-    expt.write_text(json.dumps({"imageset": [{"template": str(tmp_path / "data" / "x.cbf"), "mask": None}]}))
+    expt.write_text(
+        json.dumps({"imageset": [{"template": str(tmp_path / "data" / "x.cbf"), "mask": None}]})
+    )
     assert absolute_paths(expt) == [str(tmp_path / "data" / "x.cbf")]
     assert make_relative(expt)
     assert json.loads(expt.read_text())["imageset"][0]["template"] == "../data/x.cbf"
@@ -62,16 +64,18 @@ def _dials_finish(tmp_path, monkeypatch, written: dict, keep=(), there_before: d
     """The DIALS backend's last word after a job that wrote `written` (name -> .expt JSON)."""
     from types import SimpleNamespace
 
-    from mxmod_control import outputs
     from knobs.backends.dials import patches
     from knobs.backends.dials.runner import Dials
+    from mxmod_control import outputs
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(patches, "KEEP_ABSOLUTE", set(keep))
     for name, data in (there_before or {}).items():
         (tmp_path / name).write_text(data)
     backend = Dials()
-    backend.plan = SimpleNamespace(outputs=[*written, *(there_before or {})], extra_files={}, joined_logs=None, temporary=[])
+    backend.plan = SimpleNamespace(
+        outputs=[*written, *(there_before or {})], extra_files={}, joined_logs=None, temporary=[]
+    )
     backend.before = outputs.stamps(backend.plan.outputs, tmp_path)
     for name, data in written.items():
         (tmp_path / name).write_text(data)
@@ -86,9 +90,15 @@ def test_safety_net(tmp_path, monkeypatch):
     """An absolute image path the user didn't give, in an .expt the job wrote, is made relative."""
     expt = json.dumps({"imageset": [{"template": str(tmp_path / "data" / "x_#####.cbf")}]})
     ending = _dials_finish(tmp_path, monkeypatch, {"fake.expt": expt})
-    assert ending.warnings == [f"fake.expt had absolute image paths ({tmp_path}/data/x_#####.cbf, …); knobs made them relative"]
-    assert json.loads((tmp_path / "fake.expt").read_text())["imageset"][0]["template"] == "data/x_#####.cbf"
-    assert ending.actions == [(("rewrite", ["fake.expt"]), {"how": "image paths made relative"})]  # in the record
+    assert ending.warnings == [
+        f"fake.expt had absolute image paths ({tmp_path}/data/x_#####.cbf, …); knobs made them relative"
+    ]
+    assert (
+        json.loads((tmp_path / "fake.expt").read_text())["imageset"][0]["template"]
+        == "data/x_#####.cbf"
+    )
+    # in the record
+    assert ending.actions == [(("rewrite", ["fake.expt"]), {"how": "image paths made relative"})]
 
 
 def test_safety_net_keeps_absolute_inputs_and_others_files(tmp_path, monkeypatch):
@@ -97,25 +107,45 @@ def test_safety_net_keeps_absolute_inputs_and_others_files(tmp_path, monkeypatch
     stray = str(tmp_path / "pixels.mask")
     out = json.dumps({"imageset": [{"template": given, "mask": stray}]})
     old = json.dumps({"imageset": [{"template": stray}]})
-    ending = _dials_finish(tmp_path, monkeypatch, {"fake.expt": out}, keep=[given], there_before={"old.expt": old})
-    assert json.loads((tmp_path / "fake.expt").read_text())["imageset"][0] == {"template": given, "mask": "pixels.mask"}
-    assert ending.warnings == [f"fake.expt had absolute image paths ({stray}, …); knobs made them relative"]
+    ending = _dials_finish(
+        tmp_path, monkeypatch, {"fake.expt": out}, keep=[given], there_before={"old.expt": old}
+    )
+    assert json.loads((tmp_path / "fake.expt").read_text())["imageset"][0] == {
+        "template": given,
+        "mask": "pixels.mask",
+    }
+    assert ending.warnings == [
+        f"fake.expt had absolute image paths ({stray}, …); knobs made them relative"
+    ]
     assert (tmp_path / "old.expt").read_text() == old
 
 
 def test_runner_warnings_are_said_and_recorded(tmp_path, fake_runner):
     import io
 
-    from mxmod_control import controller
     from knobs.request import Inputs, Request, job
+    from mxmod_control import controller
 
     (tmp_path / "in.expt").write_text("{}")
-    fake_runner(done_warnings=["fake.expt had absolute image paths (/x, …); knobs made them relative"])
+    fake_runner(
+        done_warnings=["fake.expt had absolute image paths (/x, …); knobs made them relative"]
+    )
     err = io.StringIO()
-    assert controller.run(job("fake", "dials", Request(inputs=Inputs(experiments=["in.expt"]))), tmp_path, FAKE, err=err) == 0
+    assert (
+        controller.run(
+            job("fake", "dials", Request(inputs=Inputs(experiments=["in.expt"]))),
+            tmp_path,
+            FAKE,
+            err=err,
+        )
+        == 0
+    )
     assert "warning: fake.expt had absolute image paths" in err.getvalue()
     recorded = sidecar_read(tmp_path / "knobs.fake.jsonl").footer["warnings"]
-    assert {"from": "knobs", "text": "fake.expt had absolute image paths (/x, …); knobs made them relative"} in recorded
+    assert {
+        "from": "knobs",
+        "text": "fake.expt had absolute image paths (/x, …); knobs made them relative",
+    } in recorded
 
 
 # --- with DIALS: the to_dict patch on real programs -------------------------------------------
@@ -129,7 +159,11 @@ PATCHED = (
 
 def dials(cwd, program, *args, job_dir=".", patched=True, keep=()):
     """Run a DIALS program; patched as the knobs runner does, `keep` seeded as import's are."""
-    cmd = [sys.executable, "-c", PATCHED, job_dir, ",".join(keep), program, *args] if patched else [program, *args]
+    cmd = (
+        [sys.executable, "-c", PATCHED, job_dir, ",".join(keep), program, *args]
+        if patched
+        else [program, *args]
+    )
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     return r
@@ -146,7 +180,9 @@ def loads_from(expt, cwd):
         "e = F.from_json_file(sys.argv[1], check_format=True); "
         "print(len(e), e[0].imageset.get_image_identifier(0))"
     )
-    r = subprocess.run([sys.executable, "-c", code, os.path.abspath(expt)], cwd=cwd, capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, "-c", code, os.path.abspath(expt)], cwd=cwd, capture_output=True, text=True
+    )
     assert r.returncode == 0, r.stderr[-2000:]
     return r.stdout
 
@@ -165,7 +201,9 @@ def test_cbf_template_into_outdir(cbf, tmp_path_factory):
     dials(cbf, "dials.import", "template=data/mac1_12_1_#####.cbf", "image_range=1,3",
           "output.experiments=out/imported.expt", "output.log=out/dials.import.log", job_dir="out")  # fmt: skip
     assert imagesets(cbf / "out" / "imported.expt")[0]["template"] == "../data/mac1_12_1_#####.cbf"
-    assert "mac1_12_1_00001.cbf" in loads_from(cbf / "out" / "imported.expt", tmp_path_factory.mktemp("elsewhere"))
+    assert "mac1_12_1_00001.cbf" in loads_from(
+        cbf / "out" / "imported.expt", tmp_path_factory.mktemp("elsewhere")
+    )
 
 
 @pytest.mark.dials
@@ -180,7 +218,9 @@ def test_cbf_file_list(cbf):
 @pytest.fixture
 def imported(cbf):
     """imported.expt (relative template, as DIALS stores it) and abs.expt (the same, absolute)."""
-    dials(cbf, "dials.import", "template=data/mac1_12_1_#####.cbf", "image_range=1,3", patched=False)
+    dials(
+        cbf, "dials.import", "template=data/mac1_12_1_#####.cbf", "image_range=1,3", patched=False
+    )
     assert imagesets(cbf / "imported.expt")[0]["template"] == "data/mac1_12_1_#####.cbf"
     data = json.loads((cbf / "imported.expt").read_text())
     data["imageset"][0]["template"] = str(cbf / "data" / "mac1_12_1_#####.cbf")
@@ -229,7 +269,14 @@ def test_import_absolute_given_stays_absolute(cbf):
 def test_hdf5_master(mac1_h5, tmp_path):
     (tmp_path / "h5").symlink_to(mac1_h5.parent)
     master = f"h5/{mac1_h5.name}"
-    dials(tmp_path, "dials.import", master, "image_range=1,5", "output.experiments=plain.expt", patched=False)
+    dials(
+        tmp_path,
+        "dials.import",
+        master,
+        "image_range=1,5",
+        "output.experiments=plain.expt",
+        patched=False,
+    )
     assert os.path.isabs(imagesets(tmp_path / "plain.expt")[0]["template"])
     dials(tmp_path, "dials.import", master, "image_range=1,5")
     written = imagesets(tmp_path / "imported.expt")[0]

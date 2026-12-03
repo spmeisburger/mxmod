@@ -14,8 +14,23 @@ COMMAND = Command(
     signature=Signature.PAIR,
     example="knobs index strong",
     params=(
-        Param("--space-group", "the space group is known: use it if the backend can", "NAME", Text("a space group", "space group")),
-        Param("--known-cell", "the unit cell is known: choose a basis that matches it", "a,b,c,α,β,γ", CELL),
-        Param("--max-cell", "the longest cell edge, Å, when the estimate is wrong", "Å", number(above=0)),
+        Param(
+            "--space-group",
+            "the space group is known: use it if the backend can",
+            "NAME",
+            Text("a space group", "space group"),
+        ),
+        Param(
+            "--known-cell",
+            "the unit cell is known: choose a basis that matches it",
+            "a,b,c,α,β,γ",
+            CELL,
+        ),
+        Param(
+            "--max-cell",
+            "the longest cell edge, Å, when the estimate is wrong",
+            "Å",
+            number(above=0),
+        ),
     ),
 )

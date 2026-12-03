@@ -119,7 +119,13 @@ class Reader:
         elif self.in_cycles and (m := _CYCLE.match(text)):
             on, rejected = int(m.group(2)), int(m.group(3))
             x, y, z = (float(m.group(i)) for i in (4, 5, 6))
-            self.c.milestone(CYCLE_FORMAT.format(self.pass_name, on, rejected, f"{x:.2f}", f"{y:.2f}", f"{z:.2f}"), CYCLE_HEADER, "refine.cycles")
+            self.c.milestone(
+                CYCLE_FORMAT.format(
+                    self.pass_name, on, rejected, f"{x:.2f}", f"{y:.2f}", f"{z:.2f}"
+                ),
+                CYCLE_HEADER,
+                "refine.cycles",
+            )
         elif _REFINED_ON.match(text):
             self.in_cycles = False
 
@@ -132,7 +138,9 @@ def results(c, job: dict[str, Any], plan: Plan) -> dict:
     from knobs.backends.mxi import measure, rflx
 
     experiments = plan.rflx_experiments
-    columns = rflx.reflections(plan.rflx, ["id", "imageset_id", "flags", "xyzobs.px.value", "xyzcal.px"])
+    columns = rflx.reflections(
+        plan.rflx, ["id", "imageset_id", "flags", "xyzobs.px.value", "xyzcal.px"]
+    )
     r: dict[str, Any] = dict(measure.models(experiments))
     r["rmsd"] = measure.rmsd_by_experiment(experiments, columns)
     r["residuals_by_image"] = measure.residuals_by_image(experiments, columns)

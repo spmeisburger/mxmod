@@ -70,13 +70,17 @@ def definitions(scope) -> dict[str, Any]:
 
 
 def _is_file_or_output(path: str, definition: Any) -> bool:
-    return path.startswith("output.") or ".output." in path or getattr(definition.type, "phil_type", None) == "path"
+    return (
+        path.startswith("output.")
+        or ".output." in path
+        or getattr(definition.type, "phil_type", None) == "path"
+    )
 
 
 def compare(command: str) -> list[str]:
     """Problems between knobs' tables and curated phil for `command`, and this DIALS."""
-    from knobs.commands import COMMANDS
     from knobs.backends.dials import curated
+    from knobs.commands import COMMANDS
 
     t = curated.tables(command)
     problems: list[str] = []
@@ -90,16 +94,22 @@ def compare(command: str) -> list[str]:
             problems.append(f"curated {d.path}: not in {t.PROGRAM}")
             continue
         if ours.type.phil_type != theirs.type.phil_type or vars(ours.type) != vars(theirs.type):
-            problems.append(f"curated {d.path}: type {curated.type_text(ours.type)}, DIALS has {curated.type_text(theirs.type)}")
+            problems.append(
+                f"curated {d.path}: type {curated.type_text(ours.type)}, DIALS has {curated.type_text(theirs.type)}"
+            )
         ours_default = " ".join(str(w) for w in ours.words)
         theirs_default = " ".join(str(w) for w in theirs.words)
         if ours_default != theirs_default:
-            problems.append(f"curated {d.path}: default {ours_default!r}, DIALS has {theirs_default!r}")
+            problems.append(
+                f"curated {d.path}: default {ours_default!r}, DIALS has {theirs_default!r}"
+            )
         if bool(ours.multiple) != bool(theirs.multiple):
             problems.append(f"curated {d.path}: .multiple differs")
     listed = {d.path for d in curated.curated_scope(command).all_definitions()}
     if listed != set(t.CURATED):
-        problems.append(f"{command}.phil doesn't match CURATED in programs/{command}.py; regenerate it")
+        problems.append(
+            f"{command}.phil doesn't match CURATED in programs/{command}.py; regenerate it"
+        )
 
     # owned: every pattern matches, and the stubs are current
     for pattern in t.OWNED:
@@ -122,7 +132,9 @@ def compare(command: str) -> list[str]:
             continue
         if path in t.CURATED or path in t.ABSENT or curated.owned_option(command, path) is not None:
             continue
-        problems.append(f"unclassified output or file parameter {path}: curate, own or list it as ABSENT")
+        problems.append(
+            f"unclassified output or file parameter {path}: curate, own or list it as ABSENT"
+        )
 
     # read flags agree with the command's signature (a program run for a command: that command's)
     sig = COMMANDS[getattr(t, "COMMAND", command)].signature
@@ -131,7 +143,9 @@ def compare(command: str) -> list[str]:
         if not captured.read_experiments_from_images:
             problems.append("dials.import doesn't read images")
     elif reads != (sig.reads_experiments, sig.reads_reflections):
-        problems.append(f"read flags (experiments, reflections) = {reads}, but the signature is {sig.value}")
+        problems.append(
+            f"read flags (experiments, reflections) = {reads}, but the signature is {sig.value}"
+        )
     return problems
 
 
@@ -198,16 +212,28 @@ def check_hooks(out) -> int:
     rows = [("(all jobs)", hook_problems(COMMON_INTERCEPTS, []))]
     for command in curated.PROGRAMS:
         module = programs.load(command)
-        rows.append((command, hook_problems(getattr(module, "INTERCEPTS", []), getattr(module, "LOG_MESSAGES", []))))
-    for program in ("dials.two_theta_refine", "dials.combine_experiments"):  # programs a fused command runs after its main one
+        rows.append(
+            (
+                command,
+                hook_problems(
+                    getattr(module, "INTERCEPTS", []), getattr(module, "LOG_MESSAGES", [])
+                ),
+            )
+        )
+    # programs a fused command runs after its main one
+    for program in ("dials.two_theta_refine", "dials.combine_experiments"):
         module = programs.load_program(program)
-        rows.append((program.removeprefix("dials."), hook_problems(module.INTERCEPTS, module.LOG_MESSAGES)))
+        rows.append(
+            (program.removeprefix("dials."), hook_problems(module.INTERCEPTS, module.LOG_MESSAGES))
+        )
     for name, problems in rows:
         failed += bool(problems)
         out.write(f"  {name:<14} {'ok' if not problems else f'{len(problems)} problem(s)'}\n")
         for p in problems:
             out.write(f"      {p}\n")
-    out.write("All interception points found.\n" if not failed else f"{failed} program(s) failed.\n")
+    out.write(
+        "All interception points found.\n" if not failed else f"{failed} program(s) failed.\n"
+    )
     return 1 if failed else 0
 
 

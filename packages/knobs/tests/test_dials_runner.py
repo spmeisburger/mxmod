@@ -1,16 +1,15 @@
 """The DIALS runner and real jobs. Needs DIALS; data tests need mac1."""
 
-from mxmod_control.sidecar import read as sidecar_read
-import json
 import subprocess
 import sys
 
 import pytest
 
-from knobs.cli import main
 from knobs.backends.dials import CHECKED_VERSIONS
 from knobs.backends.dials.programs import find_spots, phil_value
 from knobs.backends.dials.runner import version_error
+from knobs.cli import main
+from mxmod_control.sidecar import read as sidecar_read
 
 pytestmark = pytest.mark.dials
 
@@ -36,7 +35,11 @@ def test_unchecked_version_is_refused(tmp_path, monkeypatch, capsys):
 
     import knobs.frontend
 
-    monkeypatch.setattr(knobs.frontend, "KNOBS", dataclasses.replace(knobs.frontend.KNOBS, runner=(sys.executable, "-c", code)))
+    monkeypatch.setattr(
+        knobs.frontend,
+        "KNOBS",
+        dataclasses.replace(knobs.frontend.KNOBS, runner=(sys.executable, "-c", code)),
+    )
     assert main(["find_spots", "imported"]) == 2
     from importlib.metadata import version
 
@@ -50,7 +53,12 @@ def test_phil_values():
 
 
 def plan(**params):
-    defaults = {"min_spot_size": 3, "max_spot_size": None, "max_separation": None, "no_shoeboxes": False}
+    defaults = {
+        "min_spot_size": 3,
+        "max_spot_size": None,
+        "max_separation": None,
+        "no_shoeboxes": False,
+    }
     job = {
         "params": defaults | params,
         "given": sorted(params),
@@ -82,7 +90,12 @@ def test_find_spots_plan():
 def test_unsupported_backend_parameter_refused(tmp_path, monkeypatch, capsys):
     (tmp_path / "imported.expt").write_text("{}")
     monkeypatch.chdir(tmp_path)
-    assert main(["find_spots", "imported", "--phil", "region_of_interest=1,2,3,4", "--phil", "nproc=2"]) == 2
+    assert (
+        main(
+            ["find_spots", "imported", "--phil", "region_of_interest=1,2,3,4", "--phil", "nproc=2"]
+        )
+        == 2
+    )
     err = capsys.readouterr().err.splitlines()
     assert err == [
         "knobs: error: region_of_interest is not a knobs parameter for find_spots; "
@@ -110,9 +123,16 @@ def test_find_spots_job(mac1, monkeypatch, capsys):
     assert main(["--nproc", "2", "find_spots", "imported", "--no-shoeboxes"]) == 0
     rec = sidecar_read(mac1 / "knobs.find_spots.jsonl")
     assert rec.status == "ok" and rec.footer["exit_code"] == 0
-    assert [o["path"] for o in rec.footer["outputs"]] == ["strong.expt", "strong.refl", "dials.find_spots.log"]
+    assert [o["path"] for o in rec.footer["outputs"]] == [
+        "strong.expt",
+        "strong.refl",
+        "dials.find_spots.log",
+    ]
     assert rec.header["versions"]["dials"].startswith(CHECKED_VERSIONS[0])
-    assert "spotfinder.mp.nproc=2" in rec.header["argv"] and "output.shoeboxes=False" in rec.header["argv"]
+    assert (
+        "spotfinder.mp.nproc=2" in rec.header["argv"]
+        and "output.shoeboxes=False" in rec.header["argv"]
+    )
     assert rec.header["patches"] == ["print_help", "expt_untrusted", "expt_relative_paths"]
 
 
@@ -138,8 +158,13 @@ def test_no_usable_input_fails(mac1, monkeypatch, capfd):
 def test_verbose(mac1, monkeypatch, capsys):
     monkeypatch.chdir(mac1)
     assert main(["--verbose", "--dry-run", "find_spots", "imported"]) == 0
-    line = next(x for x in capsys.readouterr().out.split("parameters:")[1].splitlines() if "spotfinder.mp.nproc" in x)
-    assert line.split() == ["spotfinder.mp.nproc", "=", "8", "[knobs", "detected]"]  # not given: the cores detected
+    line = next(
+        x
+        for x in capsys.readouterr().out.split("parameters:")[1].splitlines()
+        if "spotfinder.mp.nproc" in x
+    )
+    # not given: the cores detected
+    assert line.split() == ["spotfinder.mp.nproc", "=", "8", "[knobs", "detected]"]
     assert main(["--verbose", "--dry-run", "find_spots", "imported"]) == 0
     assert capsys.readouterr().out.split("\n")[1].endswith(" -v")
 
@@ -171,12 +196,30 @@ def test_memory_limit_patch(monkeypatch):
 def test_find_spots_with_backend_parameters(mac1, monkeypatch):
     monkeypatch.chdir(mac1)
     (mac1 / "fs.phil").write_text("spotfinder.threshold.dispersion.sigma_strong = 4\n")
-    assert main(["find_spots", "imported", "--phil", "fs.phil", "--phil", "sigma_strong=5", "--phil", "d_min=2.5"]) == 0
+    assert (
+        main(
+            [
+                "find_spots",
+                "imported",
+                "--phil",
+                "fs.phil",
+                "--phil",
+                "sigma_strong=5",
+                "--phil",
+                "d_min=2.5",
+            ]
+        )
+        == 0
+    )
     rec = sidecar_read(mac1 / "knobs.find_spots.jsonl")
     assert rec.status == "ok"
     user = [p for p in rec.header["params"] if p["source"] in ("cli", "file:fs.phil")]
     assert user == [
-        {"key": "spotfinder.threshold.dispersion.sigma_strong", "value": "4", "source": "file:fs.phil"},
+        {
+            "key": "spotfinder.threshold.dispersion.sigma_strong",
+            "value": "4",
+            "source": "file:fs.phil",
+        },
         {"key": "spotfinder.threshold.dispersion.sigma_strong", "value": "5", "source": "cli"},
         {"key": "spotfinder.filter.d_min", "value": "2.5", "source": "cli"},
     ]
@@ -215,7 +258,11 @@ def test_status_lines_from_dials_log():
     c = Capture(None)
     c.send = sent.append
     tap = _Tap(c)
-    for level, text in [(logging.INFO, "Configuring refiner\nmore"), (logging.INFO, "+------+"), (logging.WARNING, "Reducing processes"), (logging.DEBUG, "Saving debug")]:
+    for level, text in [
+        (logging.INFO, "Configuring refiner\nmore"),
+        (logging.INFO, "+------+"),
+        (logging.WARNING, "Reducing processes"),
+        (logging.DEBUG, "Saving debug"),
+    ]:
         tap.emit(logging.LogRecord("dials", level, "", 0, text, None, None))
     assert sent == [Status(text="Configuring refiner"), BackendWarning(text="Reducing processes")]
-

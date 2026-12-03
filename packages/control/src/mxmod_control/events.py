@@ -10,7 +10,8 @@ import dataclasses
 import os
 import time
 import traceback
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from mxmod_control.protocol import Action, Event, Experiments, Milestone, Progress, Result, Status
 
@@ -37,9 +38,17 @@ class Events:
     def result(self, data: dict, early: bool = False) -> None:
         self.send(Result(data=data, early=early, program=self.program))
 
-    def action(self, action: str, paths: list[str] | None = None, into: str | None = None, how: str | None = None) -> None:
+    def action(
+        self,
+        action: str,
+        paths: list[str] | None = None,
+        into: str | None = None,
+        how: str | None = None,
+    ) -> None:
         """What the front end did to files around the backend, for the record's step."""
-        self.send(Action(program=self.program, action=action, paths=list(paths or []), into=into, how=how))
+        self.send(
+            Action(program=self.program, action=action, paths=list(paths or []), into=into, how=how)
+        )
 
     def experiments(self, items: list[dict[str, Any]]) -> None:
         self.send(Experiments(items=items))

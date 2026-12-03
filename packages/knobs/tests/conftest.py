@@ -23,6 +23,15 @@ def pytest_collection_modifyitems(config, items):
 
 
 @pytest.fixture(autouse=True)
+def plain_output(monkeypatch):
+    """Output as to a pipe, wherever the tests run: rich and rich-click force a terminal under these
+    (GitHub Actions sets GITHUB_ACTIONS), rich-click deciding once, at import."""
+    for name in ("FORCE_COLOR", "PY_COLORS", "GITHUB_ACTIONS", "TTY_COMPATIBLE", "TTY_INTERACTIVE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr("rich_click.rich_click.FORCE_TERMINAL", None)
+
+
+@pytest.fixture(autouse=True)
 def strict_results(monkeypatch):
     """A result outside its command's schema, or set twice, fails the test's job (schema.py)."""
     monkeypatch.setenv("MXMOD_STRICT_RESULTS", "1")
@@ -91,13 +100,17 @@ def mac1_h5(tmp_path_factory) -> Path:
 def fake_runner(monkeypatch):
     """Returns a function that configures control's fake runner (packages/control/tests/fake_runner.py), with
     FAKE (fakes.py) as knobs's front end."""
-    import knobs.frontend
     from fakes import FAKE
+
+    import knobs.frontend
 
     monkeypatch.setattr(knobs.frontend, "KNOBS", FAKE)
 
     def configure(**config):
-        monkeypatch.setenv("FAKE_RUNNER", json.dumps({"record": "knobs.fake.jsonl", "program": "dials.fake", **config}))
+        monkeypatch.setenv(
+            "FAKE_RUNNER",
+            json.dumps({"record": "knobs.fake.jsonl", "program": "dials.fake", **config}),
+        )
 
     configure()
     return configure

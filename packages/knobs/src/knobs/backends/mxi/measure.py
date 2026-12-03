@@ -10,6 +10,7 @@ per experiment here follow the pair's numbering: the experiments with a crystal,
 
 from __future__ import annotations
 
+import itertools
 from typing import Any
 
 # DIALS's reflection-table flags (dials.array_family.flex.reflection_table.flags), as mxi writes them
@@ -18,7 +19,11 @@ INDEXED, USED_IN_REFINEMENT, INTEGRATED_SUM, INTEGRATED_PRF = 4, 8, 256, 512
 
 def crystal_experiments(experiments: dict) -> list[tuple[int, dict]]:
     """(the .rflx's experiment index, the experiment) for each experiment with a crystal: the pair's."""
-    return [(i, e) for i, e in enumerate(experiments.get("experiment", [])) if e.get("crystal") is not None]
+    return [
+        (i, e)
+        for i, e in enumerate(experiments.get("experiment", []))
+        if e.get("crystal") is not None
+    ]
 
 
 def scan_of(experiments: dict, e: dict) -> tuple[int, int, float | None] | None:
@@ -69,7 +74,14 @@ def pct_indexed_by_image(experiments: dict, columns: dict) -> list[dict]:
         first, n, osc = scan
         sel = imageset == i
         idx, tot = per_image(z[sel & indexed], first, n), per_image(z[sel], first, n)
-        out.append(binned([100 * float(a) / b if b else None for a, b in zip(idx, tot)], first, digits=2, osc=osc))
+        out.append(
+            binned(
+                [100 * float(a) / b if b else None for a, b in zip(idx, tot)],
+                first,
+                digits=2,
+                osc=osc,
+            )
+        )
     return out
 
 
@@ -77,12 +89,21 @@ def cell(crystal: dict) -> list[float]:
     """a, b, c (Å), α, β, γ (°) from the crystal's real-space vectors."""
     import numpy as np
 
-    a, b, c = (np.asarray(crystal[k], float) for k in ("real_space_a", "real_space_b", "real_space_c"))
+    a, b, c = (
+        np.asarray(crystal[k], float) for k in ("real_space_a", "real_space_b", "real_space_c")
+    )
 
     def angle(u, v):
         return float(np.degrees(np.arccos(np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v)))))
 
-    values = [np.linalg.norm(a), np.linalg.norm(b), np.linalg.norm(c), angle(b, c), angle(a, c), angle(a, b)]
+    values = [
+        np.linalg.norm(a),
+        np.linalg.norm(b),
+        np.linalg.norm(c),
+        angle(b, c),
+        angle(a, c),
+        angle(a, b),
+    ]
     return [round(float(v), 4) for v in values]
 
 
@@ -90,7 +111,11 @@ def space_group(crystal: dict) -> str:
     """The crystal's space group as cctbx writes it (its Hall symbol made the usual symbol)."""
     from cctbx import sgtbx
 
-    return str(sgtbx.space_group_info(group=sgtbx.space_group(str(crystal["space_group_hall_symbol"]).strip())))
+    return str(
+        sgtbx.space_group_info(
+            group=sgtbx.space_group(str(crystal["space_group_hall_symbol"]).strip())
+        )
+    )
 
 
 def beam_centre(experiments: dict, e: dict) -> list[float] | None:
@@ -101,7 +126,9 @@ def beam_centre(experiments: dict, e: dict) -> list[float] | None:
     beam = experiments["beam"][e["beam"]]
     s0 = -np.asarray(beam["direction"], float)  # dxtbx: s0 = -direction / wavelength
     for panel in experiments["detector"][e["detector"]]["panels"]:
-        origin, fast, slow = (np.asarray(panel[k], float) for k in ("origin", "fast_axis", "slow_axis"))
+        origin, fast, slow = (
+            np.asarray(panel[k], float) for k in ("origin", "fast_axis", "slow_axis")
+        )
         normal = np.cross(fast, slow)
         if abs(np.dot(normal, s0)) < 1e-12:
             continue
@@ -121,7 +148,14 @@ def models(experiments: dict) -> dict:
 
     from knobs.results import binned
 
-    out: dict[str, list] = {"cell": [], "cell_esd": [], "space_group": [], "beam_centre": [], "cell_volume_change": [], "cell_volume_by_image": []}
+    out: dict[str, list] = {
+        "cell": [],
+        "cell_esd": [],
+        "space_group": [],
+        "beam_centre": [],
+        "cell_volume_change": [],
+        "cell_volume_by_image": [],
+    }
     for _, e in crystal_experiments(experiments):
         crystal = experiments["crystal"][e["crystal"]]
         out["cell"].append(cell(crystal))
@@ -132,9 +166,11 @@ def models(experiments: dict) -> dict:
         scan = scan_of(experiments, e)
         if points and len(points) > 1 and scan is not None:
             volumes = [1 / abs(np.linalg.det(np.asarray(a, float).reshape(3, 3))) for a in points]
-            out["cell_volume_change"].append(round(100 * (volumes[-1] - volumes[0]) / volumes[0], 3))
+            out["cell_volume_change"].append(
+                round(100 * (volumes[-1] - volumes[0]) / volumes[0], 3)
+            )
             # scan points are at image boundaries: n = images + 1; a value per image, the mean of its two
-            values = [float((a + b) / 2) for a, b in zip(volumes, volumes[1:])]
+            values = [float((a + b) / 2) for a, b in itertools.pairwise(volumes)]
             out["cell_volume_by_image"].append(binned(values, scan[0], digits=1, osc=scan[2]))
         else:
             out["cell_volume_change"].append(None)
@@ -159,14 +195,24 @@ def rmsd_by_experiment(experiments: dict, columns: dict) -> list[dict]:
 
     used = _used(columns)
     ids = np.asarray(columns["id"])
-    calc, obs = np.asarray(columns["xyzcal.px"], float), np.asarray(columns["xyzobs.px.value"], float)
+    calc, obs = (
+        np.asarray(columns["xyzcal.px"], float),
+        np.asarray(columns["xyzobs.px.value"], float),
+    )
     out = []
     for i, _ in crystal_experiments(experiments):
         sel = used & (ids == i)
         if not sel.any():
             continue
         d = np.sqrt(((calc[sel] - obs[sel]) ** 2).mean(axis=0))
-        out.append({"x": round(float(d[0]), 4), "y": round(float(d[1]), 4), "z": round(float(d[2]), 4), "n_ref": int(sel.sum())})
+        out.append(
+            {
+                "x": round(float(d[0]), 4),
+                "y": round(float(d[1]), 4),
+                "z": round(float(d[2]), 4),
+                "n_ref": int(sel.sum()),
+            }
+        )
     return out
 
 
@@ -179,7 +225,10 @@ def residuals_by_image(experiments: dict, columns: dict) -> list[dict]:
 
     used = _used(columns)
     imageset = np.asarray(columns["imageset_id"])
-    calc, obs = np.asarray(columns["xyzcal.px"], float), np.asarray(columns["xyzobs.px.value"], float)
+    calc, obs = (
+        np.asarray(columns["xyzcal.px"], float),
+        np.asarray(columns["xyzobs.px.value"], float),
+    )
     out = []
     for i, scan in imageset_scans(experiments):
         if scan is None:
@@ -190,7 +239,9 @@ def residuals_by_image(experiments: dict, columns: dict) -> list[dict]:
         series = {}
         for axis, name in enumerate(("x", "y", "z")):
             sums = per_image(obs[sel, 2], first, n, weights=calc[sel, axis] - obs[sel, axis])
-            series[name] = binned([float(s / c) if c else None for s, c in zip(sums, counts)], first, osc=osc)
+            series[name] = binned(
+                [float(s / c) if c else None for s, c in zip(sums, counts)], first, osc=osc
+            )
         out.append(series)
     return out
 
@@ -213,12 +264,26 @@ def i_over_sigma_by_image(experiments: dict, columns: dict) -> list[dict]:
             continue
         first, n, osc = scan
         series = {}
-        for name, flag, key in (("prf", INTEGRATED_PRF, "intensity.prf"), ("sum", INTEGRATED_SUM, "intensity.sum")):
-            value, variance = np.asarray(columns[f"{key}.value"], float), np.asarray(columns[f"{key}.variance"], float)
+        for name, flag, key in (
+            ("prf", INTEGRATED_PRF, "intensity.prf"),
+            ("sum", INTEGRATED_SUM, "intensity.sum"),
+        ):
+            value, variance = (
+                np.asarray(columns[f"{key}.value"], float),
+                np.asarray(columns[f"{key}.variance"], float),
+            )
             ios = np.where(variance > 0, value / np.sqrt(np.where(variance > 0, variance, 1)), 0.0)
             sel = (ids == i) & ((flags & flag) != 0)
-            counts, sums = per_image(z[sel], first, n), per_image(z[sel], first, n, weights=ios[sel])
-            series[name] = binned([round(float(s / c), 2) if c else 0.0 for s, c in zip(sums, counts)], first, digits=3, osc=osc)
+            counts, sums = (
+                per_image(z[sel], first, n),
+                per_image(z[sel], first, n, weights=ios[sel]),
+            )
+            series[name] = binned(
+                [round(float(s / c), 2) if c else 0.0 for s, c in zip(sums, counts)],
+                first,
+                digits=3,
+                osc=osc,
+            )
         out.append(series)
     return out
 
@@ -246,6 +311,9 @@ def integration_summary(step: dict) -> dict:
     shells = step.get("by_resolution") or {}
     d_min = shells.get("d_min") or []
     if d_min:
-        high, low = min(range(len(d_min)), key=lambda k: d_min[k]), max(range(len(d_min)), key=lambda k: d_min[k])
+        high, low = (
+            min(range(len(d_min)), key=lambda k: d_min[k]),
+            max(range(len(d_min)), key=lambda k: d_min[k]),
+        )
         return {"overall": overall, "low": row(shells, low), "high": row(shells, high)}
     return {"overall": overall, "low": {}, "high": {}}

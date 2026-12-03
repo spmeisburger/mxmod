@@ -83,7 +83,9 @@ def sweeps(args: list[str]) -> list[Sweep] | None:
         return None
     unranged = [a for a, m in parsed if not m]
     if unranged:
-        raise UsageError(f"{unranged[0]}: give every input its range (PATH:START:END), or none (and --image-range)")
+        raise UsageError(
+            f"{unranged[0]}: give every input its range (PATH:START:END), or none (and --image-range)"
+        )
     out = []
     for arg, m in parsed:
         assert m is not None
@@ -93,7 +95,9 @@ def sweeps(args: list[str]) -> list[Sweep] | None:
         chunk = int(m["chunk"]) if m["chunk"] else last - first + 1
         if not 1 <= chunk <= last - first + 1:
             raise UsageError(f"{arg}: CHUNK is images per sweep, 1 to {last - first + 1}")
-        out += [Sweep(m["path"], s, min(s + chunk - 1, last)) for s in range(first, last + 1, chunk)]
+        out += [
+            Sweep(m["path"], s, min(s + chunk - 1, last)) for s in range(first, last + 1, chunk)
+        ]
     return out
 
 
@@ -105,11 +109,20 @@ def check_sweeps(given: list[Sweep], image_range: tuple[int, int] | None, cwd: P
     for sweep in given:
         kind = classify([sweep.path], cwd)
         if kind.data_files or kind.files:
-            raise UsageError(f"{sweep.path}: a range goes with a template (name_#####.cbf) or an HDF5 master")
+            raise UsageError(
+                f"{sweep.path}: a range goes with a template (name_#####.cbf) or an HDF5 master"
+            )
         for template in kind.templates:
-            missing = [n for n in range(sweep.first, sweep.last + 1) if not (cwd / template_file(template, n)).is_file()]
+            missing = [
+                n
+                for n in range(sweep.first, sweep.last + 1)
+                if not (cwd / template_file(template, n)).is_file()
+            ]
             if missing:
-                raise UsageError(f"{template}:{sweep.first}:{sweep.last}: no {template_file(template, missing[0])}" + (f", … ({len(missing)} missing)" if len(missing) > 1 else ""))
+                raise UsageError(
+                    f"{template}:{sweep.first}:{sweep.last}: no {template_file(template, missing[0])}"
+                    + (f", … ({len(missing)} missing)" if len(missing) > 1 else "")
+                )
 
 
 def template_file(template: str, number: int) -> str:
@@ -132,18 +145,26 @@ def check(images: ImageInputs, image_range: tuple[int, int] | None, cwd: Path) -
         return
     if images.data_files:
         if not images.masters:
-            raise UsageError("HDF5 data files are listed without their master; add it, e.g. name_master.h5")
+            raise UsageError(
+                "HDF5 data files are listed without their master; add it, e.g. name_master.h5"
+            )
         if images.templates:
-            raise UsageError("a range from HDF5 data files applies to masters only; import the templates separately")
+            raise UsageError(
+                "a range from HDF5 data files applies to masters only; import the templates separately"
+            )
         if image_range:
             raise UsageError("the listed HDF5 data files define the range; drop --image-range")
         return
     if not image_range:
         example = sweeps[0] if sweeps else "name_#####.cbf"
-        raise UsageError(f"import needs --image-range A,B (e.g. knobs import {example} --image-range 1,720)")
+        raise UsageError(
+            f"import needs --image-range A,B (e.g. knobs import {example} --image-range 1,720)"
+        )
     first, last = image_range
     for template in images.templates:
-        missing = [n for n in range(first, last + 1) if not (cwd / template_file(template, n)).is_file()]
+        missing = [
+            n for n in range(first, last + 1) if not (cwd / template_file(template, n)).is_file()
+        ]
         if missing:
             shown = ", ".join(template_file(template, n) for n in missing[:3])
             more = f", … ({len(missing)} of {last - first + 1} missing)" if len(missing) > 3 else ""

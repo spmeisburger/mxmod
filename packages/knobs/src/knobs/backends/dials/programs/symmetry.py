@@ -55,7 +55,10 @@ def plan(job) -> Plan:
 # functions they wrap, and text of the log messages they match (in the modules that log them).
 INTERCEPTS = [("dials.algorithms.symmetry.laue_group", "LaueGroupAnalysis.__init__")]
 LOG_MESSAGES = [
-    ("dials.algorithms.symmetry.absences.run_absences_checks", "No absences to check for this laue group"),
+    (
+        "dials.algorithms.symmetry.absences.run_absences_checks",
+        "No absences to check for this laue group",
+    ),
     ("dials.algorithms.symmetry.absences.run_absences_checks", "Laue group: %s"),
 ]
 
@@ -69,7 +72,10 @@ def capture(c, job) -> None:
         c.state["analysis"] = self
 
     c.wrap("dials.algorithms.symmetry.laue_group", "LaueGroupAnalysis.__init__", analysed)
-    c.tap(r"^No absences to check for this laue group", lambda m, r: c.state.__setitem__("absences", "none to check for this Laue group"))
+    c.tap(
+        r"^No absences to check for this laue group",
+        lambda m, r: c.state.__setitem__("absences", "none to check for this Laue group"),
+    )
     c.tap(r"^Laue group: ", lambda m, r: c.state.setdefault("absences", "checked"))
     c.keep_saved()
 
@@ -107,6 +113,7 @@ def _scores(a, top: int = 5) -> list[dict]:
         }
         for s in a.subgroup_scores[:top]
     ]
+
 
 def _laue(a) -> dict:
     best = a.best_solution

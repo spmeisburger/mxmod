@@ -15,14 +15,14 @@ from __future__ import annotations
 
 import difflib
 import json
-
-from mxmod_control import sidecar
-from knobs.frontend import KNOBS
 import os
 import shutil
 from pathlib import Path
 
 import pytest
+
+from knobs.frontend import KNOBS
+from mxmod_control import sidecar
 
 SNAPSHOTS = Path(__file__).parent / "snapshots"
 UPDATE = os.environ.get("KNOBS_UPDATE_SNAPSHOTS") == "1"
@@ -34,16 +34,31 @@ def check(path: Path, text: str) -> None:
         path.write_text(text)
         return
     if not path.exists():
-        pytest.fail(f"no snapshot {path.relative_to(SNAPSHOTS)}; make it with KNOBS_UPDATE_SNAPSHOTS=1")
+        pytest.fail(
+            f"no snapshot {path.relative_to(SNAPSHOTS)}; make it with KNOBS_UPDATE_SNAPSHOTS=1"
+        )
     expected = path.read_text()
     if text != expected:
-        diff = "".join(difflib.unified_diff(expected.splitlines(True), text.splitlines(True), "snapshot", "now"))
+        diff = "".join(
+            difflib.unified_diff(
+                expected.splitlines(True), text.splitlines(True), "snapshot", "now"
+            )
+        )
         pytest.fail(f"{path.relative_to(SNAPSHOTS)} differs:\n{diff}")
 
 
 # --- dry runs ------------------------------------------------------------------------------------
 
-STEMS = ("imported", "masked", "strong", "indexed", "refined", "integrated", "symmetrized", "scaled")
+STEMS = (
+    "imported",
+    "masked",
+    "strong",
+    "indexed",
+    "refined",
+    "integrated",
+    "symmetrized",
+    "scaled",
+)
 
 # (snapshot name, the command line after `knobs [--backend B]`)
 DRY_RUNS = [
@@ -51,22 +66,36 @@ DRY_RUNS = [
     ("import-sweeps", ["import", "data/x_#####.cbf:1:10:5"]),  # two sweeps, each its range
     ("generate_mask", ["generate_mask", "imported", "--untrusted-circle", "1220,1225,14"]),
     ("find_spots", ["find_spots", "masked"]),
-    ("find_spots-elsewhere", ["find_spots", "A/masked"]),  # its image paths relative to A/: mxi refuses
-    ("find_spots-nproc-prefix", ["--nproc", "4", "--prefix", "p", "find_spots", "masked", "--max-separation", "2"]),
+    # its image paths relative to A/: mxi refuses
+    ("find_spots-elsewhere", ["find_spots", "A/masked"]),
+    (
+        "find_spots-nproc-prefix",
+        ["--nproc", "4", "--prefix", "p", "find_spots", "masked", "--max-separation", "2"],
+    ),
     ("index", ["index", "strong"]),
     ("index-space-group", ["index", "strong", "--space-group", "P43"]),
-    ("index-known-cell", ["index", "strong", "--known-cell", "88.2,88.2,39.4,90,90,90", "--space-group", "P43"]),
+    (
+        "index-known-cell",
+        ["index", "strong", "--known-cell", "88.2,88.2,39.4,90,90,90", "--space-group", "P43"],
+    ),
     ("index-outdir", ["--outdir", "out", "index", "strong"]),
-    ("refine", ["refine", "indexed"]),  # indexed.rflx is there: mxi reads it; refined.rflx is stale for DIALS
+    # indexed.rflx is there: mxi reads it; refined.rflx is stale for DIALS
+    ("refine", ["refine", "indexed"]),
     ("refine-pair", ["refine", "indexed.expt", "indexed.refl", "--static"]),
     ("integrate", ["integrate", "refined"]),
     ("integrate-report", ["integrate", "refined", "--report"]),
     ("symmetry", ["symmetry", "integrated"]),
-    ("symmetry-crystals", ["symmetry", "A_integrated", "B_integrated"]),  # several crystals: cosym first
-    ("symmetry-reference", ["symmetry", "integrated", "--reference", "model.pdb"]),  # DIALS: then dials.reindex
-    ("symmetry-crystals-reference", ["symmetry", "A_integrated", "B_integrated", "--reference", "model.pdb"]),
+    # several crystals: cosym first
+    ("symmetry-crystals", ["symmetry", "A_integrated", "B_integrated"]),
+    # DIALS: then dials.reindex
+    ("symmetry-reference", ["symmetry", "integrated", "--reference", "model.pdb"]),
+    (
+        "symmetry-crystals-reference",
+        ["symmetry", "A_integrated", "B_integrated", "--reference", "model.pdb"],
+    ),
     ("scale", ["scale", "symmetrized"]),
-    ("scale-crystals", ["scale", "A_integrated", "B_integrated"]),  # several data sets: joined first with mxi
+    # several data sets: joined first with mxi
+    ("scale-crystals", ["scale", "A_integrated", "B_integrated"]),
     ("scale-no-two-theta", ["scale", "symmetrized", "--no-two-theta-refine", "--d-min", "1.5"]),
     ("merge", ["merge", "scaled"]),
     ("export", ["export", "scaled"]),
@@ -83,7 +112,14 @@ def _expt(crystals: int) -> str:
         {
             "__id__": "ExperimentList",
             "experiment": [
-                {"__id__": "Experiment", "imageset": 0, "beam": 0, "detector": 0, "goniometer": 0, "scan": 0}
+                {
+                    "__id__": "Experiment",
+                    "imageset": 0,
+                    "beam": 0,
+                    "detector": 0,
+                    "goniometer": 0,
+                    "scan": 0,
+                }
                 | ({"crystal": 0} if crystals else {})
             ],
             "imageset": [
@@ -112,14 +148,19 @@ def workspace(tmp_path_factory) -> Path:
             (root / f"{stem}.refl").write_bytes(b"refl")
     for stem in ("indexed", "refined"):
         (root / f"{stem}.rflx").write_bytes(b"rflx")
-    for stem in ("A_integrated", "B_integrated"):  # two crystals, each processed with a prefix of its own
+    # two crystals, each processed with a prefix of its own
+    for stem in ("A_integrated", "B_integrated"):
         (root / f"{stem}.expt").write_text(_expt(1))
         (root / f"{stem}.refl").write_bytes(b"refl")
         (root / f"{stem}.rflx").write_bytes(b"rflx")
-    (root / "model.pdb").write_text("CRYST1   88.400   88.400   39.900  90.00  90.00  90.00 P 43            4\nEND\n")
+    (root / "model.pdb").write_text(
+        "CRYST1   88.400   88.400   39.900  90.00  90.00  90.00 P 43            4\nEND\n"
+    )
     (root / "out").mkdir()
     (root / "A").mkdir()
-    (root / "A" / "masked.expt").write_text(_expt(0).replace('"data/x_master.h5"', '"../data/x_master.h5"'))
+    (root / "A" / "masked.expt").write_text(
+        _expt(0).replace('"data/x_master.h5"', '"../data/x_master.h5"')
+    )
     return root
 
 
@@ -131,8 +172,8 @@ def _available(backend: str) -> str | None:
         return "needs DIALS"
     if backend == "mxi":
         from knobs.backends.mxi import CHECKED_VERSIONS
-        from mxmod_control import env
         from knobs.backends.mxi.runner import mxi_version
+        from mxmod_control import env
 
         found = shutil.which("mxi") and mxi_version(shutil.which("mxi"))
         if not found or not env.matches(found, CHECKED_VERSIONS):
@@ -153,7 +194,10 @@ def test_dry_run(backend, name, argv, workspace, monkeypatch, capsys):
     rc = main(["--backend", backend, "--dry-run", *argv])
     out, err = capsys.readouterr()
     assert sorted(p.name for p in workspace.iterdir()) == before  # a dry run writes nothing
-    check(SNAPSHOTS / "dryrun" / backend / f"{name}.txt", f"exit {rc}\n--- stdout\n{out}--- stderr\n{err}")
+    check(
+        SNAPSHOTS / "dryrun" / backend / f"{name}.txt",
+        f"exit {rc}\n--- stdout\n{out}--- stderr\n{err}",
+    )
 
 
 # --- digests -------------------------------------------------------------------------------------
@@ -165,6 +209,7 @@ RECORDS = sorted((SNAPSHOTS / "records").glob("*/*.jsonl"))
 def test_digest(record):
     from mxmod_control import digest
 
-    lines = digest.render(sidecar.read(record), record.name, KNOBS, machine=True)  # as knobs summary shows it
+    # as knobs summary shows it
+    lines = digest.render(sidecar.read(record), record.name, KNOBS, machine=True)
     name = record.stem.removeprefix("knobs.")
     check(SNAPSHOTS / "digest" / record.parent.name / f"{name}.txt", "\n".join(lines) + "\n")

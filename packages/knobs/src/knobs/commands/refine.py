@@ -13,7 +13,12 @@ COMMAND = Command(
     example="knobs refine indexed",
     params=(
         Param("--static", "no scan-varying pass: one crystal model for the whole scan"),
-        Param("--interval", "spacing of scan-varying control points, degrees (default: the backend's)", "DEG", number(above=0)),
+        Param(
+            "--interval",
+            "spacing of scan-varying control points, degrees (default: the backend's)",
+            "DEG",
+            number(above=0),
+        ),
         Param("--no-crystal", "hold the crystal model fixed"),
         Param("--no-detector", "hold the detector model fixed"),
         Param("--no-beam", "hold the beam model fixed"),

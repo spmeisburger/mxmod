@@ -33,7 +33,10 @@ def test_parsing(ws):
     assert job.params["space_group"] == "P43" and job.given == {"space_group"}
     assert job.inputs.experiments == ["imported.expt"] and job.inputs.reflections == ["strong.refl"]
     # --phil values keep their order
-    assert job.backend_args == [BackendArg("file", "index.phil"), BackendArg("phil", "indexing.method=fft3d")]
+    assert job.backend_args == [
+        BackendArg("file", "index.phil"),
+        BackendArg("phil", "indexing.method=fft3d"),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -43,11 +46,20 @@ def test_parsing(ws):
         (["run", "dials.index"], "No such command 'run'"),
         (["dials.show"], "No such command 'dials.show'"),
         (["--bogus", "index"], "No such option '--bogus'"),
-        (["index", "imported", "strong", "--nproc", "4"], "--nproc is a global option; put it before the command"),
+        (
+            ["index", "imported", "strong", "--nproc", "4"],
+            "--nproc is a global option; put it before the command",
+        ),
         (["index", "imported", "strong", "-v"], "use the global --verbose"),
-        (["index", "imported", "strong", "-c"], "DIALS's -c is not passed through; see knobs index --help"),
+        (
+            ["index", "imported", "strong", "-c"],
+            "DIALS's -c is not passed through; see knobs index --help",
+        ),
         (["index", "imported", "strong", "--space-grp", "P43"], "Did you mean '--space-group'"),
-        (["index", "imported", "strong", "--phil", "nonsense"], "expected KEY=VALUE or a parameter file"),
+        (
+            ["index", "imported", "strong", "--phil", "nonsense"],
+            "expected KEY=VALUE or a parameter file",
+        ),
     ],
 )
 def test_click_errors(ws, argv, match):
@@ -59,10 +71,19 @@ def test_click_errors(ws, argv, match):
 @pytest.mark.parametrize(
     "argv, match",
     [
-        (["index", "imported", "strong", "--phil", "missing.phil"], "--phil missing.phil: no such parameter file"),
-        (["index", "imported", "strong", "--phil", "empty.phil"], "--phil empty.phil: empty parameter file"),
+        (
+            ["index", "imported", "strong", "--phil", "missing.phil"],
+            "--phil missing.phil: no such parameter file",
+        ),
+        (
+            ["index", "imported", "strong", "--phil", "empty.phil"],
+            "--phil empty.phil: empty parameter file",
+        ),
         (["reindex", "scaled", "--reference", "nope.pdb"], "--reference: no such file: nope.pdb"),
-        (["index", "imported"], "index needs an experiments file and a reflections file; got imported.expt only."),
+        (
+            ["index", "imported"],
+            "index needs an experiments file and a reflections file; got imported.expt only.",
+        ),
     ],
 )
 def test_knobs_errors(ws, argv, match):
@@ -78,21 +99,42 @@ def test_bare_key_value_is_an_input_now(ws):
 
 def test_reference_is_resolved(ws):
     (ws / "model.pdb").write_text("")
-    assert parse(["reindex", "scaled", "--reference", "model.pdb"], ws).reference.files == ("model.pdb",)
+    assert parse(["reindex", "scaled", "--reference", "model.pdb"], ws).reference.files == (
+        "model.pdb",
+    )
 
 
 def test_job_message(ws):
-    job = parse(["--nproc", "2", "--prefix", "p", "find_spots", "imported", "--max-separation", "0"], ws)
+    job = parse(
+        ["--nproc", "2", "--prefix", "p", "find_spots", "imported", "--max-separation", "0"], ws
+    )
     m = encode(message(job))
     assert decode(m) == message(job)  # the wire form round-trips
     assert m["command"] == "find_spots" and m["backend"] == "dials"
     assert m["reads"] == ["imported.expt"] and m["param_files"] == []
-    assert m["options"] == {"prefix": "p", "outdir": None, "nproc": 2, "max_memory": None, "verbose": False, "echo": False}
+    assert m["options"] == {
+        "prefix": "p",
+        "outdir": None,
+        "nproc": 2,
+        "max_memory": None,
+        "verbose": False,
+        "echo": False,
+    }
     assert m["protocol"] == PROTOCOL
     r = m["request"]  # knobs's, which control passes on unread
-    assert r["params"] == {"min_spot_size": 3, "max_spot_size": None, "max_separation": 0, "no_shoeboxes": False}
+    assert r["params"] == {
+        "min_spot_size": 3,
+        "max_spot_size": None,
+        "max_separation": 0,
+        "no_shoeboxes": False,
+    }
     assert r["given"] == ["max_separation"] and r["rflx"] is None
-    assert r["inputs"] == {"images": [], "experiments": ["imported.expt"], "reflections": [], "rflx": []}
+    assert r["inputs"] == {
+        "images": [],
+        "experiments": ["imported.expt"],
+        "reflections": [],
+        "rflx": [],
+    }
     json.dumps(m)  # plain JSON
 
 
@@ -116,7 +158,9 @@ def test_main_echo_reaches_the_controller(ws, capfd, fake_runner):
 
 def test_main_errors(ws, capsys):
     assert main(["index", "imported"]) == 2
-    assert capsys.readouterr().err.startswith("knobs: error: index needs an experiments file and a reflections file")
+    assert capsys.readouterr().err.startswith(
+        "knobs: error: index needs an experiments file and a reflections file"
+    )
     assert main(["index", "imported", "strong", "--nproc", "4"]) == 2
     assert "--nproc is a global option" in capsys.readouterr().err
 
@@ -147,7 +191,15 @@ def help_text(*argv):
 def test_global_help():
     out = help_text("--help")
     assert "Global options (before the command)" in out
-    for flag in ("--prefix", "--no-clobber", "--dry-run", "--nproc", "--max-memory", "--outdir", "--verbose"):
+    for flag in (
+        "--prefix",
+        "--no-clobber",
+        "--dry-run",
+        "--nproc",
+        "--max-memory",
+        "--outdir",
+        "--verbose",
+    ):
         assert flag in out
     positions = [out.index(f" {name} ") for name in COMMANDS]
     assert positions == sorted(positions)  # pipeline order
@@ -187,10 +239,21 @@ def complete(cwd, line):
 
 
 def test_complete_stems(tmp_path):
-    for name in ("imported.expt", "strong.refl", "indexed.expt", "indexed.refl", "ds1/integrated.expt", "ds1/integrated.refl"):
+    for name in (
+        "imported.expt",
+        "strong.refl",
+        "indexed.expt",
+        "indexed.refl",
+        "ds1/integrated.expt",
+        "ds1/integrated.refl",
+    ):
         (tmp_path / name).parent.mkdir(exist_ok=True)
         (tmp_path / name).write_text("")
-    assert complete(tmp_path, "knobs find_spots ") == [("plain", "imported"), ("plain", "indexed"), ("dir", "ds1/")]
+    assert complete(tmp_path, "knobs find_spots ") == [
+        ("plain", "imported"),
+        ("plain", "indexed"),
+        ("dir", "ds1/"),
+    ]
     assert complete(tmp_path, "knobs refine ind") == [("plain", "indexed")]
     assert complete(tmp_path, "knobs index imported st") == [("plain", "strong")]
     assert complete(tmp_path, "knobs scale ds1/") == [("plain", "ds1/integrated")]
@@ -204,12 +267,18 @@ def test_complete_phil_keys(tmp_path):
     assert complete(tmp_path, "knobs find_spots imported --phil sigma_s") == [
         ("plain", "spotfinder.threshold.dispersion.sigma_strong="),
     ]
-    assert ("plain", "refinement.reflections.outlier.algorithm=") in complete(tmp_path, "knobs index --phil refinement.ref")
+    assert ("plain", "refinement.reflections.outlier.algorithm=") in complete(
+        tmp_path, "knobs index --phil refinement.ref"
+    )
 
 
 def test_complete_commands_and_choices(tmp_path):
     assert complete(tmp_path, "knobs ind") == [("plain", "index")]
-    assert complete(tmp_path, "knobs scale --absorption-level ") == [("plain", "low"), ("plain", "medium"), ("plain", "high")]
+    assert complete(tmp_path, "knobs scale --absorption-level ") == [
+        ("plain", "low"),
+        ("plain", "medium"),
+        ("plain", "high"),
+    ]
 
 
 def test_completion_templates_add_no_space_after_equals():
@@ -226,7 +295,12 @@ def _bash_44():
     bash = shutil.which("bash")
     if not bash:
         return None
-    ok = subprocess.run([bash, "-c", "(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404 ))"]).returncode == 0
+    ok = (
+        subprocess.run(
+            [bash, "-c", "(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404 ))"]
+        ).returncode
+        == 0
+    )
     return bash if ok else None
 
 
@@ -248,11 +322,14 @@ try knobs find_spots imported --phil spotfinder.threshold.algorithm =
 try knobs find_spots imported --phil spotfinder.threshold.algorithm = r
 try knobs find_spots imported --phil spotfinder.threshold.algorithm=r
 """
-    out = subprocess.run([bash, "-c", script], cwd=tmp_path, capture_output=True, text=True).stdout.splitlines()
+    out = subprocess.run(
+        [bash, "-c", script], cwd=tmp_path, capture_output=True, text=True
+    ).stdout.splitlines()
     assert out == [
         "compopt -o nospace",
         "spotfinder.threshold.dispersion.sigma_strong=",
-        "dispersion_extended,dispersion,radial_profile",  # cursor right after "=": bash's word is "="
+        # cursor right after "=": bash's word is "="
+        "dispersion_extended,dispersion,radial_profile",
         "radial_profile",  # bash split at "=": only the value is replaced
         "spotfinder.threshold.algorithm=radial_profile",  # "=" not a word break
     ]
@@ -265,16 +342,21 @@ def test_complete_phil_values(tmp_path):
         ("plain", "spotfinder.threshold.algorithm=dispersion"),
         ("plain", "spotfinder.threshold.algorithm=radial_profile"),
     ]
-    assert complete(tmp_path, "knobs find_spots --phil spotfinder.threshold.dispersion.sigma_strong=") == [
+    assert complete(
+        tmp_path, "knobs find_spots --phil spotfinder.threshold.dispersion.sigma_strong="
+    ) == [
         ("plain", "spotfinder.threshold.dispersion.sigma_strong=3"),
     ]
     assert complete(tmp_path, "knobs find_spots --phil spotfinder.filter.ice_rings.filter=") == [
         ("plain", "spotfinder.filter.ice_rings.filter=True"),
         ("plain", "spotfinder.filter.ice_rings.filter=False"),
     ]
-    assert complete(tmp_path, "knobs find_spots --phil spotfinder.filter.d_min=") == []  # default None
+    # default None
+    assert complete(tmp_path, "knobs find_spots --phil spotfinder.filter.d_min=") == []
     # a short key typed by hand works too, and a partial value narrows the options
-    assert complete(tmp_path, "knobs find_spots --phil algorithm=r") == [("plain", "algorithm=radial_profile")]
+    assert complete(tmp_path, "knobs find_spots --phil algorithm=r") == [
+        ("plain", "algorithm=radial_profile")
+    ]
 
 
 def test_help_shows_defaults():

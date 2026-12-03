@@ -6,21 +6,18 @@ this process, as the terminal sends it to the foreground process group (which th
 
 from __future__ import annotations
 
-from toy import TOY
-
-from mxmod_control.sidecar import read as sidecar_read
-
 import io
-import json
 import os
 import signal
 import threading
 import time
 
 import pytest
+from toy import TOY
 
 from mxmod_control import controller
 from mxmod_control.protocol import Job
+from mxmod_control.sidecar import read as sidecar_read
 
 
 @pytest.fixture
@@ -40,7 +37,9 @@ def _ctrl_c(*after: float) -> None:
 def _run(ws):
     err, out = io.StringIO(), io.StringIO()
     began = time.monotonic()
-    rc = controller.run(Job(command="fake", backend="fake", reads=["in.expt"]), ws, TOY, err=err, out=out)
+    rc = controller.run(
+        Job(command="fake", backend="fake", reads=["in.expt"]), ws, TOY, err=err, out=out
+    )
     return rc, time.monotonic() - began, err.getvalue(), sidecar_read(ws / "toy.fake.jsonl")
 
 

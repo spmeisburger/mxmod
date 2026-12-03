@@ -35,9 +35,14 @@ def test_patch_needed_by_version():
 
 
 def write_model(path, space_group="P 43", cryst1=True):
-    line = f"CRYST1   88.400   88.400   39.900  90.00  90.00  90.00 {space_group:<11}   4\n" if cryst1 else ""
+    line = (
+        f"CRYST1   88.400   88.400   39.900  90.00  90.00  90.00 {space_group:<11}   4\n"
+        if cryst1
+        else ""
+    )
     path.write_text(
-        line + "ATOM      1  CA  ALA A   1      10.000  10.000  10.000  1.00 20.00           C\nEND\n"
+        line
+        + "ATOM      1  CA  ALA A   1      10.000  10.000  10.000  1.00 20.00           C\nEND\n"
     )
     return str(path)
 
@@ -46,7 +51,9 @@ def write_expt(path, space_group):
     from cctbx import sgtbx
 
     hall = sgtbx.space_group_info(symbol=space_group).type().hall_symbol()
-    path.write_text(json.dumps({"experiment": [{}], "crystal": [{"space_group_hall_symbol": hall}]}))
+    path.write_text(
+        json.dumps({"experiment": [{}], "crystal": [{"space_group_hall_symbol": hall}]})
+    )
     return str(path)
 
 
@@ -70,7 +77,11 @@ def test_reference_space_group_of_each_file(tmp_path):
 
     cs = crystal.symmetry(unit_cell=(88.4, 88.4, 39.9, 90, 90, 90), space_group_symbol="P 41")
     indices = miller.build_set(cs, anomalous_flag=False, d_min=5).indices()
-    intensities = miller.array(miller.set(cs, indices), data=flex.double(len(indices), 100), sigmas=flex.double(len(indices), 10))
+    intensities = miller.array(
+        miller.set(cs, indices),
+        data=flex.double(len(indices), 100),
+        sigmas=flex.double(len(indices), 10),
+    )
     intensities.set_observation_type_xray_intensity()
     intensities.as_mtz_dataset(column_root_label="I").mtz_object().write(str(tmp_path / "d.mtz"))
     assert str(reference.space_group(str(tmp_path / "d.mtz"))) == "P 41"
@@ -106,7 +117,9 @@ def test_plan_refuses_an_unreadable_reference(tmp_path, monkeypatch):
     write_expt(tmp_path / "in.expt", "P 41")
     write_model(tmp_path / "model.pdb", cryst1=False)
     p = reindex.plan(job("model.pdb"))
-    assert p.errors == ["--reference model.pdb: the model has no crystal symmetry (CRYST1, or its mmCIF equivalent)"]
+    assert p.errors == [
+        "--reference model.pdb: the model has no crystal symmetry (CRYST1, or its mmCIF equivalent)"
+    ]
 
 
 @pytest.mark.dials
@@ -114,7 +127,9 @@ def test_symbol_names_the_group():
     from cctbx import sgtbx
 
     assert reindex.symbol(sgtbx.space_group_info(symbol="P 43")) == "P 43"
-    shifted = sgtbx.space_group_info(symbol="P 41").change_basis(sgtbx.change_of_basis_op("x,y,z+1/8"))
+    shifted = sgtbx.space_group_info(symbol="P 41").change_basis(
+        sgtbx.change_of_basis_op("x,y,z+1/8")
+    )
     assert sgtbx.space_group_info(symbol=reindex.symbol(shifted)).group() == shifted.group()
 
 
@@ -127,10 +142,18 @@ def test_backport_same_laue_group():
     from dials.algorithms.symmetry.cosym._generate_test_data import generate_test_data
     from dials.util import Sorry
 
-    from knobs.backends.dials.backports.reindex_to_reference import determine_reindex_operator_against_reference
+    from knobs.backends.dials.backports.reindex_to_reference import (
+        determine_reindex_operator_against_reference,
+    )
 
-    data, _ = generate_test_data(space_group=sgtbx.space_group_info(symbol="P41").group(), sample_size=1)
-    reference = data[0].change_basis("a,-b,-c").customized_copy(space_group_info=sgtbx.space_group_info(symbol="P43"))
+    data, _ = generate_test_data(
+        space_group=sgtbx.space_group_info(symbol="P41").group(), sample_size=1
+    )
+    reference = (
+        data[0]
+        .change_basis("a,-b,-c")
+        .customized_copy(space_group_info=sgtbx.space_group_info(symbol="P43"))
+    )
     assert determine_reindex_operator_against_reference(data[0], reference).as_abc() == "a,-b,-c"
     reference = data[0].customized_copy(space_group_info=sgtbx.space_group_info(symbol="P422"))
     with pytest.raises(Sorry):
@@ -144,11 +167,17 @@ def test_backport_no_overlap(space_group):
     from dials.algorithms.symmetry.cosym._generate_test_data import generate_test_data
     from dials.util import Sorry
 
-    from knobs.backends.dials.backports.reindex_to_reference import determine_reindex_operator_against_reference
+    from knobs.backends.dials.backports.reindex_to_reference import (
+        determine_reindex_operator_against_reference,
+    )
 
-    data, _ = generate_test_data(space_group=sgtbx.space_group_info(symbol=space_group).group(), sample_size=1)
+    data, _ = generate_test_data(
+        space_group=sgtbx.space_group_info(symbol=space_group).group(), sample_size=1
+    )
     with pytest.raises(Sorry, match="no reflections in common"):
-        determine_reindex_operator_against_reference(data[0].resolution_filter(d_max=2.9), data[0].resolution_filter(d_min=3))
+        determine_reindex_operator_against_reference(
+            data[0].resolution_filter(d_max=2.9), data[0].resolution_filter(d_min=3)
+        )
 
 
 @pytest.mark.dials
@@ -156,13 +185,19 @@ def test_backport_unmerged():
     from cctbx import sgtbx
     from dials.algorithms.symmetry.cosym._generate_test_data import generate_test_data
 
-    from knobs.backends.dials.backports.reindex_to_reference import determine_reindex_operator_against_reference
+    from knobs.backends.dials.backports.reindex_to_reference import (
+        determine_reindex_operator_against_reference,
+    )
 
-    data, _ = generate_test_data(space_group=sgtbx.space_group_info(symbol="P4").group(), sample_size=1)
+    data, _ = generate_test_data(
+        space_group=sgtbx.space_group_info(symbol="P4").group(), sample_size=1
+    )
     merged = data[0]
     unmerged = merged.expand_to_p1().customized_copy(space_group_info=merged.space_group_info())
     reindexed = unmerged.change_basis("a,-b,-c")
-    outside = (unmerged.indices() != unmerged.map_to_asu().indices()) & (reindexed.indices() != reindexed.map_to_asu().indices())
+    outside = (unmerged.indices() != unmerged.map_to_asu().indices()) & (
+        reindexed.indices() != reindexed.map_to_asu().indices()
+    )
     unmerged = unmerged.select(outside)
     assert unmerged.size() > 0
     reference = merged.change_basis("a,-b,-c").map_to_asu()
@@ -180,5 +215,7 @@ def test_patch_installs_where_looked_up():
         "from dials.util import reindex; from dials.algorithms.symmetry import reindex_to_reference as r; "
         "print(reindex.determine_reindex_operator_against_reference.__module__, r.determine_reindex_operator_against_reference.__module__)"
     )
-    out = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True).stdout.split()
+    out = subprocess.run(
+        [sys.executable, "-c", code], check=True, capture_output=True, text=True
+    ).stdout.split()
     assert out == ["knobs.backends.dials.backports.reindex_to_reference"] * 2

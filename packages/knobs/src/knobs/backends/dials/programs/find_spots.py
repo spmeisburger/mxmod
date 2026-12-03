@@ -48,7 +48,9 @@ def plan(job) -> Plan:
     p.command_param("spotfinder.filter.min_spot_size", "min_spot_size")
     p.command_param("spotfinder.filter.max_spot_size", "max_spot_size")
     # mxi's 0 turns the filter off; DIALS's off is None
-    p.command_param("spotfinder.filter.max_separation", "max_separation", convert=lambda d: d or None)
+    p.command_param(
+        "spotfinder.filter.max_separation", "max_separation", convert=lambda d: d or None
+    )
     if job["params"]["no_shoeboxes"]:
         p.set("output.shoeboxes", False, "--no-shoeboxes")
     p.nproc(NPROC)
@@ -99,12 +101,25 @@ def capture(c, job) -> None:
     c.tap(r"^Found (\d+) strong pixels on image (\d+)", image_done)
     c.tap(r"^Setting chunksize=(\d+)", lambda m, r: s.__setitem__("chunksize", int(m.group(1))))
     c.tap(r"^ Using multiprocessing with (\d+) parallel job", procs)
-    c.tap(r"^\s*Extracted (\d+) spots", lambda m, r: s["filter"].__setitem__("extracted", int(m.group(1))))
-    c.tap(r"^Removed (\d+) spots with size < (\d+)", lambda m, r: s["filter"].__setitem__("removed_small", int(m.group(1))))
-    c.tap(r"^Removed (\d+) spots with size > (\d+)", lambda m, r: s["filter"].__setitem__("removed_large", int(m.group(1))))
+    c.tap(
+        r"^\s*Extracted (\d+) spots",
+        lambda m, r: s["filter"].__setitem__("extracted", int(m.group(1))),
+    )
+    c.tap(
+        r"^Removed (\d+) spots with size < (\d+)",
+        lambda m, r: s["filter"].__setitem__("removed_small", int(m.group(1))),
+    )
+    c.tap(
+        r"^Removed (\d+) spots with size > (\d+)",
+        lambda m, r: s["filter"].__setitem__("removed_large", int(m.group(1))),
+    )
     c.tap(
         r"^Filtered (\d+) of (\d+) spots by (.+)",
-        lambda m, r: s["filter"].setdefault("filtered", {}).__setitem__(m.group(3).strip(), [int(m.group(1)), int(m.group(2))]),
+        lambda m, r: (
+            s["filter"]
+            .setdefault("filtered", {})
+            .__setitem__(m.group(3).strip(), [int(m.group(1)), int(m.group(2))])
+        ),
     )
 
     def found(result, experiments, params):

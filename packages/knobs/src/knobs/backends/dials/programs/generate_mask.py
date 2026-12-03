@@ -47,7 +47,9 @@ def _show(values) -> str:
 def circle(x: float, y: float, r: float) -> tuple[tuple[int, int, int], str | None]:
     xc, yc, rr = _round(x - 0.5), _round(y - 0.5), _round(r)
     applied = (xc + 0.5, yc + 0.5, rr)
-    note = None if applied == (x, y, r) else f"circle {_show((x, y, r))} applied as {_show(applied)}"
+    note = (
+        None if applied == (x, y, r) else f"circle {_show((x, y, r))} applied as {_show(applied)}"
+    )
     return (xc, yc, rr), note
 
 

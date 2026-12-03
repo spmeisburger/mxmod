@@ -36,8 +36,19 @@ COMMAND = Command(
     params=(
         *d_min_max("for scaling"),
         Param("--anomalous", "keep Friedel mates apart"),
-        Param("--exclude", "leave out images FIRST to LAST of experiment E (repeatable)", "E:FIRST:LAST", Exclude(), repeat=True),
-        Param("--absorption-level", "the expected relative absorption (default: the backend's)", "low|medium|high", choice("low", "medium", "high")),
+        Param(
+            "--exclude",
+            "leave out images FIRST to LAST of experiment E (repeatable)",
+            "E:FIRST:LAST",
+            Exclude(),
+            repeat=True,
+        ),
+        Param(
+            "--absorption-level",
+            "the expected relative absorption (default: the backend's)",
+            "low|medium|high",
+            choice("low", "medium", "high"),
+        ),
         Param("--no-absorption", "no absorption correction"),
         report_param("write the HTML report and its JSON data"),
         Param(
@@ -50,5 +61,7 @@ COMMAND = Command(
         ),
     ),
     check=_check,
-    notes=("Several data sets: give one pair each, e.g. knobs scale ../ds1/integrated ../ds2/integrated.",),
+    notes=(
+        "Several data sets: give one pair each, e.g. knobs scale ../ds1/integrated ../ds2/integrated.",
+    ),
 )

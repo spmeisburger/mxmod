@@ -11,8 +11,9 @@ import importlib
 from typing import Any
 
 import mxmod_control.plan
-from mxmod_control.plan import INPUT, Arg
 from knobs.options import DETECTED
+from mxmod_control.plan import INPUT, Arg
+
 
 def check_untrusted(expt: str, what: str) -> list[str]:
     """An image set with untrusted regions (mxi's mask) but no DIALS pixel mask: DIALS would read
@@ -49,7 +50,9 @@ def check_unit_cell(cell, flag: str) -> list[str]:
     try:
         uctbx.unit_cell(tuple(cell))
     except Exception as e:
-        return [f"{flag} {','.join(f'{v:g}' for v in cell)}: not a unit cell ({str(e).splitlines()[0]})"]
+        return [
+            f"{flag} {','.join(f'{v:g}' for v in cell)}: not a unit cell ({str(e).splitlines()[0]})"
+        ]
     return []
 
 
@@ -77,10 +80,13 @@ class Plan(mxmod_control.plan.Plan):
         self.owned: list[Arg] = []  # what knobs sets (and command parameters' equivalents)
         self.keep_absolute: list[str] = []  # paths the user gave absolute
         self.extra_files: dict[str, str] = {}  # written by knobs after a successful run
-        self.untrusted: list | None = None  # generate_mask: the regions written into every image set
-        self.also_user: list[mxmod_control.plan.Step] = []  # later steps that take the user's values too (import's sweeps)
+        # generate_mask: the regions written into every image set
+        self.untrusted: list | None = None
+        # later steps that take the user's values too (import's sweeps)
+        self.also_user: list[mxmod_control.plan.Step] = []
         self.temporary: list[str] = []  # written by one step for the next, removed after the job
-        self.joined_logs: tuple[str, list[str]] | None = None  # (the log, its parts): joined after the job
+        # (the log, its parts): joined after the job
+        self.joined_logs: tuple[str, list[str]] | None = None
         self.patches: list[str] = []  # the program's own patches this job needs (patches.py)
 
     @property
@@ -94,7 +100,9 @@ class Plan(mxmod_control.plan.Plan):
     def validated(self, args: list[str], params: list[dict[str, str]]) -> None:
         """The user's --phil values (validate.py), after the inputs; their params first."""
         self.user = [self.param(q["key"], q["value"], q["source"], a) for a, q in zip(args, params)]
-        self.params = self.params[-len(params):] + self.params[: -len(params)] if params else self.params
+        self.params = (
+            self.params[-len(params) :] + self.params[: -len(params)] if params else self.params
+        )
 
     def finish(self) -> None:
         for s in self.also_user:  # after its inputs, as on the main program's command line
@@ -114,7 +122,9 @@ class Plan(mxmod_control.plan.Plan):
         text = phil_value(value)
         self.owned.append(self.param(key, text, source, f"{key}={text}"))
 
-    def command_param(self, key: str, dest: str, *, default_source: str = "knobs default", convert=None) -> None:
+    def command_param(
+        self, key: str, dest: str, *, default_source: str = "knobs default", convert=None
+    ) -> None:
         """Map a command parameter to DIALS: given (source: its flag), or a knobs default."""
         value = self.job["params"][dest]
         flag = "--" + dest.replace("_", "-")

@@ -76,7 +76,10 @@ def _imageset_key(entry: dict, directory: str | None = None) -> tuple[str, str] 
     dxtbx resolves them: relative to the .expt's directory)."""
     import os
 
-    for kind, path in (("template", entry.get("template")), ("images", (entry.get("images") or [None])[0])):
+    for kind, path in (
+        ("template", entry.get("template")),
+        ("images", (entry.get("images") or [None])[0]),
+    ):
         if path:
             if "://" in path:
                 return (kind, path)
@@ -132,7 +135,8 @@ def patch_untrusted(override: list | None = None) -> None:
                 if key not in warned:
                     warned.add(key)
                     logging.getLogger("dials").warning(
-                        "knobs: the inputs give different untrusted regions for %s; none written", key[1]
+                        "knobs: the inputs give different untrusted regions for %s; none written",
+                        key[1],
                     )
             elif shapes is not _MISSING:
                 entry["untrusted"] = shapes
@@ -143,14 +147,22 @@ def patch_untrusted(override: list | None = None) -> None:
 
 
 # Modules that bind dxtbx's resolve_path by name (`from dxtbx.serialize.filename import resolve_path`).
-RESOLVE_PATH_MODULES = ("dxtbx.serialize.filename", "dxtbx.model.experiment_list", "dxtbx.serialize.imageset")
+RESOLVE_PATH_MODULES = (
+    "dxtbx.serialize.filename",
+    "dxtbx.model.experiment_list",
+    "dxtbx.serialize.imageset",
+)
 
 
 def keep_absolute(paths) -> None:
     """Paths the user gave as absolute (import's inputs): written absolute."""
     import os
 
-    KEEP_ABSOLUTE.update(os.path.abspath(p) for p in paths if os.path.isabs(os.path.expanduser(os.path.expandvars(p))))
+    KEEP_ABSOLUTE.update(
+        os.path.abspath(p)
+        for p in paths
+        if os.path.isabs(os.path.expanduser(os.path.expandvars(p)))
+    )
 
 
 def patch_relative_paths(job_directory: str) -> None:
@@ -219,7 +231,13 @@ def patch_reindex_reference() -> None:
     from dials.algorithms.symmetry import reindex_to_reference
     from dials.util import reindex
 
-    from knobs.backends.dials.backports.reindex_to_reference import determine_reindex_operator_against_reference
+    from knobs.backends.dials.backports.reindex_to_reference import (
+        determine_reindex_operator_against_reference,
+    )
 
-    reindex_to_reference.determine_reindex_operator_against_reference = determine_reindex_operator_against_reference
-    reindex.determine_reindex_operator_against_reference = determine_reindex_operator_against_reference
+    reindex_to_reference.determine_reindex_operator_against_reference = (
+        determine_reindex_operator_against_reference
+    )
+    reindex.determine_reindex_operator_against_reference = (
+        determine_reindex_operator_against_reference
+    )

@@ -15,13 +15,23 @@ program run in-process gets KeyboardInterrupt, a subprocess SIGINT; either way t
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from typing import Any, Protocol, TypeVar
 
-from mxmod_control.plan import Plan, Step
-from mxmod_control.protocol import Channel, ChannelClosed, Done, Go, Job, PatchUse, ProgramEvent, ProtocolError, Report
 from mxmod_control.events import Events
+from mxmod_control.plan import Plan, Step
+from mxmod_control.protocol import (
+    Channel,
+    ChannelClosed,
+    Done,
+    Go,
+    Job,
+    PatchUse,
+    ProgramEvent,
+    ProtocolError,
+    Report,
+)
 
 
 @dataclass
@@ -114,7 +124,15 @@ def execute(backend: Backend[Any], job: Job, channel: Channel) -> int:
             began = time.monotonic()
             backend.results(step, c, outcome)
             results_wall += time.monotonic() - began
-            c.send(ProgramEvent(phase="end", program=step.program, exit_code=outcome.rc, wall=wall, patches=outcome.patches))
+            c.send(
+                ProgramEvent(
+                    phase="end",
+                    program=step.program,
+                    exit_code=outcome.rc,
+                    wall=wall,
+                    patches=outcome.patches,
+                )
+            )
             if outcome.rc != 0:
                 break
     except KeyboardInterrupt:  # between steps, or in a backend's own code: as a step interrupted

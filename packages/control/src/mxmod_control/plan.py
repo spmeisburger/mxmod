@@ -14,12 +14,12 @@ writing arguments.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from collections.abc import Sequence
+from dataclasses import dataclass, field
 from typing import Any
 
-from mxmod_control.outputs import place
 from mxmod_control.options import Param
+from mxmod_control.outputs import place
 from mxmod_control.protocol import ProgramPlan, Setting, StepArg
 
 INPUT, USER, FRONT_END = "input", "user", "front_end"
@@ -52,8 +52,10 @@ class Step:
     args: list[Arg] = field(default_factory=list)
     inputs: list[str] = field(default_factory=list)  # the files it reads
     outputs: list[str] = field(default_factory=list)  # the files it writes
-    transient: list[str] = field(default_factory=list)  # written under fixed names, then moved or removed
-    noted: int = 0  # parameters the front end set for it that are on no command line (Plan.note_param)
+    # written under fixed names, then moved or removed
+    transient: list[str] = field(default_factory=list)
+    # parameters the front end set for it that are on no command line (Plan.note_param)
+    noted: int = 0
 
     def arg(self, *words: str, role: str = FRONT_END, shown: str | None = None) -> None:
         self.args.append(Arg(list(words), role, shown))
@@ -88,7 +90,15 @@ class Step:
 
     def plan(self) -> ProgramPlan:
         args = [StepArg(a.words, a.role) for a in self.args]
-        return ProgramPlan(self.program, self.argv(), self.inputs, self.outputs, self.line(), self.front_end_set, args)
+        return ProgramPlan(
+            self.program,
+            self.argv(),
+            self.inputs,
+            self.outputs,
+            self.line(),
+            self.front_end_set,
+            args,
+        )
 
 
 class Plan:
@@ -105,7 +115,8 @@ class Plan:
         self.notes: list[str] = []  # printed as the front end's notes
         self.warnings: list[str] = []  # printed as its warnings
         self.errors: list[str] = []  # refusals found while planning
-        self.files_read: list[str] | None = None  # the job's input files for the record, if not the given ones
+        # the job's input files for the record, if not the given ones
+        self.files_read: list[str] | None = None
 
     @property
     def main(self) -> Step:
@@ -144,7 +155,11 @@ class Plan:
         role = role_of(key, source)
         shown = None
         if role != FRONT_END and not key.startswith("-"):
-            shown = f"file:{source[5:]}" if source.startswith("file:") else f"{key.rsplit('.', 1)[-1]}={value}"
+            shown = (
+                f"file:{source[5:]}"
+                if source.startswith("file:")
+                else f"{key.rsplit('.', 1)[-1]}={value}"
+            )
         return Arg(list(words), role, shown)
 
     def note_param(self, key: str, value: str, source: str) -> None:
@@ -168,7 +183,9 @@ class Plan:
         problems = []
         stepped = {o for s in self.steps for o in s.outputs}
         problems += [f"{o}: planned for no step" for o in self.outputs if o not in stepped]
-        problems += [f"{o}: a step's output, not the job's" for o in stepped if o not in self.outputs]
+        problems += [
+            f"{o}: a step's output, not the job's" for o in stepped if o not in self.outputs
+        ]
         return problems
 
 
@@ -194,7 +211,13 @@ def changing(params: Sequence[Param]) -> set[str]:
     return {p.dest for p in params if p.changes_results}
 
 
-def honour(given: dict[str, str], honours: set[str], program: str, changes: set[str], why: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
+def honour(
+    given: dict[str, str],
+    honours: set[str],
+    program: str,
+    changes: set[str],
+    why: dict[str, str] | None = None,
+) -> tuple[list[str], list[str]]:
     """Each advisory option given (dest -> flag) that the program doesn't
     honour is a note (it has no effect) or, if it would change the results (`changes`), an error.
     `why`: the reason, by option. (notes, errors)."""

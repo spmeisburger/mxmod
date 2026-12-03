@@ -52,7 +52,9 @@ class Results:
                 continue
             for key, value in values.items():
                 if key not in keys:
-                    self.errors.append(f"{program}: {section}.{key} isn't in {self.command}'s results schema")
+                    self.errors.append(
+                        f"{program}: {section}.{key} isn't in {self.command}'s results schema"
+                    )
                     continue
                 at = (section, key)
                 if at in self.set and keys[key] != REFINED and self.provisional.get(at) != program:

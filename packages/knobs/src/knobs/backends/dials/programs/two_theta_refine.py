@@ -32,7 +32,9 @@ def finish(c, job, rc) -> None:
         {
             "results": {
                 "cell_refined": [round(v, 6) for v in cell.parameters()],
-                "cell_refined_esd": [round(v, 7) for v in (crystal.get_recalculated_cell_parameter_sd() or [])],
+                "cell_refined_esd": [
+                    round(v, 7) for v in (crystal.get_recalculated_cell_parameter_sd() or [])
+                ],
                 "cell_refined_saved": True,
                 "space_group": [space_group(crystal)],
             }

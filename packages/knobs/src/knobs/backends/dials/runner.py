@@ -16,15 +16,14 @@ from importlib.metadata import PackageNotFoundError, entry_points, version
 from pathlib import Path
 from typing import Any
 
-from knobs import paths
-from mxmod_control import env, outputs
-from mxmod_control.plan import USER, Arg, Step
-from knobs.options import DETECTED, honour
-from mxmod_control.protocol import Channel, Job, PatchUse, Report
-from mxmod_control.executor import Ending, Outcome
+from knobs import paths, request
 from knobs.backends.dials import CHECKED_VERSIONS, HONOURS, WHY, capture, patches, programs
 from knobs.backends.dials.validate import validate
-from knobs import request
+from knobs.options import DETECTED, honour
+from mxmod_control import env, outputs
+from mxmod_control.executor import Ending, Outcome
+from mxmod_control.plan import USER, Arg, Step
+from mxmod_control.protocol import Channel, Job, PatchUse, Report
 
 # Known failures: a pattern in the error or its traceback, and what it usually means (as xia2 matches
 # its failure messages). Shown with the error, and kept in the job record.
@@ -54,7 +53,12 @@ def hint(text: str) -> str | None:
 
 def versions() -> dict[str, str]:
     out = {}
-    for key, package in (("knobs", "mxmod-knobs"), ("dials", "dials"), ("dxtbx", "dxtbx"), ("cctbx-base", "cctbx-base")):
+    for key, package in (
+        ("knobs", "mxmod-knobs"),
+        ("dials", "dials"),
+        ("dxtbx", "dxtbx"),
+        ("cctbx-base", "cctbx-base"),
+    ):
         try:
             out[key] = version(package)
         except PackageNotFoundError:
@@ -67,7 +71,9 @@ def version_error(found: dict[str, str]) -> str | None:
     """None if this DIALS was checked; else the refusal."""
     dials = found.get("dials")
     if dials is None:
-        return "DIALS isn't installed for this Python; knobs runs DIALS in the Python that runs knobs"
+        return (
+            "DIALS isn't installed for this Python; knobs runs DIALS in the Python that runs knobs"
+        )
     if not env.matches(dials, CHECKED_VERSIONS):
         checked = ", ".join(CHECKED_VERSIONS)
         return f"knobs {found.get('knobs', '?')} is checked with DIALS {checked}; found {dials}. Install DIALS {checked}."
@@ -90,7 +96,8 @@ def prepare(typed: Job) -> tuple[Report, Any, Any]:
     # just before the program module is imported: errors and --dry-run come back without them.
     applied = ["print_help", "expt_untrusted", "expt_relative_paths"]
     honours = HONOURS | getattr(module, "HONOURS", set())
-    memory = None  # integrate's memory limit (DIALS's MEMORY_LIMIT): --max-memory, else what the job may use
+    # integrate's memory limit (DIALS's MEMORY_LIMIT): --max-memory, else what the job may use
+    memory = None
     if "max_memory" in honours:
         from mxmod_control import machine
 
@@ -99,10 +106,12 @@ def prepare(typed: Job) -> tuple[Report, Any, Any]:
         # deeper in the hierarchy; knobs's limit is the tightest of them (machine.available)
         requested = given or machine.available()[1]
         if requested:
-            _, warning = patches.patch_memory_limit(requested)  # DIALS takes the least of it and what's free
+            # DIALS takes the least of it and what's free
+            _, warning = patches.patch_memory_limit(requested)
             memory = (requested, "--max-memory" if given else DETECTED)
             applied.append("memory_limit")
-            if warning and given:  # what's free is often less than what's there: said only when asked for
+            # what's free is often less than what's there: said only when asked for
+            if warning and given:
                 warnings.append(warning)
 
     plan = module.plan(job)
@@ -171,7 +180,8 @@ class Dials:
         options = self.job["options"]
         self.before = outputs.stamps(self.plan.outputs, Path.cwd())  # for the image-path safety net
         patches.patch_print_help(self.plan.main.program)
-        patches.patch_untrusted(self.plan.untrusted)  # first: it matches image sets by their absolute paths
+        # first: it matches image sets by their absolute paths
+        patches.patch_untrusted(self.plan.untrusted)
         patches.patch_relative_paths(options.get("outdir") or ".")
         if "reindex_reference" in self.applied:
             patches.patch_reindex_reference()
@@ -180,7 +190,9 @@ class Dials:
         c.guard("log patch", capture.patch_log, c)
 
     def _hooks(self, step: Step):
-        return programs.load_program(step.program) or (self.module if step is self.plan.main else None)
+        return programs.load_program(step.program) or (
+            self.module if step is self.plan.main else None
+        )
 
     def run_step(self, step: Step, c: capture.Capture) -> Outcome:
         if step is not self.plan.main:
@@ -189,26 +201,38 @@ class Dials:
         if hooks is not None and hasattr(hooks, "capture"):
             c.guard("capture", hooks.capture, c, self.job)
         fired = set(patches.FIRED)
-        rc, error, tb = invoke(step.program, step.words(), print_traceback=bool(self.job["options"].get("echo")))
+        rc, error, tb = invoke(
+            step.program, step.words(), print_traceback=bool(self.job["options"].get("echo"))
+        )
         took = self._patches(patches.FIRED - fired)
-        if rc == 0 and hooks is not None and hasattr(hooks, "failure"):
-            # a program that gives up without an error status (dials.cosym logs why, exits 0 and
-            # writes nothing): its reason, as the step's failure
-            if reason := c.guard("failure", hooks.failure, c):
-                return Outcome(1, reason, patches=took)
+        # a program that gives up without an error status (dials.cosym logs why, exits 0 and
+        # writes nothing): its reason, as the step's failure
+        if (
+            rc == 0
+            and hooks is not None
+            and hasattr(hooks, "failure")
+            and (reason := c.guard("failure", hooks.failure, c))
+        ):
+            return Outcome(1, reason, patches=took)
         return Outcome(rc, error, tb, patches=took)
 
     def _patches(self, fired: set[str]) -> list[PatchUse]:
         """The patches in effect during a step (every one applied: they stay for the whole job),
         each with whether it can change outputs and, where tracked, whether it took effect."""
         return [
-            PatchUse(name, patches.CHANGES_OUTPUTS.get(name, True), (name in fired) if name in patches.TRACKED else None)
+            PatchUse(
+                name,
+                patches.CHANGES_OUTPUTS.get(name, True),
+                (name in fired) if name in patches.TRACKED else None,
+            )
             for name in self.applied
         ]
 
     def results(self, step: Step, c: capture.Capture, outcome: Outcome) -> None:
         if outcome.rc == 0:  # the data sets the results are listed by: the .expt the step wrote
-            expt = next((o for o in step.outputs if o.endswith(".expt") and os.path.exists(o)), None)
+            expt = next(
+                (o for o in step.outputs if o.endswith(".expt") and os.path.exists(o)), None
+            )
             if expt:
                 c.guard("the output's experiments", _send_experiments, c, expt)
         hooks = self._hooks(step)
@@ -246,7 +270,9 @@ class Dials:
                 left = [p for p in paths.absolute_paths(cwd / o) if os.path.normpath(p) not in keep]
                 if left and paths.make_relative(cwd / o, keep):
                     c.action("rewrite", [o], how="image paths made relative")
-                    warnings.append(f"{o} had absolute image paths ({left[0]}, …); knobs made them relative")
+                    warnings.append(
+                        f"{o} had absolute image paths ({left[0]}, …); knobs made them relative"
+                    )
             except (OSError, ValueError) as e:
                 warnings.append(f"couldn't check image paths in {o}: {e}")
         return Ending(patches=sorted(patches.FIRED), warnings=warnings)
@@ -262,10 +288,9 @@ def _send_experiments(c: capture.Capture, expt: str) -> None:
         c.experiments_of(json.load(f), os.path.dirname(expt) or ".")
 
 
-
-
-
-def invoke(program: str, args: list[str], print_traceback: bool = True) -> tuple[int, str | None, str | None]:
+def invoke(
+    program: str, args: list[str], print_traceback: bool = True
+) -> tuple[int, str | None, str | None]:
     """Run a DIALS console script in this process; return its exit status, the reason for a
     failure when there's one to give (an exit message, an exception), and an exception's traceback.
     DIALS doesn't log an uncaught exception, so its traceback is in no file: the controller keeps it

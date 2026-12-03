@@ -70,7 +70,11 @@ def plan(job: dict[str, Any]) -> Plan:
     p.main.inputs = [expt]
     p.arg(expt)
     p.errors += check(expt)
-    p.flag("--min-spot-size", params["min_spot_size"], "--min-spot-size" if "min_spot_size" in job["given"] else "knobs default")
+    p.flag(
+        "--min-spot-size",
+        params["min_spot_size"],
+        "--min-spot-size" if "min_spot_size" in job["given"] else "knobs default",
+    )
     if params["max_spot_size"] is not None:
         p.flag("--max-spot-size", params["max_spot_size"], "--max-spot-size")
     if params["max_separation"] is not None:

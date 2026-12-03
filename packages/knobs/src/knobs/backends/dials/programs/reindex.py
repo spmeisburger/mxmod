@@ -5,9 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from mxmod_control.plan import INPUT
-
 from knobs.backends.dials.programs import Plan, check_space_group
+from mxmod_control.plan import INPUT
 
 PROGRAM = "dials.reindex"
 
@@ -28,7 +27,10 @@ ABSENT = ()
 
 # What the reindex_reference patch replaces, confirmed by `python -m knobs.backends.dials.check`
 INTERCEPTS = [
-    ("dials.algorithms.symmetry.reindex_to_reference", "determine_reindex_operator_against_reference"),
+    (
+        "dials.algorithms.symmetry.reindex_to_reference",
+        "determine_reindex_operator_against_reference",
+    ),
     ("dials.util.reindex", "determine_reindex_operator_against_reference"),
     ("dials.util.reference", "intensity_array_from_cif_data_file"),
     ("dials.util.reference", "intensity_array_from_mtz_file"),
@@ -63,7 +65,9 @@ def reference_params(p: Plan, expt: str | None) -> list[tuple[str, str]]:
     if len(reference) == 2:  # a DIALS pair: one experiment only (docs/programs.md, reindex)
         n = experiments(reference[0])
         if n != 1:
-            p.errors.append(f"--reference {reference[0]} has {n} experiments; a DIALS reference must have one")
+            p.errors.append(
+                f"--reference {reference[0]} has {n} experiments; a DIALS reference must have one"
+            )
         return [("reference.experiments", reference[0]), ("reference.reflections", reference[1])]
     path = reference[0]
     out = [("reference.file", path)]
@@ -77,7 +81,10 @@ def reference_params(p: Plan, expt: str | None) -> list[tuple[str, str]]:
     ours = data_space_group(expt) if expt is not None else None
     if expt is not None and (ours is None or theirs.group() == ours.group()):
         return out
-    if ours is not None and theirs.group().build_derived_laue_group() != ours.group().build_derived_laue_group():
+    if (
+        ours is not None
+        and theirs.group().build_derived_laue_group() != ours.group().build_derived_laue_group()
+    ):
         return out
     return [*out, ("space_group", symbol(theirs))]
 
@@ -184,6 +191,7 @@ def finish(c, job, rc) -> None:
         crystal = experiments[0].crystal
         if overridden(ours, crystal.get_space_group(), crystal.get_unit_cell()):
             from cctbx import sgtbx
+
             from mxmod_control.protocol import BackendWarning
 
             final = sgtbx.space_group_info(group=crystal.get_space_group())
@@ -203,7 +211,11 @@ def overridden(data, final, unit_cell) -> bool:
 
     if data is None or final == data.group():
         return False
-    indices = miller.build_set(crystal.symmetry(unit_cell=unit_cell, space_group_symbol="P 1"), anomalous_flag=False, d_min=3).indices()
+    indices = miller.build_set(
+        crystal.symmetry(unit_cell=unit_cell, space_group_symbol="P 1"),
+        anomalous_flag=False,
+        d_min=3,
+    ).indices()
     return any(data.group().is_sys_absent(h) and not final.is_sys_absent(h) for h in indices)
 
 

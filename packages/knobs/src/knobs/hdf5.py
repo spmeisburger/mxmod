@@ -98,7 +98,9 @@ def covering(master: str, first: int, last: int) -> list[str]:
     if expected <= last:
         missing = len(linked) - sum(os.path.isfile(p) for p in linked)
         detail = f"; {missing} of its {len(linked)} data files are missing" if missing else ""
-        raise RangeError(f"--image-range {first},{last}: images from {expected} on aren't in any data file of {master}{detail}")
+        raise RangeError(
+            f"--image-range {first},{last}: images from {expected} on aren't in any data file of {master}{detail}"
+        )
     return [path for _, _, path in found]
 
 
@@ -124,15 +126,21 @@ def derive(masters: list[str], data_files: list[str]) -> tuple[int, int]:
     ranges = {}
     for master, files in by_master.items():
         if not files:
-            raise RangeError(f"no data files listed for {master}; list them for every master, or use --image-range")
+            raise RangeError(
+                f"no data files listed for {master}; list them for every master, or use --image-range"
+            )
         spans = sorted(file_range(f) for f in files)
         first, last = spans[0]
         for low, high in spans[1:]:
             if low > last + 1:
-                raise RangeError(f"the data files listed for {master} leave a gap: images {last + 1}–{low - 1}")
+                raise RangeError(
+                    f"the data files listed for {master} leave a gap: images {last + 1}–{low - 1}"
+                )
             last = max(last, high)
         ranges[master] = (first, last)
     if len(set(ranges.values())) > 1:
         detail = ", ".join(f"{m}: {a}–{b}" for m, (a, b) in ranges.items())
-        raise RangeError(f"the data files give different ranges ({detail}); one range for all sweeps, so import them separately")
+        raise RangeError(
+            f"the data files give different ranges ({detail}); one range for all sweeps, so import them separately"
+        )
     return next(iter(ranges.values()))

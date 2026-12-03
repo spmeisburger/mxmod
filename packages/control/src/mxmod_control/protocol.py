@@ -78,7 +78,9 @@ def _from_dict(cls: type, data: Any, where: str) -> Any:
     missing = [n for n in names if n not in data]
     unknown = [k for k in data if k not in names]
     if missing or unknown:
-        parts = ([f"missing {', '.join(missing)}"] if missing else []) + ([f"unknown {', '.join(unknown)}"] if unknown else [])
+        parts = ([f"missing {', '.join(missing)}"] if missing else []) + (
+            [f"unknown {', '.join(unknown)}"] if unknown else []
+        )
         raise ProtocolError(f"{where}: {'; '.join(parts)}")
     return cls(**{n: _decode(hints[n], data[n], f"{where}.{n}") for n in names})
 
@@ -108,7 +110,8 @@ class Job:
     backend: str
     command_line: list[str] = field(default_factory=list)
     reads: list[str] = field(default_factory=list)  # the files it reads, in order
-    param_files: list[str] = field(default_factory=list)  # parameter files the user gave, recorded with their hashes
+    # parameter files the user gave, recorded with their hashes
+    param_files: list[str] = field(default_factory=list)
     options: JobOptions = field(default_factory=JobOptions)
     request: dict[str, Any] = field(default_factory=dict)  # the front end's
     protocol: int = PROTOCOL
@@ -189,7 +192,8 @@ class Report:
     params: list[Setting] = field(default_factory=list)
     outputs: list[str] = field(default_factory=list)  # every planned output, in order
     inputs: list[str] = field(default_factory=list)  # the files read, for the record
-    transient: list[str] = field(default_factory=list)  # written under fixed names, moved or removed
+    # written under fixed names, moved or removed
+    transient: list[str] = field(default_factory=list)
     versions: dict[str, str] = field(default_factory=dict)
     patches: list[str] = field(default_factory=list)  # planned
     warnings: list[str] = field(default_factory=list)
@@ -284,7 +288,8 @@ class ProgramEvent(Event):
     program: str
     exit_code: int | None = None
     wall: float | None = None
-    patches: list[PatchUse] = field(default_factory=list)  # at its end: the patches in effect during it
+    # at its end: the patches in effect during it
+    patches: list[PatchUse] = field(default_factory=list)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -317,10 +322,19 @@ class Done:
     summary_error: str | None = None
 
 
-Message = Union[Job, Go, Abort, Shown, Report, Event, Done]
+Message = Job | Go | Abort | Shown | Report | Event | Done
 
 _KINDS: dict[str, type] = {cls.KIND: cls for cls in (Job, Go, Abort, Shown, Report, Done)}
-_EVENT_CLASSES: tuple[type[Event], ...] = (Result, Experiments, Milestone, Progress, Status, BackendWarning, ProgramEvent, Action)
+_EVENT_CLASSES: tuple[type[Event], ...] = (
+    Result,
+    Experiments,
+    Milestone,
+    Progress,
+    Status,
+    BackendWarning,
+    ProgramEvent,
+    Action,
+)
 EVENT_TYPES: dict[str, type[Event]] = {cls.TYPE: cls for cls in _EVENT_CLASSES}
 
 

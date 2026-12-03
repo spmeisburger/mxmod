@@ -23,12 +23,12 @@ from click.shell_completion import BashComplete, CompletionItem, ZshComplete, ad
 
 import knobs
 from knobs import backends, images
-from mxmod_control import controller, protocol
 from knobs.commands import COMMANDS, Command, Signature
 from knobs.inputs import Inputs, Reference, resolve, resolve_reference
-from mxmod_control.options import Param, UsageError, resolve_nproc
 from knobs.options import DIALS_FLAGS, GLOBAL_PARAMS, PARAM_FILE_EXTENSIONS, is_param_file
 from knobs.request import BackendArg
+from mxmod_control import controller, protocol
+from mxmod_control.options import Param, UsageError, resolve_nproc
 
 DIALS_DOCS = "https://dials.github.io/documentation/programs/dials_{name}.html"
 
@@ -61,9 +61,12 @@ class InputType(click.ParamType):
         if sig is Signature.IMAGES:
             return [CompletionItem(incomplete, type="file")]
         extensions = (".expt", ".refl") if sig.reads_reflections else (".expt",)
-        own = backends.backend(ctx.find_root().params.get("backend") if ctx is not None else None).own
+        own = backends.backend(
+            ctx.find_root().params.get("backend") if ctx is not None else None
+        ).own
         if own and sig.reads_reflections:
-            extensions += (own,)  # a stem reads the backend's own file (mxi's .rflx; inputs.resolve)
+            # a stem reads the backend's own file (mxi's .rflx; inputs.resolve)
+            extensions += (own,)
         directory, prefix = os.path.split(incomplete)
         try:
             names = sorted(os.listdir(directory or "."))
@@ -94,7 +97,11 @@ class PhilType(click.ParamType):
     def convert(self, value, param, ctx):
         if is_param_file(value) or "=" in value:
             return value
-        self.fail(f"expected KEY=VALUE or a parameter file ({', '.join(PARAM_FILE_EXTENSIONS)}), got {value!r}", param, ctx)
+        self.fail(
+            f"expected KEY=VALUE or a parameter file ({', '.join(PARAM_FILE_EXTENSIONS)}), got {value!r}",
+            param,
+            ctx,
+        )
 
     def shell_complete(self, ctx, param, incomplete):
         keys = _curated(self.command)
@@ -110,7 +117,11 @@ class PhilType(click.ParamType):
             ]
         if "/" in incomplete or incomplete.endswith(PARAM_FILE_EXTENSIONS):
             return [CompletionItem(incomplete, type="file")]
-        hits = [k for k in keys if k.startswith(incomplete) or any(p.startswith(incomplete) for p in k.split("."))]
+        hits = [
+            k
+            for k in keys
+            if k.startswith(incomplete) or any(p.startswith(incomplete) for p in k.split("."))
+        ]
         return [CompletionItem(f"{k}=") for k in hits]
 
 
@@ -119,7 +130,9 @@ def _values(entry: dict[str, Any]) -> list[tuple[str, str | None]]:
     default = entry.get("default")
     if entry["type"] == "choice":
         chosen = default if isinstance(default, list) else [default] if default else []
-        options = [c for c in entry["choices"] if c in chosen] + [c for c in entry["choices"] if c not in chosen]
+        options = [c for c in entry["choices"] if c in chosen] + [
+            c for c in entry["choices"] if c not in chosen
+        ]
         return [(c, "default" if c in chosen else None) for c in options]
     if entry["type"] == "bool":
         return [(v, "default" if v == default else None) for v in ("True", "False")]
@@ -186,10 +199,9 @@ class KnobsZsh(ZshComplete):
 # "=", bash's current word is "=" itself: COMP_WORDS ends "key", "=", not "key", "=", "".) A key completion ending in "="
 # gets no trailing space. (Users needn't change COMP_WORDBREAKS; it works either way.)
 class KnobsBash(BashComplete):
-    source_template = (
-        BashComplete.source_template.replace(
-            """    response=$(env COMP_WORDS="${COMP_WORDS[*]}" COMP_CWORD=$COMP_CWORD""",
-            """    local -a words=()
+    source_template = BashComplete.source_template.replace(
+        """    response=$(env COMP_WORDS="${COMP_WORDS[*]}" COMP_CWORD=$COMP_CWORD""",
+        """    local -a words=()
     local i w cword=0
     for ((i = 0; i < ${#COMP_WORDS[@]}; i++)); do
         w=${COMP_WORDS[i]}
@@ -202,17 +214,15 @@ class KnobsBash(BashComplete):
     done
 
     response=$(env COMP_WORDS="${words[*]}" COMP_CWORD=$cword""",
-        )
-        .replace(
-            """        if [[ $type == 'dir' ]]; then""",
-            """        if [[ $value == *= ]]; then
+    ).replace(
+        """        if [[ $type == 'dir' ]]; then""",
+        """        if [[ $value == *= ]]; then
             compopt -o nospace 2>/dev/null
         elif [[ $value == *=* && ${words[cword]} == *=* \
                 && ( ${COMP_WORDS[COMP_CWORD]} == "=" || ${COMP_WORDS[COMP_CWORD]} != *=* ) ]]; then
             value=${value#*=}
         fi
         if [[ $type == 'dir' ]]; then""",
-        )
     )
 
 
@@ -248,7 +258,13 @@ class KnobsCommand(click.RichCommand):
         saved_phil = phil.help
         self.help, phil.help = _backend_help(self.name, backend)
         click.rich_click.OPTION_GROUPS[key] = [
-            {"name": "Command parameters", "options": [*(p.opts[0] for p in self.params if p.name not in ("phil", "inputs")), "--help"]},
+            {
+                "name": "Command parameters",
+                "options": [
+                    *(p.opts[0] for p in self.params if p.name not in ("phil", "inputs")),
+                    "--help",
+                ],
+            },
             {"name": f"Backend: {backend}", "options": ["--phil"]},
         ]
         try:
@@ -264,7 +280,8 @@ class KnobsCommand(click.RichCommand):
             flag = e.option_name
             if flag in {p.flag for p in GLOBAL_PARAMS}:
                 raise click.UsageError(
-                    f"{flag} is a global option; put it before the command: knobs {flag} … {self.name} …", ctx
+                    f"{flag} is a global option; put it before the command: knobs {flag} … {self.name} …",
+                    ctx,
                 ) from None
             if flag in DIALS_FLAGS:
                 raise click.UsageError(DIALS_FLAGS[flag].format(cmd=self.name), ctx) from None
@@ -303,7 +320,8 @@ def _phil_help(command: Command) -> str:
         return f"A DIALS parameter (KEY=VALUE) or parameter file; {command.name} accepts none."
     return (
         "A DIALS parameter, KEY=VALUE (short forms work when unambiguous), or a parameter file; "
-        "repeatable, later wins. Keys, with their defaults:\n\n" + "\n\n".join(_key_line(k, e) for k, e in keys.items())
+        "repeatable, later wins. Keys, with their defaults:\n\n"
+        + "\n\n".join(_key_line(k, e) for k, e in keys.items())
     )
 
 
@@ -313,12 +331,16 @@ def _make_command(command: Command) -> click.Command:
         return _job(ctx, command, inputs, phil, values)
 
     params = [_option(p) for p in command.params]
-    params.append(click.Option(["--phil"], type=PhilType(command), multiple=True, help=_phil_help(command)))
+    params.append(
+        click.Option(["--phil"], type=PhilType(command), multiple=True, help=_phil_help(command))
+    )
     params.append(click.Argument(["inputs"], nargs=-1, type=InputType(command)))
     summary = f"{command.summary[0].upper()}{command.summary[1:]}. Backend: {command.program}."
     notes = []
     if command.signature.reads_experiments:
-        notes.append("Inputs may be stems: imported means imported.expt (and imported.refl, where read).")
+        notes.append(
+            "Inputs may be stems: imported means imported.expt (and imported.refl, where read)."
+        )
     notes += command.notes
     text = summary + ("\n\n" + "\n\n".join(notes) if notes else "")
     return KnobsCommand(
@@ -338,7 +360,9 @@ def _no_global_options(ctx: click.Context, tool: str) -> None:
     root = ctx.find_root()
     for p in GLOBAL_PARAMS:
         if root.get_parameter_source(p.dest) is not ParameterSource.DEFAULT:
-            raise click.UsageError(f"{p.flag} doesn't apply to knobs {tool}, which runs no job", ctx)
+            raise click.UsageError(
+                f"{p.flag} doesn't apply to knobs {tool}, which runs no job", ctx
+            )
 
 
 def _ls(directories: tuple[str, ...], recursive: bool) -> int:
@@ -348,7 +372,9 @@ def _ls(directories: tuple[str, ...], recursive: bool) -> int:
     directories = directories or (".",)
     rows = ls.walk(list(directories), recursive)
     if not rows:
-        sys.stderr.write(f"knobs: no images in {', '.join(directories)}{' (or below)' if recursive else ''}\n")
+        sys.stderr.write(
+            f"knobs: no images in {', '.join(directories)}{' (or below)' if recursive else ''}\n"
+        )
         return 0
     click.echo(ls.table(rows))
     return 0
@@ -359,7 +385,9 @@ def _ls_command() -> click.Command:
         "ls",
         params=[
             click.Option(["-r", "--recursive"], is_flag=True, help="also list every subdirectory"),
-            click.Argument(["directories"], nargs=-1, type=click.Path(exists=True, file_okay=False)),
+            click.Argument(
+                ["directories"], nargs=-1, type=click.Path(exists=True, file_okay=False)
+            ),
         ],
         callback=_ls,
         help=(
@@ -398,9 +426,16 @@ def _demo_command() -> click.Command:
                     "(truecolor, 256, none) and NO_COLOR override"
                 ),
             ),
-            click.Option(["--rows"], type=click.IntRange(MIN_ROWS, MAX_ROWS), default=4, show_default=True,
-                         help="the plots' height in lines"),
-            click.Argument(["sections"], nargs=-1, type=click.Choice(["env", "glyphs", "colour", "plots"])),
+            click.Option(
+                ["--rows"],
+                type=click.IntRange(MIN_ROWS, MAX_ROWS),
+                default=4,
+                show_default=True,
+                help="the plots' height in lines",
+            ),
+            click.Argument(
+                ["sections"], nargs=-1, type=click.Choice(["env", "glyphs", "colour", "plots"])
+            ),
         ],
         callback=_demo,
         help=(
@@ -426,12 +461,16 @@ def _summary(records: tuple[str, ...]) -> int:
 
 
 def _summary_command() -> click.Command:
-    from mxmod_control.summary import completer
     from knobs.frontend import KNOBS
+    from mxmod_control.summary import completer
 
     return click.RichCommand(
         "summary",
-        params=[click.Argument(["records"], nargs=-1, type=click.Path(exists=True), shell_complete=completer(KNOBS))],
+        params=[
+            click.Argument(
+                ["records"], nargs=-1, type=click.Path(exists=True), shell_complete=completer(KNOBS)
+            )
+        ],
         callback=_summary,
         help=(
             "Show the digest of finished jobs again, from their records (knobs.<command>.jsonl, with "
@@ -494,10 +533,20 @@ def build() -> click.Group:
 
 def _panels() -> None:
     """rich-click help panels: command parameters, then the backend's panel."""
-    groups = {"knobs": [{"name": "Global options (before the command)", "options": [*(p.flag for p in GLOBAL_PARAMS), "--help"]}]}
+    groups = {
+        "knobs": [
+            {
+                "name": "Global options (before the command)",
+                "options": [*(p.flag for p in GLOBAL_PARAMS), "--help"],
+            }
+        ]
+    }
     for command in COMMANDS.values():
         groups[f"knobs {command.name}"] = [
-            {"name": "Command parameters", "options": [*(p.flag for p in command.params), "--help"]},
+            {
+                "name": "Command parameters",
+                "options": [*(p.flag for p in command.params), "--help"],
+            },
             {
                 "name": "Backend: DIALS",
                 "help": f"All DIALS parameters (more than knobs accepts): {DIALS_DOCS.format(name=command.name)}",
@@ -517,8 +566,6 @@ _panels()
 GROUP = build()
 
 
-
-
 # --- after parsing: the job ------------------------------------------------------------------
 
 
@@ -529,7 +576,9 @@ class _ParseOnly(Exception):
 
 def _job(ctx: click.Context, command: Command, inputs: tuple, phil: tuple, values: dict) -> int:
     cwd = Path.cwd()
-    params = {k: list(v) if isinstance(v, tuple) and _repeat(command, k) else v for k, v in values.items()}
+    params = {
+        k: list(v) if isinstance(v, tuple) and _repeat(command, k) else v for k, v in values.items()
+    }
     given = {k for k in values if ctx.get_parameter_source(k) is not ParameterSource.DEFAULT}
     if command.check:
         command.check(params)
@@ -560,7 +609,9 @@ def _job(ctx: click.Context, command: Command, inputs: tuple, phil: tuple, value
         raise _ParseOnly(job)
     from knobs.frontend import KNOBS
 
-    return controller.run(message(job), cwd, KNOBS, dry_run=options["dry_run"], no_clobber=options["no_clobber"])
+    return controller.run(
+        message(job), cwd, KNOBS, dry_run=options["dry_run"], no_clobber=options["no_clobber"]
+    )
 
 
 def _repeat(command: Command, dest: str) -> bool:
@@ -599,7 +650,12 @@ def message(job: Job) -> protocol.Job:
         options["nproc"] = resolve_nproc(options["nproc"])
     from knobs import request
 
-    inputs = request.Inputs(images=job.inputs.images, experiments=job.inputs.experiments, reflections=job.inputs.reflections, rflx=job.inputs.rflx)
+    inputs = request.Inputs(
+        images=job.inputs.images,
+        experiments=job.inputs.experiments,
+        reflections=job.inputs.reflections,
+        rflx=job.inputs.rflx,
+    )
     content = request.Request(
         params={k: _jsonable(v) for k, v in job.params.items()},
         given=sorted(job.given),
@@ -608,8 +664,16 @@ def message(job: Job) -> protocol.Job:
         backend_args=list(job.backend_args),
         rflx=options["rflx"],
     )
-    generic = protocol.JobOptions(**{k: options[k] for k in ("prefix", "outdir", "nproc", "max_memory", "verbose", "echo")})
-    return request.job(job.command.name, job.options.get("backend") or "dials", content, command_line=list(_ARGV), options=generic)
+    generic = protocol.JobOptions(
+        **{k: options[k] for k in ("prefix", "outdir", "nproc", "max_memory", "verbose", "echo")}
+    )
+    return request.job(
+        job.command.name,
+        job.options.get("backend") or "dials",
+        content,
+        command_line=list(_ARGV),
+        options=generic,
+    )
 
 
 # --- entry point ----------------------------------------------------------------------------

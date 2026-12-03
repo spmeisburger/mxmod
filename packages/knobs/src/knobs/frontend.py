@@ -8,10 +8,10 @@ import sys
 
 from knobs import experiments
 from knobs.backends import DATA_OUTPUTS, STEM_FILES
-from mxmod_control import env
-from mxmod_control.frontend import FrontEnd
 from knobs.renderers import IMAGES_KEY, RENDERERS
 from knobs.schema import SCHEMA
+from mxmod_control import env
+from mxmod_control.frontend import FrontEnd
 
 
 def env_sections() -> list[tuple[str, list[tuple[str, str]]]]:
@@ -21,13 +21,26 @@ def env_sections() -> list[tuple[str, list[tuple[str, str]]]]:
     from knobs.backends.mxi.runner import mxi_version
 
     dials = env.version("dials")
-    dials_rows = [("Version", dials or "not installed for this Python"), ("Status", env.checked(dials, DIALS_CHECKED, "knobs"))]
+    dials_rows = [
+        ("Version", dials or "not installed for this Python"),
+        ("Status", env.checked(dials, DIALS_CHECKED, "knobs")),
+    ]
     if dials:
         dials_rows.append(("Location", env.where("dials") or "?"))
-        dials_rows += [(name, v) for name, v in (("dxtbx", env.version("dxtbx")), ("cctbx-base", env.version("cctbx-base"))) if v]
+        dials_rows += [
+            (name, v)
+            for name, v in (
+                ("dxtbx", env.version("dxtbx")),
+                ("cctbx-base", env.version("cctbx-base")),
+            )
+            if v
+        ]
     path = shutil.which("mxi")
     mxi = mxi_version(path) if path else None
-    mxi_rows = [("Version", mxi or ("on the PATH, but said no version" if path else "not on the PATH")), ("Status", env.checked(mxi, MXI_CHECKED, "knobs"))]
+    mxi_rows = [
+        ("Version", mxi or ("on the PATH, but said no version" if path else "not on the PATH")),
+        ("Status", env.checked(mxi, MXI_CHECKED, "knobs")),
+    ]
     if path:
         mxi_rows.append(("Location", path))
     return [("DIALS (the default backend)", dials_rows), ("mxi (--backend mxi)", mxi_rows)]
@@ -50,4 +63,4 @@ KNOBS = FrontEnd(
     ),
     env_sections=env_sections,
     experiments_at_end=experiments.at_end,
-)
+)  # fmt: skip

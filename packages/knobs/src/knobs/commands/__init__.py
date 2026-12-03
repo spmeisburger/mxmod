@@ -107,7 +107,20 @@ def _registry() -> dict[str, Command]:
         symmetry,
     )
 
-    modules = (import_, generate_mask, find_spots, index, refine, integrate, report, symmetry, reindex, scale, merge, export)
+    modules = (
+        import_,
+        generate_mask,
+        find_spots,
+        index,
+        refine,
+        integrate,
+        report,
+        symmetry,
+        reindex,
+        scale,
+        merge,
+        export,
+    )
     return {m.COMMAND.name: m.COMMAND for m in modules}
 
 

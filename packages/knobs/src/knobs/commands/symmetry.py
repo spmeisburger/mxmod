@@ -7,7 +7,12 @@ COMMAND = Command(
     signature=Signature.PAIRS,
     example="knobs symmetry integrated  (several crystals: knobs symmetry A_integrated B_integrated)",
     params=(
-        Param("--max-delta", "the lattice's symmetry to D degrees of obliquity (default: the backend's)", "D", number(min=0)),
+        Param(
+            "--max-delta",
+            "the lattice's symmetry to D degrees of obliquity (default: the backend's)",
+            "D",
+            number(min=0),
+        ),
         Param(
             "--reference",
             "then resolve the indexing ambiguity against MTZ/mmCIF intensities, a .pdb/.cif model, or a DIALS pair "

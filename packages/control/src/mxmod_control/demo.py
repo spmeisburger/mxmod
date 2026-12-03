@@ -51,12 +51,24 @@ def _heading(text: str, out) -> None:
 def env(colour, out) -> None:
     _heading("env: the terminal as seen from here", out)
     size = shutil.get_terminal_size(fallback=(0, 0))
-    for name in ("TERM", "COLORTERM", "TERM_PROGRAM", "NO_COLOR", "FORCE_COLOR", "MXMOD_COLOR", "LANG", "LC_ALL",
-                 "TMUX", "SSH_CONNECTION"):
+    for name in (
+        "TERM",
+        "COLORTERM",
+        "TERM_PROGRAM",
+        "NO_COLOR",
+        "FORCE_COLOR",
+        "MXMOD_COLOR",
+        "LANG",
+        "LC_ALL",
+        "TMUX",
+        "SSH_CONNECTION",
+    ):
         value = os.environ.get(name)
         out(f"  {name:<15} {value if value is not None else '(unset)'}")
-    out(f"  {'stdout':<15} {'a terminal' if sys.stdout.isatty() else 'not a terminal'}, "
-        f"encoding {sys.stdout.encoding}, {size.columns}×{size.lines}")
+    out(
+        f"  {'stdout':<15} {'a terminal' if sys.stdout.isatty() else 'not a terminal'}, "
+        f"encoding {sys.stdout.encoding}, {size.columns}×{size.lines}"
+    )
     out(f"  {'stderr':<15} {'a terminal' if sys.stderr.isatty() else 'not a terminal'}")
     out(f"  {'colour':<15} {colour or 'none'}")
 
@@ -74,12 +86,18 @@ def glyphs(colour, out) -> None:
 def colour_strips(colour, out) -> None:
     _heading("colour: the bar colormap, magenta (bottom of the scale) to cyan (top)", out)
     if not colour:
-        out("  (colour is off: not a terminal, NO_COLOR or MXMOD_COLOR=none; --colour truecolor forces it)")
+        out(
+            "  (colour is off: not a terminal, NO_COLOR or MXMOD_COLOR=none; --colour truecolor forces it)"
+        )
         return
     for mode, note in (("truecolor", "24-bit: a smooth ramp"), ("256", "256 colours: steps")):
-        strip = "".join(f"\x1b[{colour_code(cool_r(i / 59), mode)}m█" for i in range(60)) + "\x1b[0m"
+        strip = (
+            "".join(f"\x1b[{colour_code(cool_r(i / 59), mode)}m█" for i in range(60)) + "\x1b[0m"
+        )
         out(f"  {mode:<10} {strip}  {note}")
-    out(f"  {'axis':<10} \x1b[2m  100 ─┤\x1b[0m  dim;  missing data ····  the terminal's normal colour")
+    out(
+        f"  {'axis':<10} \x1b[2m  100 ─┤\x1b[0m  dim;  missing data ····  the terminal's normal colour"
+    )
     out(f"  in use     {colour}")
 
 
@@ -95,9 +113,16 @@ def plots(colour, out, rows: int) -> None:
         show(f"plots: {n} images × {osc:g}° = {n * osc:g}°", synthetic(n), osc, title="spots/image")
     ramp = [min(100.0, 40 + 60 * i / 299 + 3 * math.sin(i / 7)) for i in range(300)]
     show("plots: bounded at both ends (0–100%)", ramp, 0.1, title="percent", y_min=0, y_max=100)
-    show("plots: bounded above, free below", ramp[150:], 0.1, title="percent", y_min=None, y_max=100)
-    show("plots: free at both ends", [v + 800 if v is not None else None for v in synthetic(600, seed=2)], 0.1,
-         title="spots/image", y_min=None)
+    show(
+        "plots: bounded above, free below", ramp[150:], 0.1, title="percent", y_min=None, y_max=100
+    )
+    show(
+        "plots: free at both ends",
+        [v + 800 if v is not None else None for v in synthetic(600, seed=2)],
+        0.1,
+        title="spots/image",
+        y_min=None,
+    )
 
 
 def run(sections: list[str], colour: str | None, rows: int = 4, out=print) -> None:

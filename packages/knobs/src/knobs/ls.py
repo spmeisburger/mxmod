@@ -15,6 +15,7 @@ HDF5 open costs ~20 ms, and a beamtime may have thousands of data files).
 
 from __future__ import annotations
 
+import itertools
 import os
 import re
 from collections import defaultdict
@@ -57,7 +58,7 @@ def show_runs(spans: list[tuple[int, int]], most: int = 4) -> str:
 
 
 def _gaps(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
-    return [(a[1] + 1, b[0] - 1) for a, b in zip(spans, spans[1:])]
+    return [(a[1] + 1, b[0] - 1) for a, b in itertools.pairwise(spans)]
 
 
 def scan(directory: str) -> list[Row]:
@@ -121,7 +122,9 @@ def _template_row(template: str, numbers: dict[int, bool]) -> Row:
     return row
 
 
-def _master_row(master: str, present: bool, listing: tuple[str, dict[str, bool]]) -> tuple[Row, set[str] | None]:
+def _master_row(
+    master: str, present: bool, listing: tuple[str, dict[str, bool]]
+) -> tuple[Row, set[str] | None]:
     """A master's row, and the data files it links (None if it couldn't be read)."""
     row = Row(master)
     if not present:
@@ -177,7 +180,7 @@ def _master_row(master: str, present: bool, listing: tuple[str, dict[str, bool]]
 
 
 def _state(path: str, listing: tuple[str, dict[str, bool]]) -> str:
-    """"file", "broken" (a link with no content) or "missing". A data file in the listed directory
+    """ "file", "broken" (a link with no content) or "missing". A data file in the listed directory
     (as Eiger's are, next to their master) is looked up in that listing, not stat'ed: on NFS each
     stat may be a round trip, and a beamtime has thousands of data files."""
     directory, names = listing

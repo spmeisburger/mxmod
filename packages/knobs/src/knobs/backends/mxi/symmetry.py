@@ -24,7 +24,8 @@ from knobs.backends.mxi.plan import Plan
 
 PROGRAM = "mxi symmetry"
 HONOURS = {"rflx"}  # beyond what every mxi program honours (backends/mxi/__init__.py)
-LOG = "mxi_symmetry.log"  # mxi's fixed log name, in the working directory: moved to the planned name
+# mxi's fixed log name, in the working directory: moved to the planned name
+LOG = "mxi_symmetry.log"
 LOG_AS = "mxi.symmetry.log"
 
 HELP = [
@@ -45,7 +46,9 @@ def plan(job: dict[str, Any]) -> Plan:
     else:
         p.read()
     if params["report"]:
-        p.errors.append("--report: mxi symmetry writes no report; leave it out, or use the DIALS backend")
+        p.errors.append(
+            "--report: mxi symmetry writes no report; leave it out, or use the DIALS backend"
+        )
     p.given("--max-delta", params["max_delta"], "max_delta", lambda v: f"{v:g}")
     if job.get("reference"):
         reference(p, job["reference"])
@@ -61,10 +64,14 @@ def reference(p: Plan, files: list[str]) -> None:
     """--reference: a model only (mxi reads no intensities, MTZ or mmCIF, and no DIALS pair)."""
     path = files[0]
     if len(files) == 2:
-        p.errors.append(f"--reference {path.removesuffix('.expt')}: mxi symmetry takes a model (PDB or mmCIF), not a DIALS pair; use the DIALS backend")
+        p.errors.append(
+            f"--reference {path.removesuffix('.expt')}: mxi symmetry takes a model (PDB or mmCIF), not a DIALS pair; use the DIALS backend"
+        )
         return
     if not path.endswith((".pdb", ".cif", ".mmcif")):
-        p.errors.append(f"--reference {path}: mxi symmetry takes a model (PDB or mmCIF), not intensities; use the DIALS backend")
+        p.errors.append(
+            f"--reference {path}: mxi symmetry takes a model (PDB or mmCIF), not intensities; use the DIALS backend"
+        )
         return
     try:
         model_space_group(path)
@@ -94,7 +101,9 @@ def model_space_group(path: str):
 # --- live lines from what mxi symmetry prints: cosym's choice for each crystal ---------------
 
 _COSYM = re.compile(r"^One setting for (\d+) crystals \(cosym\)")
-_COSYM_ROW = re.compile(r"^\s+experiment (\d+): (\S+) to (\S+); cosine ([\d.]+); CC with the first (-?[\d.]+) over (\d+) reflections")
+_COSYM_ROW = re.compile(
+    r"^\s+experiment (\d+): (\S+) to (\S+); cosine ([\d.]+); CC with the first (-?[\d.]+) over (\d+) reflections"
+)
 _ONE_SETTING = re.compile(r"^One setting already: (.+?), so no cosym")
 
 
@@ -130,8 +139,16 @@ def results(c, job: dict[str, Any], plan: Plan) -> dict:
     s = plan.summary
     t = s["subgroups"]
     rows = [
-        {"group": g, "likelihood": round(lk, 3), "z_cc_net": round(z, 2), "cc": round(cc, 2), "reindex": op}
-        for g, lk, z, cc, op in zip(t["patterson_group"], t["likelihood"], t["net_z_cc"], t["cc_for"], t["reindex"])
+        {
+            "group": g,
+            "likelihood": round(lk, 3),
+            "z_cc_net": round(z, 2),
+            "cc": round(cc, 2),
+            "reindex": op,
+        }
+        for g, lk, z, cc, op in zip(
+            t["patterson_group"], t["likelihood"], t["net_z_cc"], t["cc_for"], t["reindex"]
+        )
     ]
     rows.sort(key=lambda row: -row["likelihood"])  # as DIALS lists them
     best = next(row for row in rows if row["group"] == s["laue_group"])
@@ -139,18 +156,25 @@ def results(c, job: dict[str, Any], plan: Plan) -> dict:
         "laue_group": s["laue_group"],
         "likelihood": best["likelihood"],
         "reindex": s["reindex"],
-        "absences": "checked" if len(space_groups(s["laue_group"])) > 1 else "none to check for this Laue group",
+        "absences": "checked"
+        if len(space_groups(s["laue_group"])) > 1
+        else "none to check for this Laue group",
     }
     laue = sgtbx.space_group_info(s["laue_group"])
     r["mx_group"] = str(laue.group().build_derived_acentric_group().info())
     experiments = plan.rflx_experiments
-    crystals = [experiments["crystal"][e["crystal"]] for _, e in measure.crystal_experiments(experiments)]
+    crystals = [
+        experiments["crystal"][e["crystal"]] for _, e in measure.crystal_experiments(experiments)
+    ]
     r["space_group"] = [measure.space_group(x) for x in crystals]
     r["cell"] = [measure.cell(x) for x in crystals]
-    info = sgtbx.space_group_info(group=sgtbx.space_group(str(crystals[0]["space_group_hall_symbol"]).strip()))
+    info = sgtbx.space_group_info(
+        group=sgtbx.space_group(str(crystals[0]["space_group_hall_symbol"]).strip())
+    )
     r["enantiomorph"] = str(info.change_hand()) if info.type().is_enantiomorphic() else None
     r["subgroup_scores"] = rows[:5]
-    if s.get("reference_indexing"):  # the indexing the reference chose, relative to mxi's own setting
+    # the indexing the reference chose, relative to mxi's own setting
+    if s.get("reference_indexing"):
         path = job["reference"][0]
         r["reference"] = {
             "file": path,

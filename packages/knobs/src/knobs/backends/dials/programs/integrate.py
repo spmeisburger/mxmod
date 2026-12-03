@@ -106,7 +106,11 @@ def capture(c, job) -> None:
     def sigma(m, record):
         s["sigma_" + m.group(1)].append(float(m.group(2)))
         if m.group(1) == "m":
-            c.milestone(f"σm {s['sigma_m'][-1]:.4f}°   σb {s['sigma_b'][-1]:.4f}°" if s["sigma_b"] else f"σm {s['sigma_m'][-1]:.4f}°")
+            c.milestone(
+                f"σm {s['sigma_m'][-1]:.4f}°   σb {s['sigma_b'][-1]:.4f}°"
+                if s["sigma_b"]
+                else f"σm {s['sigma_m'][-1]:.4f}°"
+            )
             c.result({"results": {"sigma_b": s["sigma_b"], "sigma_m": s["sigma_m"]}}, early=True)
 
     def phase(m, record):
@@ -114,7 +118,10 @@ def capture(c, job) -> None:
 
     def memory(m, record):
         text = record.getMessage()
-        for key, label in (("cap", "Maximum memory for processing"), ("per_process", "Memory required per process")):
+        for key, label in (
+            ("cap", "Maximum memory for processing"),
+            ("per_process", "Memory required per process"),
+        ):
             if found := re.search(label + r"\s*:\s*([\d.]+) MB", text):
                 s[key] = float(found.group(1)) * 1e6
 
@@ -124,8 +131,12 @@ def capture(c, job) -> None:
             if key in s:
                 entry[key] = int(s.pop(key))
         s["phases"].append(entry)
-        gb = lambda key, digits: f"{entry[key] / 1e9:.{digits}f}" if key in entry else "—"  # noqa: E731
-        c.milestone(PHASE_FORMAT.format(entry["phase"], entry["procs"], gb("per_process", 2), gb("cap", 0)), PHASE_HEADER, "integrate.phases")
+        gb = lambda key, digits: f"{entry[key] / 1e9:.{digits}f}" if key in entry else "—"
+        c.milestone(
+            PHASE_FORMAT.format(entry["phase"], entry["procs"], gb("per_process", 2), gb("cap", 0)),
+            PHASE_HEADER,
+            "integrate.phases",
+        )
         c.result({"dials": {"phases": s["phases"]}}, early=True)
 
     def timing(m, record):
@@ -135,7 +146,9 @@ def capture(c, job) -> None:
             s["timing_next"] = False
             s["timing"] = {
                 k.strip().lower().replace(" ", "_").replace("-", "_"): float(v)
-                for k, v in re.findall(r"\|\s*([A-Za-z\- ]+ time)\s*\|\s*([\d.]+) seconds", record.getMessage())
+                for k, v in re.findall(
+                    r"\|\s*([A-Za-z\- ]+ time)\s*\|\s*([\d.]+) seconds", record.getMessage()
+                )
             }
 
     def report(result, self, experiments, reflections):
@@ -162,7 +175,11 @@ def finish(c, job, rc) -> None:
     s = c.state
     if rc != 0:
         return
-    results = c.guard("integration report", _report, s["report"], s.get("report_osc", [])) if "report" in s else {}
+    results = (
+        c.guard("integration report", _report, s["report"], s.get("report_osc", []))
+        if "report" in s
+        else {}
+    )
     experiments = c.saved_as(".expt")
     if experiments is not None:
         results = results or {}
@@ -209,5 +226,10 @@ def _report(report, oscs=()) -> dict:
         e = by_image[j]
         first = e["image"][0] if e["image"] else 1
         osc = oscs[j] if j < len(oscs) else None
-        out["i_over_sigma_by_image"].append({"prf": binned(e["prf"], first, digits=3, osc=osc), "sum": binned(e["sum"], first, digits=3, osc=osc)})
+        out["i_over_sigma_by_image"].append(
+            {
+                "prf": binned(e["prf"], first, digits=3, osc=osc),
+                "sum": binned(e["sum"], first, digits=3, osc=osc),
+            }
+        )
     return out

@@ -19,7 +19,13 @@ def test_numbers():
 
 
 def test_numbers_check_and_variable_count():
-    t = Numbers(None, what="pairs", min_count=4, even=True, check=lambda v: None if v[0] >= 0 else "negative")
+    t = Numbers(
+        None,
+        what="pairs",
+        min_count=4,
+        even=True,
+        check=lambda v: None if v[0] >= 0 else "negative",
+    )
     assert convert(t, "0,1,2,3") == (0.0, 1.0, 2.0, 3.0)
     with pytest.raises(click.BadParameter, match="expected pairs"):
         convert(t, "0,1,2")
@@ -47,7 +53,10 @@ def test_nproc():
         resolve_nproc(-9, cores=8)
 
 
-@pytest.mark.parametrize("text, expected", [("16G", 16 * 2**30), ("3.6G", int(3.6 * 2**30)), ("3600M", 3600 * 2**20), ("1T", 2**40)])
+@pytest.mark.parametrize(
+    "text, expected",
+    [("16G", 16 * 2**30), ("3.6G", int(3.6 * 2**30)), ("3600M", 3600 * 2**20), ("1T", 2**40)],
+)
 def test_memory(text, expected):
     assert convert(Memory(), text) == expected
 

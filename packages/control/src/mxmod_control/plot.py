@@ -66,11 +66,19 @@ def _bins(values: list[float | None], first: int, size: int) -> list[Bin]:
     for start in range(0, len(values), size):
         chunk = values[start : start + size]
         present = [v for v in chunk if v is not None]
-        out.append(Bin(first + start, first + start + len(chunk) - 1, sum(present) / len(present) if present else None))
+        out.append(
+            Bin(
+                first + start,
+                first + start + len(chunk) - 1,
+                sum(present) / len(present) if present else None,
+            )
+        )
     return out
 
 
-def layout(n: int, osc: float, width: int = 72, turn: float = 360.0, min_width: int = 20) -> tuple[int, int, int]:
+def layout(
+    n: int, osc: float, width: int = 72, turn: float = 360.0, min_width: int = 20
+) -> tuple[int, int, int]:
     """(images per line, images per column, columns per image) for n images of osc degrees.
     A line holds `turn` degrees at most; a column `turn / width` degrees, unless the sweep is so
     short that it would be narrower than min_width columns."""
@@ -220,14 +228,19 @@ def _bins_plot(
             if c_at == "mid"
             else [ax.lo + (ax.hi - ax.lo) * r / (rows - 1) for r in range(rows)]
         )
-        codes = [colour_code(cmap((v - vmin) / (vmax - vmin) if vmax > vmin else 1.0), colour) for v in values_at]
+        codes = [
+            colour_code(cmap((v - vmin) / (vmax - vmin) if vmax > vmin else 1.0), colour)
+            for v in values_at
+        ]
     out = [title] if title else []
     for bins in lines:
         out += _draw(bins, repeat, ax, rows, lw, x_label, missing, colour, codes, paint, paint_axis)
     return out
 
 
-def _draw(bins, repeat, ax: Axis, rows, lw, x_label, missing, colour, codes, paint=None, paint_axis=None) -> list[str]:
+def _draw(
+    bins, repeat, ax: Axis, rows, lw, x_label, missing, colour, codes, paint=None, paint_axis=None
+) -> list[str]:
     levels = rows * 8
     lo, hi = ax.lo, ax.hi
 
@@ -253,7 +266,10 @@ def _draw(bins, repeat, ax: Axis, rows, lw, x_label, missing, colour, codes, pai
             else:
                 runs.append((code, text))
         plot.append(
-            "".join(paint(text) if code == "paint" else f"\x1b[{code}m{text}\x1b[0m" if code else text for code, text in runs)
+            "".join(
+                paint(text) if code == "paint" else f"\x1b[{code}m{text}\x1b[0m" if code else text
+                for code, text in runs
+            )
         )
     span = len(bins) * repeat
     left, right = str(bins[0].first), str(bins[-1].last)
@@ -269,13 +285,20 @@ def _draw(bins, repeat, ax: Axis, rows, lw, x_label, missing, colour, codes, pai
             return f"{_fmt(ax.bottom):>{lw}} " + ("▁│" if ax.bottom_edge else "─┤")
         return f"{'':>{lw}}  │"
 
-    out = [(paint_axis(tick(i)) if paint_axis else _c(tick(i), "axis", colour)) + line for i, line in enumerate(plot)]
+    out = [
+        (paint_axis(tick(i)) if paint_axis else _c(tick(i), "axis", colour)) + line
+        for i, line in enumerate(plot)
+    ]
     return out + [" " * (lw + 3) + x_axis]
 
 
-def caption(values: list[float | None], first: int = 1, osc: float = 0.0, unit: str = "", **kw) -> str:
+def caption(
+    values: list[float | None], first: int = 1, osc: float = 0.0, unit: str = "", **kw
+) -> str:
     """Extremes of the plotted (binned) series and where they are: the plot's caption line."""
-    _, size, _ = layout(len(values), osc, kw.get("width", 72), kw.get("turn", 360.0), kw.get("min_width", 20))
+    _, size, _ = layout(
+        len(values), osc, kw.get("width", 72), kw.get("turn", 360.0), kw.get("min_width", 20)
+    )
     have = [b for b in _bins(values, first, size) if b.value is not None]
     if not have:
         return "no data"
@@ -306,7 +329,8 @@ def record_bins(series: dict) -> list[Bin]:
     last and the bin size)."""
     first, last, size = series["first"], series["last"], series["bin"]
     return [
-        Bin(first + k * size, min(first + (k + 1) * size - 1, last), v) for k, v in enumerate(series["values"])
+        Bin(first + k * size, min(first + (k + 1) * size - 1, last), v)
+        for k, v in enumerate(series["values"])
     ]
 
 

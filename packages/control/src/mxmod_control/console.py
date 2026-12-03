@@ -42,14 +42,23 @@ ROLES = {"warning": "warning", "error": "error", "hint": "hint"}
 
 
 class Console:
-    def __init__(self, err: TextIO, backend: str, status: bool | None = None, echo: TextIO | None = None, *, name: str):
+    def __init__(
+        self,
+        err: TextIO,
+        backend: str,
+        status: bool | None = None,
+        echo: TextIO | None = None,
+        *,
+        name: str,
+    ):
         self.err = err
         self.name = name  # the front end's: its messages' tag
         self.echo = echo  # --echo: the runner's stdout passed on to it as is (its stderr to err)
         self.backend = backend
         self.style = styler(err)
         self.lock = threading.Lock()
-        self.tail: collections.deque[str] = collections.deque(maxlen=TAIL_LINES)  # stdout's last lines
+        # stdout's last lines
+        self.tail: collections.deque[str] = collections.deque(maxlen=TAIL_LINES)
         self.err_tail: collections.deque[str] = collections.deque(maxlen=TAIL_LINES)  # stderr's
         self._buf = ""
         if status is None:
@@ -86,15 +95,20 @@ class Console:
         """A message, tagged with who says it: the front end, or the backend (dim). The front end's
         wrap at the standard width, under their text; the backend's lines are cut there with …
         (all of them are in its log, and its warnings and traceback in the job record)."""
-        tag = self.style(f"{source:<{TAG_WIDTH}}", "front_end" if source == self.name else "backend")
+        tag = self.style(
+            f"{source:<{TAG_WIDTH}}", "front_end" if source == self.name else "backend"
+        )
         room = WIDTH - 4 - TAG_WIDTH
         if kind:
             import textwrap
 
             lines = []
-            for i, paragraph in enumerate(text.split("\n")):  # explicit line breaks stay; each part wraps
+            # explicit line breaks stay; each part wraps
+            for i, paragraph in enumerate(text.split("\n")):
                 part = f"{kind}: {paragraph}" if i == 0 else paragraph.strip()
-                lines += textwrap.wrap(part, room, break_long_words=False, break_on_hyphens=False) or ([f"{kind}:"] if i == 0 else [])
+                lines += textwrap.wrap(
+                    part, room, break_long_words=False, break_on_hyphens=False
+                ) or ([f"{kind}:"] if i == 0 else [])
             lines[0] = lines[0].replace(f"{kind}:", self.style(kind + ":", ROLES.get(kind, "")), 1)
             self.line(f"  {tag}  {lines[0]}")
             for more in lines[1:]:
@@ -119,7 +133,7 @@ class Console:
         lines, self._buf = self._buf.rstrip("\n").split("\n"), ""
         while lines:
             first = lines.pop(0)
-            m = re.match(rf"{re.escape(self.name)}: (\w+): (.*)", first, re.S)
+            m = re.match(rf"{re.escape(self.name)}: (\w+): (.*)", first, re.DOTALL)
             if not m:
                 self.line(first)
                 continue
@@ -151,7 +165,8 @@ class Console:
                     to.flush()
                     continue
             if passed_on:
-                if text.startswith(f"{self.name}: "):  # the runner's own messages (e.g. no usable input)
+                # the runner's own messages (e.g. no usable input)
+                if text.startswith(f"{self.name}: "):
                     self.write(text + "\n")
                 else:
                     self.message(self.tag, text)
@@ -191,8 +206,12 @@ class Console:
         """Replace the status line with a fixed one for the program that ended: ✓ done, ! done with
         warnings, ✗ failed."""
         self.pause()
-        icon, role = {"ok": ("✓", "ok"), "warnings": ("!", "warning"), "failed": ("✗", "error")}[outcome]
-        text = f"{self.style(icon, role)} {self.style(self.backend, 'command')}  {duration(elapsed)}"
+        icon, role = {"ok": ("✓", "ok"), "warnings": ("!", "warning"), "failed": ("✗", "error")}[
+            outcome
+        ]
+        text = (
+            f"{self.style(icon, role)} {self.style(self.backend, 'command')}  {duration(elapsed)}"
+        )
         self.line(text + (f"  {note}" if note else ""))
 
     def _draw(self) -> None:
@@ -219,12 +238,14 @@ class Console:
 
 def _clock(seconds: float) -> str:
     s = int(seconds)
-    return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+    return (
+        f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+    )
 
 
 def duration(seconds: float) -> str:
     """A finished job's time, as the digest gives it: 5 s, 1:01, 1:02:03."""
-    s = int(round(seconds))
+    s = round(seconds)
     if s < 60:
         return f"{s} s"
     return _clock(s)

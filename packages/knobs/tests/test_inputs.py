@@ -51,15 +51,25 @@ def test_two_stems_give_the_experiments_and_the_reflections(ws):
 def test_mxi_prefers_a_stems_rflx(ws):
     """With mxi, one stem of a command reading a pair means its .rflx where there is one, the pair
     kept for the checks; two stems, named files and DIALS mean the pair."""
-    cwd = ws("indexed.expt", "indexed.refl", "indexed.rflx", "only.rflx", "imported.expt", "strong.refl")
+    cwd = ws(
+        "indexed.expt", "indexed.refl", "indexed.rflx", "only.rflx", "imported.expt", "strong.refl"
+    )
     i = inputs("refine", "indexed", cwd=cwd, backend="mxi")
-    assert (i.rflx, i.experiments, i.reflections, i.files) == (["indexed.rflx"], ["indexed.expt"], ["indexed.refl"], ["indexed.rflx"])
+    assert (i.rflx, i.experiments, i.reflections, i.files) == (
+        ["indexed.rflx"],
+        ["indexed.expt"],
+        ["indexed.refl"],
+        ["indexed.rflx"],
+    )
     assert inputs("refine", "only", cwd=cwd, backend="mxi").rflx == ["only.rflx"]  # no pair needed
     assert inputs("refine", "indexed", cwd=cwd).rflx == []  # DIALS: the pair
-    assert inputs("refine", "indexed.expt", "indexed.refl", cwd=cwd, backend="mxi").rflx == []  # named
+    # named
+    assert inputs("refine", "indexed.expt", "indexed.refl", cwd=cwd, backend="mxi").rflx == []
     assert inputs("index", "imported", "strong", cwd=cwd, backend="mxi").rflx == []  # two stems
-    assert inputs("find_spots", "indexed", cwd=cwd, backend="mxi").rflx == []  # reads experiments only
-    assert inputs("refine", "indexed.rflx", cwd=cwd, backend="mxi").rflx == ["indexed.rflx"]  # named
+    # reads experiments only
+    assert inputs("find_spots", "indexed", cwd=cwd, backend="mxi").rflx == []
+    # named
+    assert inputs("refine", "indexed.rflx", cwd=cwd, backend="mxi").rflx == ["indexed.rflx"]
     with pytest.raises(UsageError, match="indexed.rflx: an mxi file, which dials can't read"):
         inputs("refine", "indexed.rflx", cwd=cwd)
     with pytest.raises(UsageError, match="a .rflx is the whole input"):
@@ -94,7 +104,10 @@ def test_missing(ws):
 
 
 def test_no_inputs_gives_an_example(ws):
-    with pytest.raises(UsageError, match=r"index needs an experiments file and a reflections file \(e.g. knobs index strong\)"):
+    with pytest.raises(
+        UsageError,
+        match=r"index needs an experiments file and a reflections file \(e.g. knobs index strong\)",
+    ):
         inputs("index", cwd=ws())
 
 
@@ -109,7 +122,9 @@ def test_reindex_experiments_only_message(ws):
     with pytest.raises(UsageError) as e:
         inputs("reindex", "scaled.expt", cwd=cwd)
     msg = str(e.value)
-    assert msg.startswith("reindex needs an experiments file and a reflections file; got scaled.expt only.")
+    assert msg.startswith(
+        "reindex needs an experiments file and a reflections file; got scaled.expt only."
+    )
     assert "knobs reindex scaled    (expands to scaled.expt + scaled.refl)" in msg
     assert "If that's what you need: dials.reindex scaled.expt ..." in msg
 
@@ -128,7 +143,9 @@ def test_integrate_experiments_only(ws):
 
 
 def test_scale_pairs(ws):
-    cwd = ws("ds1/integrated.expt", "ds1/integrated.refl", "ds2/integrated.expt", "ds2/integrated.refl")
+    cwd = ws(
+        "ds1/integrated.expt", "ds1/integrated.refl", "ds2/integrated.expt", "ds2/integrated.refl"
+    )
     i = inputs("scale", "ds1/integrated", "ds2/integrated", cwd=cwd)
     assert i.experiments == ["ds1/integrated.expt", "ds2/integrated.expt"]
     assert i.reflections == ["ds1/integrated.refl", "ds2/integrated.refl"]
