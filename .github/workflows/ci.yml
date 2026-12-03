@@ -71,7 +71,8 @@ jobs:
           pixi-version: v0.85.0
           locked: true
           cache: true
-          cache-write: ${{ github.event_name == 'push' }}
+          # the dials job saves the environment
+          cache-write: false
       - id: testdata
         uses: actions/cache@v6
         with:
