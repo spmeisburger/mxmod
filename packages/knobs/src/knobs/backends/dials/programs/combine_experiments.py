@@ -14,4 +14,12 @@ def finish(c, job, rc) -> None:
     got = c.state.get("imports")
     if rc != 0 or not got:
         return
-    c.result({"results": {"sweeps": got["sweeps"], "stills": got["stills"], "format_class": got["formats"]}})
+    c.result(
+        {
+            "results": {
+                "sweeps": got["sweeps"],
+                "stills": got["stills"],
+                "format_class": got["formats"],
+            }
+        }
+    )

@@ -99,7 +99,10 @@ def capture(c, job) -> None:
 
     c.wrap("dials.algorithms.refinement.refiner", "Refiner.calc_exp_rmsd_table", rmsds)
     c.wrap("dials.algorithms.indexing.indexer", "Indexer.show_experiments", shown)
-    c.tap(r"^Found max_cell: ([\d.]+) Angstrom", lambda m, r: s.__setitem__("max_cell", float(m.group(1))))
+    c.tap(
+        r"^Found max_cell: ([\d.]+) Angstrom",
+        lambda m, r: s.__setitem__("max_cell", float(m.group(1))),
+    )
 
 
 def finish(c, job, rc) -> None:
@@ -117,7 +120,12 @@ def finish(c, job, rc) -> None:
 def rmsd_rows(rows) -> list[dict]:
     """Refiner.calc_exp_rmsd_table's rows ([exp id, nref, x px, y px, z images], as text) as data."""
     return [
-        {"x": round(float(r[2]), 4), "y": round(float(r[3]), 4), "z": round(float(r[4]), 4), "n_ref": int(float(r[1]))}
+        {
+            "x": round(float(r[2]), 4),
+            "y": round(float(r[3]), 4),
+            "z": round(float(r[4]), 4),
+            "n_ref": int(float(r[1])),
+        }
         for r in rows
         if len(r) >= 5
     ]
@@ -149,7 +157,9 @@ def _within(reflections, d_min):
 # the live table of macro-cycles: a row per cycle, and per lattice when there are several (the
 # cycle's d_min and % indexed on its first row only); no cycle number: rows count the cycles
 CYCLE_FORMAT = "{:>5}  {:<10} {:>6} {:>6} {:>6} {:>5} {:>5} {:>5}  {:>7}  {:>5}  {:>5}  {:>5}"
-CYCLE_HEADER = CYCLE_FORMAT.format("d_min", "lattice", "a", "b", "c", "α", "β", "γ", "indexed", "x px", "y px", "z img")
+CYCLE_HEADER = CYCLE_FORMAT.format(
+    "d_min", "lattice", "a", "b", "c", "α", "β", "γ", "indexed", "x px", "y px", "z img"
+)
 
 
 def _rows(n: int, cycle: dict) -> list[str]:
@@ -164,7 +174,9 @@ def _rows(n: int, cycle: dict) -> list[str]:
                 group,
                 *(f"{v:.2f}" for v in cell[:3]),
                 *(f"{v:.1f}" for v in cell[3:]),
-                f"{cycle['pct_indexed']:.1f}%" if first and cycle["pct_indexed"] is not None else "",
+                f"{cycle['pct_indexed']:.1f}%"
+                if first and cycle["pct_indexed"] is not None
+                else "",
                 *((f"{r['x']:.2f}", f"{r['y']:.2f}", f"{r['z']:.2f}") if r else ("", "", "")),
             ).rstrip()
         )
@@ -186,11 +198,25 @@ def _by_image(experiments, reflections, unindexed, d_min) -> list:
         sel = reflections["imageset_id"] == i
         r = reflections.select(sel)
         indexed = r.select(r.get_flags(r.flags.indexed))
-        u = unindexed.select(unindexed["imageset_id"] == i) if unindexed is not None and len(unindexed) else None
+        u = (
+            unindexed.select(unindexed["imageset_id"] == i)
+            if unindexed is not None and len(unindexed)
+            else None
+        )
         idx = counts_per_image(indexed["xyzobs.px.value"].parts()[2], start, n)
         tot = counts_per_image(r["xyzobs.px.value"].parts()[2], start, n)
         if u is not None:
-            tot = [a + b for a, b in zip(tot, counts_per_image(u["xyzobs.px.value"].parts()[2], start, n))]
+            tot = [
+                a + b
+                for a, b in zip(tot, counts_per_image(u["xyzobs.px.value"].parts()[2], start, n))
+            ]
         first = scan.get_image_range()[0]
-        out.append(binned([100 * a / b if b else None for a, b in zip(idx, tot)], first, digits=2, osc=scan.get_oscillation()[1]))
+        out.append(
+            binned(
+                [100 * a / b if b else None for a, b in zip(idx, tot)],
+                first,
+                digits=2,
+                osc=scan.get_oscillation()[1],
+            )
+        )
     return out

@@ -37,7 +37,9 @@ def _ctrl_c(*after: float) -> None:
 def _run(ws):
     err, out = io.StringIO(), io.StringIO()
     began = time.monotonic()
-    rc = controller.run(Job(command="fake", backend="fake", reads=["in.expt"]), ws, TOY, err=err, out=out)
+    rc = controller.run(
+        Job(command="fake", backend="fake", reads=["in.expt"]), ws, TOY, err=err, out=out
+    )
     return rc, time.monotonic() - began, err.getvalue(), sidecar_read(ws / "toy.fake.jsonl")
 
 

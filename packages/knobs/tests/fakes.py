@@ -10,10 +10,20 @@ from pathlib import Path
 from knobs.frontend import KNOBS
 from mxmod_control import schema
 
-FAKE_SCHEMA = {schema.RESULTS: {"cell": schema.ONCE, "sigma_m": schema.ONCE, "n_spots": schema.ONCE, "cell_refined": schema.REFINED}}
+FAKE_SCHEMA = {
+    schema.RESULTS: {
+        "cell": schema.ONCE,
+        "sigma_m": schema.ONCE,
+        "n_spots": schema.ONCE,
+        "cell_refined": schema.REFINED,
+    }
+}
 
 FAKE = dataclasses.replace(
     KNOBS,
-    runner=(sys.executable, str(Path(__file__).parents[2] / "control" / "tests" / "fake_runner.py")),
+    runner=(
+        sys.executable,
+        str(Path(__file__).parents[2] / "control" / "tests" / "fake_runner.py"),
+    ),
     schema={**KNOBS.schema, "fake": FAKE_SCHEMA},
 )

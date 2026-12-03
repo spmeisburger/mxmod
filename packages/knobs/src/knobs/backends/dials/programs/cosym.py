@@ -108,7 +108,10 @@ def capture(c, job) -> None:
             raise
 
     module.cosym.run = run
-    c.tap(r"^Testing dimension: (\d+)/(\d+)", lambda m, r: c.progress(f"dimension {m.group(1)}/{m.group(2)}"))
+    c.tap(
+        r"^Testing dimension: (\d+)/(\d+)",
+        lambda m, r: c.progress(f"dimension {m.group(1)}/{m.group(2)}"),
+    )
     c.tap(r"^Reindexing operators:", lambda m, r: c.state.__setitem__("reindexing", True))
     c.tap(r"^([-+a-z0-9,/*]+): \[([\d, ]*)\]$", lambda m, r: _reindexed(c, m))
 
@@ -148,7 +151,13 @@ def finish(c, job, rc) -> None:
         "reindex": str(best.subgroup["cb_op_inp_best"]),
     }
     top = [
-        {"group": group(s), "likelihood": round(s.likelihood, 4), "z_cc_net": round(s.z_cc_net, 3), "cc": None, "reindex": str(s.subgroup["cb_op_inp_best"])}
+        {
+            "group": group(s),
+            "likelihood": round(s.likelihood, 4),
+            "z_cc_net": round(s.z_cc_net, 3),
+            "cc": None,
+            "reindex": str(s.subgroup["cb_op_inp_best"]),
+        }
         for s in scores[:5]
     ]
     r["subgroup_scores"] = top

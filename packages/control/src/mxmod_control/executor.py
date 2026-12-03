@@ -124,7 +124,15 @@ def execute(backend: Backend[Any], job: Job, channel: Channel) -> int:
             began = time.monotonic()
             backend.results(step, c, outcome)
             results_wall += time.monotonic() - began
-            c.send(ProgramEvent(phase="end", program=step.program, exit_code=outcome.rc, wall=wall, patches=outcome.patches))
+            c.send(
+                ProgramEvent(
+                    phase="end",
+                    program=step.program,
+                    exit_code=outcome.rc,
+                    wall=wall,
+                    patches=outcome.patches,
+                )
+            )
             if outcome.rc != 0:
                 break
     except KeyboardInterrupt:  # between steps, or in a backend's own code: as a step interrupted

@@ -37,14 +37,28 @@ def test_scale_plan():
     p = scale.plan(job(SCALE | {"exclude": ["0:1:5", "1:10:12"], "anomalous": True}, given=["exclude", "anomalous"],
                        expts=("a.expt", "b.expt"), refls=("a.refl", "b.refl")))  # fmt: skip
     assert p.inputs == ["a.expt", "a.refl", "b.expt", "b.refl"]  # sorted: pairs together
-    assert ["exclude_images=0:1:5", "exclude_images=1:10:12"] == [a for a in p.args if a.startswith("exclude")]
+    assert ["exclude_images=0:1:5", "exclude_images=1:10:12"] == [
+        a for a in p.args if a.startswith("exclude")
+    ]
     assert "anomalous=True" in p.args
-    assert p.outputs == ["scaled.expt", "scaled.refl", "dials.scale.log", "dials.scale.html", "dials.scale.json", "dials.two_theta_refine.log"]
+    assert p.outputs == [
+        "scaled.expt",
+        "scaled.refl",
+        "dials.scale.log",
+        "dials.scale.html",
+        "dials.scale.json",
+        "dials.two_theta_refine.log",
+    ]
     # then dials.two_theta_refine on the scaled pair, writing its cell back into scaled.expt (a fused command)
     assert [(s.program, s.words(), s.outputs) for s in p.steps[1:]] == [
         (
             "dials.two_theta_refine",
-            ["scaled.expt", "scaled.refl", "output.experiments=scaled.expt", "output.log=dials.two_theta_refine.log"],
+            [
+                "scaled.expt",
+                "scaled.refl",
+                "output.experiments=scaled.expt",
+                "output.log=dials.two_theta_refine.log",
+            ],
             ["scaled.expt", "dials.two_theta_refine.log"],  # scaled.expt: dials.scale's, rewritten
         )
     ]
@@ -52,22 +66,46 @@ def test_scale_plan():
     assert {"key": "two_theta_refine", "value": "True", "source": "knobs default"} in p.params
     # chooses what runs; not a dials.scale parameter
     assert not any(a.startswith("two_theta") for a in p.args)
-    p = scale.plan(job(SCALE | {"report": False, "two_theta_refine": False}, given=["report", "two_theta_refine"]))
+    p = scale.plan(
+        job(
+            SCALE | {"report": False, "two_theta_refine": False},
+            given=["report", "two_theta_refine"],
+        )
+    )
     assert "output.html=None" in p.args and "output.json=None" in p.args
     assert p.outputs == ["scaled.expt", "scaled.refl", "dials.scale.log"] and len(p.steps) == 1
     p = scale.plan(job(SCALE, prefix="t"))  # the prefix applies to every program's outputs
-    assert p.steps[1].words() == ["t_scaled.expt", "t_scaled.refl", "output.experiments=t_scaled.expt", "output.log=t_dials.two_theta_refine.log"]
+    assert p.steps[1].words() == [
+        "t_scaled.expt",
+        "t_scaled.refl",
+        "output.experiments=t_scaled.expt",
+        "output.log=t_dials.two_theta_refine.log",
+    ]
 
 
 def test_merge_plan():
     p = merge.plan(job({"d_min": 2.0, "d_max": None, "report": True}, given=["d_min"], prefix="t"))
     assert "d_min=2" in p.args and "r_free_flags.generate=False" in p.args
-    assert p.outputs == ["t_merged.mtz", "t_dials.merge.log", "t_dials.merge.html", "t_dials.merge.json"]
+    assert p.outputs == [
+        "t_merged.mtz",
+        "t_dials.merge.log",
+        "t_dials.merge.html",
+        "t_dials.merge.json",
+    ]
 
 
 def test_export_plan_names_after_reflections():
     params = {"partiality_threshold": None, "min_isigi": -3, "d_min": None}
-    p = export.plan(job(params, given=["min_isigi"], expts=("../ds/scaled.expt",), refls=("../ds/scaled.refl",), prefix="p", outdir="out"))
+    p = export.plan(
+        job(
+            params,
+            given=["min_isigi"],
+            expts=("../ds/scaled.expt",),
+            refls=("../ds/scaled.refl",),
+            prefix="p",
+            outdir="out",
+        )
+    )
     assert "format=mtz" in p.args and "mtz.min_isigi=-3" in p.args
     assert "mtz.hklout=out/p_scaled.mtz" in p.args
     assert p.outputs == ["out/p_scaled.mtz", "out/p_dials.export.log"]
@@ -83,7 +121,12 @@ def test_reindex_dials_reference_must_be_one_experiment(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path / "in.expt").write_text(json.dumps({"experiment": [{}, {}]}))
     (tmp_path / "ref.expt").write_text(json.dumps({"experiment": [{}, {}]}))
-    p = reindex.plan(job({"reference": "ref", "change_of_basis": None, "space_group": None}, reference=("ref.expt", "ref.refl")))
+    p = reindex.plan(
+        job(
+            {"reference": "ref", "change_of_basis": None, "space_group": None},
+            reference=("ref.expt", "ref.refl"),
+        )
+    )
     assert p.errors == ["--reference ref.expt has 2 experiments; a DIALS reference must have one"]
     assert p.warnings == [
         "in.expt has 2 experiments; dials.reindex applies one operator to all.\n"
@@ -141,14 +184,27 @@ def test_scale_merge_export(scaled):
     # the fused command's two programs: each as planned, and its body
     first, second = ({**p, **b} for p, b in zip(rec.plan, rec.steps))
     assert first["backend"] == "dials.scale" and "results.table1" in first["results"]
-    assert second["backend"] == "dials.two_theta_refine" and second["exit_code"] == 0 and second["wall"] >= 0
-    assert second["outputs"] == ["scaled.expt", "dials.two_theta_refine.log"] and "results.cell_refined" in second["results"]
-    assert first["shown"] == ["ds1/integrated.expt", "ds1/integrated.refl"] and first["set_by_front_end"] == 6
+    assert (
+        second["backend"] == "dials.two_theta_refine"
+        and second["exit_code"] == 0
+        and second["wall"] >= 0
+    )
+    assert (
+        second["outputs"] == ["scaled.expt", "dials.two_theta_refine.log"]
+        and "results.cell_refined" in second["results"]
+    )
+    assert (
+        first["shown"] == ["ds1/integrated.expt", "ds1/integrated.refl"]
+        and first["set_by_front_end"] == 6
+    )
     # the patches in effect during each step, each marked: whether it can change
     # outputs, and whether it took effect there (the image paths: once, when first written)
     names = {u["name"]: u for u in second["patches"]}
     assert set(names) == {"print_help", "expt_untrusted", "expt_relative_paths"}
-    assert names["expt_relative_paths"]["changes_outputs"] is True and names["print_help"]["changes_outputs"] is False
+    assert (
+        names["expt_relative_paths"]["changes_outputs"] is True
+        and names["print_help"]["changes_outputs"] is False
+    )
     assert {u["name"] for u in first["patches"] if u["took_effect"]} >= {"expt_relative_paths"}
     r = rec.footer["summary"]["results"]
     assert len(r["cell_refined"]) == 6 and r["cell_refined_esd"][0] > 0 and r["space_group"]
@@ -177,10 +233,28 @@ def test_scale_merge_export(scaled):
 @pytest.mark.dials
 def test_scale_options(pipeline, tmp_path, monkeypatch):
     cwd = here(tmp_path, monkeypatch, pipeline)
-    assert main(["--prefix", "t", "scale", "ds1/integrated", "--no-report", "--d-min", "2.5", "--exclude", "0:9:10", "--anomalous"]) == 0
+    assert (
+        main(
+            [
+                "--prefix",
+                "t",
+                "scale",
+                "ds1/integrated",
+                "--no-report",
+                "--d-min",
+                "2.5",
+                "--exclude",
+                "0:9:10",
+                "--anomalous",
+            ]
+        )
+        == 0
+    )
     rec = record(cwd, "t_dials.scale")
     assert rec.status == "ok" and not (cwd / "t_dials.scale.html").exists()
-    assert {"key": "exclude_images", "value": "0:9:10", "source": "--exclude"} in rec.header["params"]
+    assert {"key": "exclude_images", "value": "0:9:10", "source": "--exclude"} in rec.header[
+        "params"
+    ]
 
 
 @pytest.mark.dials
@@ -228,7 +302,10 @@ def test_reindex_reference_in_the_enantiomorph(scaled, capfd):
     assert "space_group=P 43" in rec.header["argv"]
     assert "reindex_reference" in rec.header["patches"]
     hall = json.loads((cwd / "reindexed.expt").read_text())["crystal"][0]["space_group_hall_symbol"]
-    assert sgtbx.space_group_info(symbol=f"Hall: {hall}").group() == sgtbx.space_group_info(symbol="P 43").group()
+    assert (
+        sgtbx.space_group_info(symbol=f"Hall: {hall}").group()
+        == sgtbx.space_group_info(symbol="P 43").group()
+    )
     assert "N reflections" in (cwd / "dials.reindex.log").read_text()  # the backport's table
 
 
@@ -243,7 +320,10 @@ def test_reindex_warns_on_several_experiments(pipeline, pipeline2, tmp_path, mon
     assert main(["reindex", "scaled", "--reference", "model.pdb"]) == 0
     err = capfd.readouterr().err
     err = err.replace("\n" + " " * 9, " ")  # knobs's messages wrap
-    assert "  knobs  warning: scaled.expt has 2 experiments; dials.reindex applies one operator to all. For crystals" in err
+    assert (
+        "  knobs  warning: scaled.expt has 2 experiments; dials.reindex applies one operator to all. For crystals"
+        in err
+    )
     assert "For crystals indexed apart, reindex each in its own file.\n" in err
 
 
@@ -256,7 +336,17 @@ def test_inputs_sorted_however_typed():
 
 def test_symmetry_report_flag():
     p = symmetry.plan(job({"max_delta": None, "report": True}))
-    assert p.outputs == ["symmetrized.expt", "symmetrized.refl", "dials.symmetry.log", "dials.symmetry.html", "dials.symmetry.json"]
+    assert p.outputs == [
+        "symmetrized.expt",
+        "symmetrized.refl",
+        "dials.symmetry.log",
+        "dials.symmetry.html",
+        "dials.symmetry.json",
+    ]
     p = symmetry.plan(job({"max_delta": 2.0, "report": False}, given=["max_delta", "report"]))
-    assert "output.html=None" in p.args and "output.json=None" in p.args and "lattice_symmetry_max_delta=2" in p.args
+    assert (
+        "output.html=None" in p.args
+        and "output.json=None" in p.args
+        and "lattice_symmetry_max_delta=2" in p.args
+    )
     assert p.outputs == ["symmetrized.expt", "symmetrized.refl", "dials.symmetry.log"]

@@ -78,7 +78,9 @@ def _from_dict(cls: type, data: Any, where: str) -> Any:
     missing = [n for n in names if n not in data]
     unknown = [k for k in data if k not in names]
     if missing or unknown:
-        parts = ([f"missing {', '.join(missing)}"] if missing else []) + ([f"unknown {', '.join(unknown)}"] if unknown else [])
+        parts = ([f"missing {', '.join(missing)}"] if missing else []) + (
+            [f"unknown {', '.join(unknown)}"] if unknown else []
+        )
         raise ProtocolError(f"{where}: {'; '.join(parts)}")
     return cls(**{n: _decode(hints[n], data[n], f"{where}.{n}") for n in names})
 
@@ -323,7 +325,16 @@ class Done:
 Message = Job | Go | Abort | Shown | Report | Event | Done
 
 _KINDS: dict[str, type] = {cls.KIND: cls for cls in (Job, Go, Abort, Shown, Report, Done)}
-_EVENT_CLASSES: tuple[type[Event], ...] = (Result, Experiments, Milestone, Progress, Status, BackendWarning, ProgramEvent, Action)
+_EVENT_CLASSES: tuple[type[Event], ...] = (
+    Result,
+    Experiments,
+    Milestone,
+    Progress,
+    Status,
+    BackendWarning,
+    ProgramEvent,
+    Action,
+)
 EVENT_TYPES: dict[str, type[Event]] = {cls.TYPE: cls for cls in _EVENT_CLASSES}
 
 

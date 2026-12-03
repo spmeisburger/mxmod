@@ -87,9 +87,13 @@ def resolve(command: Command, positionals: list[str], cwd: Path, backend: str = 
     if own_files:
         ext = os.path.splitext(own_files[0])[1]
         if ext != own:
-            raise UsageError(f"{own_files[0]}: an {backends.owner(ext)} file, which {backend} can't read; give the pair (its stem)")
+            raise UsageError(
+                f"{own_files[0]}: an {backends.owner(ext)} file, which {backend} can't read; give the pair (its stem)"
+            )
         if not sig.reads_reflections or (len(positionals) != 1 and sig is not Signature.PAIRS):
-            raise UsageError(f"{command.name}: a {ext} is the whole input, the experiments and reflections; got {' '.join(positionals)}")
+            raise UsageError(
+                f"{command.name}: a {ext} is the whole input, the experiments and reflections; got {' '.join(positionals)}"
+            )
     if own and sig.reads_reflections and (len(positionals) == 1 or sig is Signature.PAIRS):
         # each stem on its own: the backend's own file where there is one (the runner says
         # so), the pair beside it kept for the checks; a stem without one, its pair
@@ -104,7 +108,9 @@ def resolve(command: Command, positionals: list[str], cwd: Path, backend: str = 
                     if name.endswith(OWN_FILES):
                         found.rflx.append(name)
                     else:
-                        (found.experiments if name.endswith(".expt") else found.reflections).append(name)
+                        (found.experiments if name.endswith(".expt") else found.reflections).append(
+                            name
+                        )
         if found.rflx:
             return found
     stems = [a for a in positionals if not a.endswith(STEM_FILES)]
@@ -112,7 +118,9 @@ def resolve(command: Command, positionals: list[str], cwd: Path, backend: str = 
         # two stems for one pair, in either order: the experiments from the one that has only
         # experiments (reimported, masked), the reflections from the other. Anything else
         # (two full pairs: two data sets, perhaps) is left to the signature check, which refuses it.
-        expt_only = [s for s in stems if _exists(cwd, s + ".expt") and not _exists(cwd, s + ".refl")]
+        expt_only = [
+            s for s in stems if _exists(cwd, s + ".expt") and not _exists(cwd, s + ".refl")
+        ]
         if len(expt_only) == 1:
             other = stems[1] if expt_only[0] == stems[0] else stems[0]
             if _exists(cwd, other + ".refl"):
@@ -151,7 +159,9 @@ def _signature_message(command: Command, inputs: Inputs, cwd: Path) -> str:
             )
         if command.expt_only_hint:
             lines.append(command.expt_only_hint)
-            lines.append(f"  If that's what you need: {command.program} {inputs.experiments[0]} ...")
+            lines.append(
+                f"  If that's what you need: {command.program} {inputs.experiments[0]} ..."
+            )
     lines.append(f"  e.g. {command.example}")
     return "\n".join(lines)
 
@@ -174,7 +184,9 @@ def resolve_reference(value: str, cwd: Path) -> Reference:
         return Reference((value,))
     if value.endswith((".expt", ".refl")):
         stem = value.rsplit(".", 1)[0]
-        raise UsageError(f"--reference: give a DIALS reference as a stem: --reference {stem} (for {stem}.expt + {stem}.refl)")
+        raise UsageError(
+            f"--reference: give a DIALS reference as a stem: --reference {stem} (for {stem}.expt + {stem}.refl)"
+        )
     expt, refl = value + ".expt", value + ".refl"
     missing = [f for f in (expt, refl) if not _exists(cwd, f)]
     if missing:

@@ -9,7 +9,16 @@ from mxmod_control import digest, schema
 from mxmod_control.frontend import FrontEnd
 
 # cell, sigma_m, n_spots once; cell_refined, which a later result may refine
-SCHEMA = {"fake": {schema.RESULTS: {"cell": schema.ONCE, "sigma_m": schema.ONCE, "n_spots": schema.ONCE, "cell_refined": schema.REFINED}}}
+SCHEMA = {
+    "fake": {
+        schema.RESULTS: {
+            "cell": schema.ONCE,
+            "sigma_m": schema.ONCE,
+            "n_spots": schema.ONCE,
+            "cell_refined": schema.REFINED,
+        }
+    }
+}
 
 
 def _fake(summary):

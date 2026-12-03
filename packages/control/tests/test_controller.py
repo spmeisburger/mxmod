@@ -12,7 +12,9 @@ from mxmod_control.sidecar import read as sidecar_read
 
 
 def job(reads=None, **options):
-    return Job(command="fake", backend="fake", reads=reads or ["in.expt"], options=JobOptions(**options))
+    return Job(
+        command="fake", backend="fake", reads=reads or ["in.expt"], options=JobOptions(**options)
+    )
 
 
 @pytest.fixture
@@ -44,14 +46,24 @@ def test_ok_job_writes_outputs_and_sidecar(ws, fake_runner, tmp_path_factory):
     rc, _, err = run(ws)
     assert rc == 0 and err.splitlines() == ["✓ fake.run  0 s"]  # the frozen status line only
     rec = sidecar(ws / "toy.fake.jsonl")
-    assert rec.header["format"] == "mxmod-job/1" and rec.header["front_end_format"] == "toy-results/1" and rec.status == "ok" and rec.footer["exit_code"] == 0
+    assert (
+        rec.header["format"] == "mxmod-job/1"
+        and rec.header["front_end_format"] == "toy-results/1"
+        and rec.status == "ok"
+        and rec.footer["exit_code"] == 0
+    )
     assert rec.header["command"] == "fake" and rec.header["backend"] == "fake.run"
     assert rec.header["argv"] == ["fake.run", "in.expt", "x=1"]
     assert [i["path"] for i in rec.header["inputs"]] == ["in.expt"]
     assert [o["path"] for o in rec.footer["outputs"]] == ["fake.out", "fake.log"]
     assert all(o["size"] > 0 for o in rec.footer["outputs"])
     assert rec.header["overwritten"] == []
-    assert rec.header["start"] and rec.footer["end"] and rec.header["pid"] and rec.header["machine"]["cores"] >= 1
+    assert (
+        rec.header["start"]
+        and rec.footer["end"]
+        and rec.header["pid"]
+        and rec.header["machine"]["cores"] >= 1
+    )
     # the start record was in place before the backend ran
     assert json.loads(dump.read_text())["sidecar_status_at_go"] == "running"
 
@@ -71,7 +83,10 @@ def test_overwrite_warning_and_record(ws, fake_runner):
     assert rc == 0
     assert "  toy    warning: overwriting fake.out\n" in err
     rec = sidecar(ws / "toy.fake.jsonl")
-    assert rec.header["overwritten"][0]["path"] == "fake.out" and rec.header["overwritten"][0]["size"] == 3
+    assert (
+        rec.header["overwritten"][0]["path"] == "fake.out"
+        and rec.header["overwritten"][0]["size"] == 3
+    )
 
 
 def test_no_clobber(ws, fake_runner):
@@ -166,7 +181,11 @@ def test_outdir_and_prefix(ws, fake_runner):
     (ws / "out").mkdir()
     rc, _, _ = run(ws, job(outdir="out", prefix="p"))
     assert rc == 0
-    assert sorted(p.name for p in (ws / "out").iterdir()) == ["p_fake.log", "p_fake.out", "p_toy.fake.jsonl"]
+    assert sorted(p.name for p in (ws / "out").iterdir()) == [
+        "p_fake.log",
+        "p_fake.out",
+        "p_toy.fake.jsonl",
+    ]
     rec = sidecar(ws / "out" / "p_toy.fake.jsonl")
     assert [i["path"] for i in rec.header["inputs"]] == ["../in.expt"]  # relative to the sidecar
     assert [o["path"] for o in rec.footer["outputs"]] == ["p_fake.out", "p_fake.log"]
@@ -219,16 +238,41 @@ def test_results_outside_the_schema_are_refused(ws, fake_runner, monkeypatch):
     monkeypatch.delenv("MXMOD_STRICT_RESULTS")
     fake_runner(
         events=[
-            {"type": "result", "program": "fake.run", "early": True, "data": {"results": {"sigma_m": [0.1]}}},
-            {"type": "result", "program": "fake.run", "early": True, "data": {"results": {"sigma_m": [0.15]}}},
-            {"type": "result", "program": "fake.run", "data": {"results": {"cell": [1], "sigma_m": [0.2], "cell_refined": [1]}, "fake": {"x": 1}}},
-            {"type": "result", "program": "fake.later", "data": {"results": {"cell": [2], "sigma_m": [0.3], "cell_refined": [2], "nope": 1}}},
+            {
+                "type": "result",
+                "program": "fake.run",
+                "early": True,
+                "data": {"results": {"sigma_m": [0.1]}},
+            },
+            {
+                "type": "result",
+                "program": "fake.run",
+                "early": True,
+                "data": {"results": {"sigma_m": [0.15]}},
+            },
+            {
+                "type": "result",
+                "program": "fake.run",
+                "data": {
+                    "results": {"cell": [1], "sigma_m": [0.2], "cell_refined": [1]},
+                    "fake": {"x": 1},
+                },
+            },
+            {
+                "type": "result",
+                "program": "fake.later",
+                "data": {
+                    "results": {"cell": [2], "sigma_m": [0.3], "cell_refined": [2], "nope": 1}
+                },
+            },
         ]
     )
     rc, out, err = run(ws)
     rec = sidecar(ws / "toy.fake.jsonl")
     assert rc == 0 and rec.status == "ok"
-    assert rec.footer["summary"] == {"results": {"cell": [1], "sigma_m": [0.2], "n_spots": None, "cell_refined": [2]}}
+    assert rec.footer["summary"] == {
+        "results": {"cell": [1], "sigma_m": [0.2], "n_spots": None, "cell_refined": [2]}
+    }
     assert rec.footer["results_errors"] == [
         "fake.later: results.cell was set already",
         "fake.later: results.sigma_m was set already",
@@ -256,7 +300,14 @@ def test_events_milestones_results_and_warnings(ws, fake_runner, tmp_path_factor
     early = sidecar_read(peek)
     assert early.status == "running" and "exit_code" not in early.steps[0]
     rec = sidecar(ws / "toy.fake.jsonl")
-    assert rec.footer["summary"] == {"results": {"cell": [[88.4, 88.4, 39.9, 90, 90, 90]], "sigma_m": [0.0193], "n_spots": None, "cell_refined": None}}
+    assert rec.footer["summary"] == {
+        "results": {
+            "cell": [[88.4, 88.4, 39.9, 90, 90, 90]],
+            "sigma_m": [0.0193],
+            "n_spots": None,
+            "cell_refined": None,
+        }
+    }
     assert rec.footer["warnings"] == [{"from": "fake.run", "text": "Reducing number of processes"}]
     assert set(rec.footer["resources"]) == {"wall", "cpu_user", "cpu_system", "max_rss"}
 
@@ -265,11 +316,15 @@ def test_front_end_warnings_are_recorded(ws, fake_runner):
     (ws / "fake.out").write_text("old")
     fake_runner()
     run(ws)
-    assert sidecar(ws / "toy.fake.jsonl").footer["warnings"] == [{"from": "toy", "text": "overwriting fake.out"}]
+    assert sidecar(ws / "toy.fake.jsonl").footer["warnings"] == [
+        {"from": "toy", "text": "overwriting fake.out"}
+    ]
 
 
 def test_failure_with_a_reason(ws, fake_runner):
-    fake_runner(rc=1, write=[], stdout=[f"line {i}" for i in range(30)], stderr=["Sorry: no lattice found"])
+    fake_runner(
+        rc=1, write=[], stdout=[f"line {i}" for i in range(30)], stderr=["Sorry: no lattice found"]
+    )
     rc, out, err = run(ws)
     lines = out.splitlines()
     assert rc == 1 and len(lines) == 4 and lines[3] == "▸ fake.run in.expt  (+1 set by toy)"
@@ -288,8 +343,18 @@ def test_failure_without_a_reason_shows_the_tail(ws, fake_runner):
 
 
 def test_failure_traceback_and_hint(ws, fake_runner):
-    tb = "Traceback (most recent call last):\n" + "".join(f"  frame {i}\n" for i in range(20)) + "AssertionError: x\n"
-    fake_runner(rc=1, write=[], error="AssertionError: x", traceback=tb, hint="the format class may be missing")
+    tb = (
+        "Traceback (most recent call last):\n"
+        + "".join(f"  frame {i}\n" for i in range(20))
+        + "AssertionError: x\n"
+    )
+    fake_runner(
+        rc=1,
+        write=[],
+        error="AssertionError: x",
+        traceback=tb,
+        hint="the format class may be missing",
+    )
     rc, out, err = run(ws)
     assert "  toy    traceback: its end below; all of it in toy.fake.jsonl\n" in err
     assert "frame 19" in err and "frame 10\n" not in err
@@ -317,7 +382,11 @@ def test_killed_runner(ws, fake_runner):
 def test_echo(ws, fake_runner, capfd):
     """--echo: the backend's output passed on as it is, through the controller (stdout to stdout, stderr to
     stderr, untagged), after its ▸ line."""
-    fake_runner(stdout=["backend log line"], stderr=["Traceback (most recent call last):"], events=[{"type": "milestone", "text": "a milestone"}])
+    fake_runner(
+        stdout=["backend log line"],
+        stderr=["Traceback (most recent call last):"],
+        events=[{"type": "milestone", "text": "a milestone"}],
+    )
     rc = controller.run(job(echo=True), ws, TOY)
     out, err = capfd.readouterr()
     assert rc == 0 and "backend log line\n" in out and "a milestone" not in out + err
@@ -350,7 +419,13 @@ def test_summary_renders_a_record_as_the_job_printed_it(ws, fake_runner, monkeyp
     # the same output, from the record, with each program's fixed status line (on stderr in the job)
     live = out.splitlines()  # the summary adds the machine under the job line, and the status lines
     assert shown.splitlines()[2].endswith(" cores, " + shown.splitlines()[2].rsplit(", ", 1)[1])
-    assert shown.splitlines() == [*live[:2], shown.splitlines()[2], *live[2:4], "✓ fake.run  0 s", *live[4:]]
+    assert shown.splitlines() == [
+        *live[:2],
+        shown.splitlines()[2],
+        *live[2:4],
+        "✓ fake.run  0 s",
+        *live[4:],
+    ]
     assert summarize() == shown  # the current directory's records
 
 
@@ -359,6 +434,7 @@ def test_summary_reads_the_current_format_only(ws, fake_runner, monkeypatch):
     run(ws)
     monkeypatch.chdir(ws)
     record = sidecar_read(ws / "toy.fake.jsonl")
+
     def header(**changed):
         return json.dumps({"kind": "header", **record.header, **changed}) + "\n"
 
@@ -368,11 +444,26 @@ def test_summary_reads_the_current_format_only(ws, fake_runner, monkeypatch):
     # the front end's content, another
     (ws / "toy.results.jsonl").write_text(header(front_end_format="toy-results/0"))
     (ws / "toy.other.jsonl").write_text(header(front_end="jacks"))
-    out = summarize("toy.fake.jsonl", "toy.old.jsonl", "toy.layout.jsonl", "toy.results.jsonl", "toy.other.jsonl")
+    out = summarize(
+        "toy.fake.jsonl",
+        "toy.old.jsonl",
+        "toy.layout.jsonl",
+        "toy.results.jsonl",
+        "toy.other.jsonl",
+    )
     assert "▸ fake.run" in out
-    assert "toy.old.jsonl: made by an older version of toy (format 'toy-job/4'; this one reads mxmod-job/1)" in out
-    assert "toy.layout.jsonl: made by another version of toy (format 'mxmod-job/0'; this one reads mxmod-job/1)" in out
-    assert "toy.results.jsonl: made by another version of toy ('toy-results/0'; this one reads toy-results/1)" in out
+    assert (
+        "toy.old.jsonl: made by an older version of toy (format 'toy-job/4'; this one reads mxmod-job/1)"
+        in out
+    )
+    assert (
+        "toy.layout.jsonl: made by another version of toy (format 'mxmod-job/0'; this one reads mxmod-job/1)"
+        in out
+    )
+    assert (
+        "toy.results.jsonl: made by another version of toy ('toy-results/0'; this one reads toy-results/1)"
+        in out
+    )
     assert "toy.other.jsonl: a jacks job record, not toy's" in out
 
 
@@ -392,8 +483,12 @@ def test_summary_wraps_a_long_error(ws, fake_runner, monkeypatch):
     run(ws)
     monkeypatch.chdir(ws)
     lines = summarize("toy.fake.jsonl").splitlines()
-    error = lines[lines.index(next(l for l in lines if l.startswith("  error:"))):]
-    assert len(error) == 2 and all(len(l) <= 88 for l in error) and error[1].startswith(" " * 9 + "from,")
+    error = lines[lines.index(next(l for l in lines if l.startswith("  error:"))) :]
+    assert (
+        len(error) == 2
+        and all(len(l) <= 88 for l in error)
+        and error[1].startswith(" " * 9 + "from,")
+    )
     assert " ".join(l.strip() for l in error) == f"error: {reason}"
 
 
@@ -455,14 +550,44 @@ def test_fused_command_record_and_lines(ws, fake_runner):
         outputs=["fake.out", "fake.log", "later.log"],
         write=[],
         programs=[
-            {"backend": "fake.run", "argv": ["fake.run", "in.expt"], "inputs": ["in.expt"], "outputs": ["fake.out", "fake.log"], "shown": ["in.expt"], "set_by_front_end": 1},
-            {"backend": "fake.later", "argv": later, "inputs": ["fake.out"], "outputs": ["fake.out", "later.log"], "shown": ["fake.out"], "set_by_front_end": 1},
+            {
+                "backend": "fake.run",
+                "argv": ["fake.run", "in.expt"],
+                "inputs": ["in.expt"],
+                "outputs": ["fake.out", "fake.log"],
+                "shown": ["in.expt"],
+                "set_by_front_end": 1,
+            },
+            {
+                "backend": "fake.later",
+                "argv": later,
+                "inputs": ["fake.out"],
+                "outputs": ["fake.out", "later.log"],
+                "shown": ["fake.out"],
+                "set_by_front_end": 1,
+            },
         ],
         events=[
             {"type": "result", "program": "fake.run", "data": {"results": {"n_spots": 5}}},
-            {"type": "program", "phase": "start", "program": "fake.later", "write_first": ["fake.out", "fake.log"]},
-            {"type": "result", "program": "fake.later", "data": {"results": {"cell_refined": [1, 2, 3, 90, 90, 90]}}},
-            {"type": "program", "phase": "end", "program": "fake.later", "exit_code": 0, "wall": 1.5, "write_first": ["fake.out", "later.log"]},
+            {
+                "type": "program",
+                "phase": "start",
+                "program": "fake.later",
+                "write_first": ["fake.out", "fake.log"],
+            },
+            {
+                "type": "result",
+                "program": "fake.later",
+                "data": {"results": {"cell_refined": [1, 2, 3, 90, 90, 90]}},
+            },
+            {
+                "type": "program",
+                "phase": "end",
+                "program": "fake.later",
+                "exit_code": 0,
+                "wall": 1.5,
+                "write_first": ["fake.out", "later.log"],
+            },
         ],
     )
     rc, out, err = run(ws)
@@ -472,11 +597,23 @@ def test_fused_command_record_and_lines(ws, fake_runner):
     first, second = ({**p, **b} for p, b in zip(rec.plan, rec.steps))
     assert first["backend"] == "fake.run" and first["exit_code"] == 0
     assert first["outputs"] == ["fake.out", "fake.log"] and first["results"] == ["results.n_spots"]
-    assert second == {**second, "backend": "fake.later", "argv": later, "inputs": ["fake.out"], "exit_code": 0, "wall": 1.5}
-    assert second["outputs"] == ["fake.out", "later.log"] and second["results"] == ["results.cell_refined"]
+    assert second == {
+        **second,
+        "backend": "fake.later",
+        "argv": later,
+        "inputs": ["fake.out"],
+        "exit_code": 0,
+        "wall": 1.5,
+    }
+    assert second["outputs"] == ["fake.out", "later.log"] and second["results"] == [
+        "results.cell_refined"
+    ]
     assert [o["path"] for o in rec.footer["outputs"]] == ["fake.out", "fake.log", "later.log"]
     lines = out.splitlines()
-    assert lines[3] == "▸ fake.run in.expt  (+1 set by toy)" and "▸ fake.later fake.out  (+1 set by toy)" in lines
+    assert (
+        lines[3] == "▸ fake.run in.expt  (+1 set by toy)"
+        and "▸ fake.later fake.out  (+1 set by toy)" in lines
+    )
     # a fixed status line each (1.5 s, as reported)
     assert "✓ fake.run  " in err and "✓ fake.later  2 s" in err
     assert lines[-2:] == ["Wrote: fake.out fake.log later.log", "Time: 0 s"]
@@ -512,10 +649,10 @@ def test_a_later_program_failing_names_its_own_log(ws, fake_runner):
 def test_a_malformed_report_is_refused(ws, fake_runner):
     """A runner and a controller that disagree fail at once, saying so (protocol.py)."""
     fake_runner(raw='{"kind": "report", "programs": []}')
-    with pytest.raises(controller.JobError, match="report is malformed: report: missing main, params"):
+    with pytest.raises(
+        controller.JobError, match="report is malformed: report: missing main, params"
+    ):
         run(ws)
-
-
 
 
 def test_images_key_for_the_front_ends_commands():

@@ -60,7 +60,9 @@ def _spans(text: str) -> list[tuple[str, bool]]:
     return runs
 
 
-def _wrap_runs(runs: list[tuple[str, bool]], width: int, indent: int) -> list[list[tuple[str, bool]]]:
+def _wrap_runs(
+    runs: list[tuple[str, bool]], width: int, indent: int
+) -> list[list[tuple[str, bool]]]:
     """Runs wrapped at word boundaries (on their visible text), later lines indented; each line
     as runs again."""
     plain = "".join(t for t, _ in runs)
@@ -106,7 +108,12 @@ def plot_lines(title: str, series: dict[str, Any], **axis) -> list[str]:
     axis.setdefault("y_min", 0.0)
     bars, axis_style = _PAINT
     return record_plot(
-        series, title=title, caption_line=False, paint=lambda t: bars(t, "plot"), paint_axis=lambda t: axis_style(t, "dim"), **axis
+        series,
+        title=title,
+        caption_line=False,
+        paint=lambda t: bars(t, "plot"),
+        paint_axis=lambda t: axis_style(t, "dim"),
+        **axis,
     )
 
 
@@ -140,18 +147,30 @@ def images_key(experiments: list[dict[str, Any]], key_width: int) -> list[str]:
     """`Images:` and a row per experiment: its index (with more than one), its images (cut on the
     left with … to fit), its range. Dim: it names the data sets, it doesn't measure them."""
     rows = [
-        (str(i), e.get("images") or "?", f"{e['range'][0]}–{e['range'][1]}" if e.get("range") else "")
+        (
+            str(i),
+            e.get("images") or "?",
+            f"{e['range'][0]}–{e['range'][1]}" if e.get("range") else "",
+        )
         for i, e in enumerate(experiments)
     ]
     many = len(rows) > 1
     iw = max(len(r[0]) for r in rows) if many else 0
     rw = max(len(r[2]) for r in rows)
-    room = BOX_INNER - max(key_width, len("Images")) - 3 - (iw + 2 if many else 0) - (rw + 2 if rw else 0)
+    room = (
+        BOX_INNER
+        - max(key_width, len("Images"))
+        - 3
+        - (iw + 2 if many else 0)
+        - (rw + 2 if rw else 0)
+    )
     pw = max(min(max(len(r[1]) for r in rows), room), 8)
     out = []
     for n, (i, path, rng) in enumerate(rows):
-        path = path if len(path) <= pw else "…" + path[-(pw - 1):]
-        text = ((f"{i:>{iw}}  " if many else "") + f"{path:<{pw}}" + (f"  {rng}" if rng else "")).rstrip()
+        path = path if len(path) <= pw else "…" + path[-(pw - 1) :]
+        text = (
+            (f"{i:>{iw}}  " if many else "") + f"{path:<{pw}}" + (f"  {rng}" if rng else "")
+        ).rstrip()
         out.append(kv("Images", text) if n == 0 else _CONTINUED + text)
     return out
 
@@ -195,7 +214,9 @@ def wrap(line: str, indent: str = "  ", width: int = RULE_WIDTH) -> list[str]:
     # coloured lines (plots) are laid out to fit: never wrapped
     if "\x1b" in line or len(line) <= width:
         return [line]
-    return textwrap.wrap(line, width, subsequent_indent=indent, break_long_words=False, break_on_hyphens=False)
+    return textwrap.wrap(
+        line, width, subsequent_indent=indent, break_long_words=False, break_on_hyphens=False
+    )
 
 
 def job_lines(record: Record, sidecar_path: str, style=_plain) -> list[str]:
@@ -226,7 +247,9 @@ def program_line(record: Record, i: int, style=_plain) -> str:
     line = " ".join([entry["backend"], *words])
     if entry["set_by_front_end"]:
         line += f"  (+{entry['set_by_front_end']} set by {record.front_end})"
-    command = entry["backend"] if line.startswith(entry["backend"] + " ") else line.partition(" ")[0]
+    command = (
+        entry["backend"] if line.startswith(entry["backend"] + " ") else line.partition(" ")[0]
+    )
     rest = line[len(command) + 1 :]
     rest, sep, count = rest.partition("  (+")
     if len(line) + 2 > RULE_WIDTH:  # too long: the command wrapped, the count on a line of its own
@@ -235,7 +258,12 @@ def program_line(record: Record, i: int, style=_plain) -> str:
         if sep:
             lines.append("    " + style("(+" + count, "dim"))
         return "\n".join(lines)
-    return "▸ " + style(command, "command") + (" " + rest if rest else "") + (style("  (+" + count, "dim") if sep else "")
+    return (
+        "▸ "
+        + style(command, "command")
+        + (" " + rest if rest else "")
+        + (style("  (+" + count, "dim") if sep else "")
+    )
 
 
 def program_status(record: Record, i: int, style=_plain) -> str:
@@ -244,10 +272,16 @@ def program_status(record: Record, i: int, style=_plain) -> str:
     ok = body.get("exit_code") == 0
     icon = style("✓", "ok") if ok else style("✗", "error")
     wall = body.get("wall")
-    return f"{icon} {style(record.plan[i]['backend'], 'command')}" + (f"  {duration(wall)}" if wall is not None else "") + ("" if ok else "  failed")
+    return (
+        f"{icon} {style(record.plan[i]['backend'], 'command')}"
+        + (f"  {duration(wall)}" if wall is not None else "")
+        + ("" if ok else "  failed")
+    )
 
 
-def job_summary(record: Record, front: FrontEnd, style=_plain, plot_colour: str | None = None) -> list[str]:
+def job_summary(
+    record: Record, front: FrontEnd, style=_plain, plot_colour: str | None = None
+) -> list[str]:
     """The job's summary box, one per job after its last program, from the
     FOOTER only: the command's renderer (the front end's) over the results set (keys left null are
     left out), the Images key first for results about particular images; a gutter for the
@@ -271,7 +305,11 @@ def job_summary(record: Record, front: FrontEnd, style=_plain, plot_colour: str 
             # one list with the box's own keyed lines; set off from a table
             first = next((line for line in lines if line), "")
             gap = [] if _KEY in first else [""]
-            lines = [*images_key(_EXPERIMENTS, max((len(k) for k in keys), default=0)), *gap, *lines]
+            lines = [
+                *images_key(_EXPERIMENTS, max((len(k) for k in keys), default=0)),
+                *gap,
+                *lines,
+            ]
     elif footer.get("summary_error"):
         lines.append(f"(no summary: {footer['summary_error']})")
     if not any(lines):
@@ -293,10 +331,21 @@ def _box(title: str, results: list[str], style=_plain) -> list[str]:
 
     def row(text: str, visible: int, mark: bool = False) -> str:
         pad = " " * max(BOX_INNER - visible, 0)
-        return (style(MARK, "mark") if mark else " ") + " " + style("│", "dim") + " " + text + pad + " " + style("│", "dim")
+        return (
+            (style(MARK, "mark") if mark else " ")
+            + " "
+            + style("│", "dim")
+            + " "
+            + text
+            + pad
+            + " "
+            + style("│", "dim")
+        )
 
     def paint(runs: list[tuple[str, bool]]) -> str:
-        return "".join(style(t, "value") if value else style(t, "dim") if t.strip() else t for t, value in runs)
+        return "".join(
+            style(t, "value") if value else style(t, "dim") if t.strip() else t for t, value in runs
+        )
 
     fill = "─" * max(BOX_INNER - 1 - len(title), 0)
     lines = ["  " + style(f"╭─ {title} {fill}╮", "dim")]
@@ -337,13 +386,19 @@ def end_lines(record: Record, sidecar_path: str, style=_plain) -> list[str]:
     the top), and its time."""
     lines = []
     footer = record.footer or {}
-    warnings = [w["text"] for w in footer.get("warnings") or [] if w.get("from") != record.front_end]
+    warnings = [
+        w["text"] for w in footer.get("warnings") or [] if w.get("from") != record.front_end
+    ]
     if warnings:
         first = warnings[0].splitlines()[0] if warnings[0] else ""
         more = f" (and {len(warnings) - 1} more; see the record)" if len(warnings) > 1 else ""
         text = wrap(f"{MARK} Warning: {first}{more}", indent=" " * 11)
         lines += [style(MARK, "mark") + " " + style("Warning:", "dim") + text[0][10:]] + text[1:]
-    wrote = [o["path"] for o in footer.get("outputs", []) if os.path.basename(o["path"]) != os.path.basename(sidecar_path)]
+    wrote = [
+        o["path"]
+        for o in footer.get("outputs", [])
+        if os.path.basename(o["path"]) != os.path.basename(sidecar_path)
+    ]
     text = wrap("Wrote: " + " ".join(wrote), indent=" " * 7)
     lines += [style("Wrote:", "dim") + text[0][6:], *text[1:]]
     time = (footer.get("resources") or {}).get("wall")
@@ -361,16 +416,28 @@ def machine_line(record: Record, style=_plain) -> list[str]:
         return []
     text = line(m)
     if len(text) > RULE_WIDTH:
-        text = "…" + text[-(RULE_WIDTH - 1):]
+        text = "…" + text[-(RULE_WIDTH - 1) :]
     return [" " * (RULE_WIDTH - len(text)) + style(text, "dim")]
 
 
-def render(record: Record, sidecar_path: str, front: FrontEnd, style=_plain, plot_colour: str | None = None, machine: bool = False) -> list[str]:
+def render(
+    record: Record,
+    sidecar_path: str,
+    front: FrontEnd,
+    style=_plain,
+    plot_colour: str | None = None,
+    machine: bool = False,
+) -> list[str]:
     """A job's whole output on stdout, as it printed it (and `summary` shows it): the banner,
     the job lines; for each program its ▸ line and its fixed status line (stderr when live); the
     job's summary; then what the job wrote and its time."""
     job = job_lines(record, sidecar_path, style)
-    lines = [banner(record, style), job[0], *(machine_line(record, style) if machine else []), *job[1:]]
+    lines = [
+        banner(record, style),
+        job[0],
+        *(machine_line(record, style) if machine else []),
+        *job[1:],
+    ]
     for i, body in enumerate(record.steps):
         if body.get("exit_code") is None and i > 0:
             break  # not reached
@@ -383,6 +450,7 @@ def render(record: Record, sidecar_path: str, front: FrontEnd, style=_plain, plo
 
 def table(rows: list[tuple], header=("Overall", "Low", "High")) -> list[str]:
     """Rows of (label, values[, format[, mark]]) under a header, the values right-aligned."""
+
     def fmt(v, f):
         if v is None:
             return "—"
@@ -398,8 +466,18 @@ def table(rows: list[tuple], header=("Overall", "Low", "High")) -> list[str]:
     marks = [bool(row[3]) if len(row) > 3 else False for row in rows]
     rows = [row[:2] for row in rows]
     lw = max([len(label) for label, _ in rows] + [8])
-    widths = [max([len(h)] + [len(c[i]) for c in cells if i < len(c)]) for i, h in enumerate(header)]
+    widths = [
+        max([len(h)] + [len(c[i]) for c in cells if i < len(c)]) for i, h in enumerate(header)
+    ]
     out = [" " * lw + "".join(f"  {h:>{w}}" for h, w in zip(header, widths))]
     for (label, _), c, m in zip(rows, cells, marks):  # every cell a value but a missing one
-        out.append(marked(f"{label:<{lw}}" + "".join("  " + " " * (w - len(x)) + (x if x == "—" else v(x)) for x, w in zip(c, widths)), m))
+        out.append(
+            marked(
+                f"{label:<{lw}}"
+                + "".join(
+                    "  " + " " * (w - len(x)) + (x if x == "—" else v(x)) for x, w in zip(c, widths)
+                ),
+                m,
+            )
+        )
     return out

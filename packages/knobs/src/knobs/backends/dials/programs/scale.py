@@ -91,7 +91,6 @@ def plan(job) -> Plan:
     return p
 
 
-
 # --- results ---------------------------------------------------------------------------------
 
 # What the hooks below rely on in DIALS, confirmed by `python -m knobs.backends.dials.check`: the
@@ -114,11 +113,15 @@ def capture(c, job) -> None:
     c.wrap(
         "dials.algorithms.scaling.observers",
         "resolution_cc_half",
-        lambda result, stats, *args, **kwargs: c.state.update(cc_half_limit=float(kwargs.get("limit", args[0] if args else 0.3))),
+        lambda result, stats, *args, **kwargs: c.state.update(
+            cc_half_limit=float(kwargs.get("limit", args[0] if args else 0.3))
+        ),
     )
     c.tap(
         r"^Resolution limit suggested from CC. fit \(limit CC.=([\d.]+)\): ([\d.]+)",
-        lambda m, r: c.state.update(d_min_suggested=float(m.group(2)), cc_half_limit=float(m.group(1))),
+        lambda m, r: c.state.update(
+            d_min_suggested=float(m.group(2)), cc_half_limit=float(m.group(1))
+        ),
     )
     c.keep_saved()
 
@@ -127,7 +130,11 @@ def finish(c, job, rc) -> None:
     if rc != 0:
         return
     s = c.state
-    r = {"table1": s.get("table1"), "d_min_suggested": s.get("d_min_suggested"), "cc_half_limit": s.get("cc_half_limit")}
+    r = {
+        "table1": s.get("table1"),
+        "d_min_suggested": s.get("d_min_suggested"),
+        "cc_half_limit": s.get("cc_half_limit"),
+    }
     if s.get("table1_cut"):
         r["table1_cut"] = s["table1_cut"]
     # dials.scale's (its hooks finish before a later program runs)
@@ -146,7 +153,14 @@ def _error_models(experiments) -> list:
         config = e.scaling_model.configdict if e.scaling_model else {}
         if "error_model_parameters" in config:
             a, b = (abs(v) for v in config["error_model_parameters"][:2])
-            out.append({"type": config.get("error_model_type"), "a": round(a, 5), "b": round(b, 5), "isa": round(1 / (a * b), 3) if a * b else None})
+            out.append(
+                {
+                    "type": config.get("error_model_type"),
+                    "a": round(a, 5),
+                    "b": round(b, 5),
+                    "isa": round(1 / (a * b), 3) if a * b else None,
+                }
+            )
         else:
             out.append(None)
     return out
@@ -164,20 +178,31 @@ def _curves(experiments) -> list:
     out = []
     for e in experiments:
         model, scan = e.scaling_model, e.scan
-        if model is None or scan is None or scan.is_still() or getattr(model, "id_", "") != "physical":
+        if (
+            model is None
+            or scan is None
+            or scan.is_still()
+            or getattr(model, "id_", "") != "physical"
+        ):
             out.append(None)
             continue
         first, last = scan.get_image_range()
-        centres = [scan.get_angle_from_image_index(i + 0.5, deg=True) for i in range(first, last + 1)]
+        centres = [
+            scan.get_angle_from_image_index(i + 0.5, deg=True) for i in range(first, last + 1)
+        ]
         series = {}
         for component in ("scale", "decay"):
             if component not in model.configdict["corrections"]:
                 continue
             _, _, _, phis, values = _get_smooth_plotting_data_from_model(model, component=component)
             phis, values = list(phis), list(values)
-            per_image = [values[min(range(len(phis)), key=lambda k: abs(phis[k] - a))] for a in centres]
+            per_image = [
+                values[min(range(len(phis)), key=lambda k: abs(phis[k] - a))] for a in centres
+            ]
             if component == "decay":  # exp(B / 2d²) at d = 1: B = 2 ln s
                 per_image = [2 * math.log(v) if v > 0 else None for v in per_image]
-            series["scale" if component == "scale" else "relative_b"] = binned(per_image, first, osc=scan.get_oscillation()[1])
+            series["scale" if component == "scale" else "relative_b"] = binned(
+                per_image, first, osc=scan.get_oscillation()[1]
+            )
         out.append(series)
     return out

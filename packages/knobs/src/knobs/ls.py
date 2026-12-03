@@ -122,7 +122,9 @@ def _template_row(template: str, numbers: dict[int, bool]) -> Row:
     return row
 
 
-def _master_row(master: str, present: bool, listing: tuple[str, dict[str, bool]]) -> tuple[Row, set[str] | None]:
+def _master_row(
+    master: str, present: bool, listing: tuple[str, dict[str, bool]]
+) -> tuple[Row, set[str] | None]:
     """A master's row, and the data files it links (None if it couldn't be read)."""
     row = Row(master)
     if not present:
@@ -178,7 +180,7 @@ def _master_row(master: str, present: bool, listing: tuple[str, dict[str, bool]]
 
 
 def _state(path: str, listing: tuple[str, dict[str, bool]]) -> str:
-    """"file", "broken" (a link with no content) or "missing". A data file in the listed directory
+    """ "file", "broken" (a link with no content) or "missing". A data file in the listed directory
     (as Eiger's are, next to their master) is looked up in that listing, not stat'ed: on NFS each
     stat may be a round trip, and a beamtime has thousands of data files."""
     directory, names = listing

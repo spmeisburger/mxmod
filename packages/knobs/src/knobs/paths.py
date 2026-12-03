@@ -34,7 +34,9 @@ def _is_url(path: str) -> bool:
     return "://" in path
 
 
-def relative_imageset_paths(imagesets: list[dict], directory: str, keep: set[str] = frozenset()) -> bool:
+def relative_imageset_paths(
+    imagesets: list[dict], directory: str, keep: set[str] = frozenset()
+) -> bool:
     """Make serialized imageset paths relative to `directory`, except those in `keep` (absolute
     paths the user gave); True if any changed.
 

@@ -43,7 +43,11 @@ MESSAGES = [
     Abort(),
     Shown(),
     Report(
-        programs=[ProgramPlan("dials.scale", ["dials.scale", "a.expt"], ["a.expt"], ["scaled.expt"], ["a.expt"], 3)],
+        programs=[
+            ProgramPlan(
+                "dials.scale", ["dials.scale", "a.expt"], ["a.expt"], ["scaled.expt"], ["a.expt"], 3
+            )
+        ],
         params=[Setting("d_min", "1.5", "--d-min")],
         outputs=["scaled.expt"],
         inputs=["a.expt"],
@@ -51,9 +55,17 @@ MESSAGES = [
         notes=["a note"],
     ),
     Report(errors=["refused"], versions={"python": "3.14"}),
-    Result(program="dials.index", data={"results": {"cell": [[1, 2, 3, 90, 90, 90]]}}, early=True, seq=3, time=1.5),
+    Result(
+        program="dials.index",
+        data={"results": {"cell": [[1, 2, 3, 90, 90, 90]]}},
+        early=True,
+        seq=3,
+        time=1.5,
+    ),
     Milestone(text="row", header="head", table="index.cycles", seq=4),
-    Experiments(items=[{"identifier": "a", "images": "x_master.h5", "range": [1, 100], "crystal": 0}]),
+    Experiments(
+        items=[{"identifier": "a", "images": "x_master.h5", "range": [1, 100], "crystal": 0}]
+    ),
     Progress(text="image 5/10"),
     BackendWarning(text="careful"),
     ProgramEvent(phase="start", program="mxi convert"),
@@ -71,8 +83,23 @@ def test_round_trip(message):
 
 def test_every_field_is_on_the_wire():
     wire = encode(Done())
-    assert set(wire) == {"kind", "patches", "warnings", "results_wall", "error", "traceback", "hint", "summary_error"}
-    assert encode(Progress(text="x")) == {"kind": "event", "type": "progress", "seq": 0, "time": 0.0, "text": "x"}
+    assert set(wire) == {
+        "kind",
+        "patches",
+        "warnings",
+        "results_wall",
+        "error",
+        "traceback",
+        "hint",
+        "summary_error",
+    }
+    assert encode(Progress(text="x")) == {
+        "kind": "event",
+        "type": "progress",
+        "seq": 0,
+        "time": 0.0,
+        "text": "x",
+    }
 
 
 def test_missing_and_unknown_keys_refused():

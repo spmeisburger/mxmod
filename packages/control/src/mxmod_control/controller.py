@@ -70,7 +70,9 @@ def describe(job: Job, report: Report, sidecar_path: str, stale: Sequence[str] =
     lines += [f"  {f}" for f in job.reads] or ["  none"]
     lines.append("parameters:")
     width = max((len(p.key) + len(p.value) for p in report.params), default=0) + 3
-    lines += [f"  {(p.key + ' = ' + p.value).ljust(width)}  [{p.source}]" for p in report.params] or ["  none"]
+    lines += [
+        f"  {(p.key + ' = ' + p.value).ljust(width)}  [{p.source}]" for p in report.params
+    ] or ["  none"]
     lines.append("outputs:")
     lines += [f"  {o}" for o in [*report.outputs, sidecar_path]]
     if stale:
@@ -99,7 +101,9 @@ def _failure(console: Console, record: dict, backend: str, sidecar_path: str) ->
         _say(console, "hint", record["hint"])
 
 
-def _event(event: Event, summary, backend_warnings, console: Console, echo: bool, tracker=None) -> None:
+def _event(
+    event: Event, summary, backend_warnings, console: Console, echo: bool, tracker=None
+) -> None:
     """Fold a runner event into the record: results into the summary (an early one, sent before
     its step ends, kept like the rest: the record's lines are written as sections end), each
     result's keys credited to the program that produced it; milestones printed, progress to the
@@ -115,7 +119,12 @@ def _event(event: Event, summary, backend_warnings, console: Console, echo: bool
     elif isinstance(event, Experiments):
         if tracker is not None:  # image paths from the job's directory to the record's
             tracker.record.footer["experiments"] = [
-                {**e, "images": sidecar.relative(e["images"], tracker.cwd, tracker.sidecar_dir) if e.get("images") and "://" not in e["images"] else e.get("images")}
+                {
+                    **e,
+                    "images": sidecar.relative(e["images"], tracker.cwd, tracker.sidecar_dir)
+                    if e.get("images") and "://" not in e["images"]
+                    else e.get("images"),
+                }
                 for e in event.items
             ]
     elif isinstance(event, Milestone):
@@ -137,13 +146,22 @@ def _event(event: Event, summary, backend_warnings, console: Console, echo: bool
         if event.how is not None:
             action["how"] = event.how
         entry = tracker.entry(event.program) if event.program else None
-        (entry.setdefault("actions", []) if entry is not None else tracker.record.footer["actions"]).append(action)
+        (
+            entry.setdefault("actions", [])
+            if entry is not None
+            else tracker.record.footer["actions"]
+        ).append(action)
     elif isinstance(event, ProgramEvent) and tracker is not None:
         if event.phase == "start":
             tracker.start(event.program)
-        elif tracker.current is not None and tracker.record.plan[tracker.current]["backend"] == event.program:
+        elif (
+            tracker.current is not None
+            and tracker.record.plan[tracker.current]["backend"] == event.program
+        ):
             if event.patches:  # in effect during the step
-                tracker.record.steps[tracker.current]["patches"] = [dataclasses.asdict(u) for u in event.patches]
+                tracker.record.steps[tracker.current]["patches"] = [
+                    dataclasses.asdict(u) for u in event.patches
+                ]
             tracker.end(event.exit_code if event.exit_code is not None else 0, wall=event.wall)
 
 
@@ -197,9 +215,13 @@ def run(
     outdir = job.options.outdir
 
     if outputs.shadow_directory(cwd):
-        raise JobError(f"{front.name} can't run in a Snakemake shadow directory (relative image paths would break); drop shadow: from the rule")
+        raise JobError(
+            f"{front.name} can't run in a Snakemake shadow directory (relative image paths would break); drop shadow: from the rule"
+        )
     if outdir and not (cwd / outdir).is_dir():
-        raise JobError(f"--outdir {outdir}: no such directory ({front.name} doesn't create directories)")
+        raise JobError(
+            f"--outdir {outdir}: no such directory ({front.name} doesn't create directories)"
+        )
     sidecar_dir = cwd / outdir if outdir else cwd
 
     echo = job.options.echo
@@ -218,10 +240,18 @@ def run(
         )
     finally:
         theirs.close()
-    console = Console(err, job.command, status=False if echo else None, echo=out if echo else None, name=front.name)
+    console = Console(
+        err,
+        job.command,
+        status=False if echo else None,
+        echo=out if echo else None,
+        name=front.name,
+    )
     console.capture(process.stdout, process.stderr)
     try:
-        return _supervise(job, cwd, front, channel, process, sidecar_dir, dry_run, no_clobber, out, console, echo)
+        return _supervise(
+            job, cwd, front, channel, process, sidecar_dir, dry_run, no_clobber, out, console, echo
+        )
     finally:
         channel.close()
         if process.poll() is None:
@@ -230,7 +260,19 @@ def run(
         console.stop()
 
 
-def _supervise(job: Job, cwd, front: FrontEnd, channel: Channel, process, sidecar_dir, dry_run, no_clobber, out, err: Console, echo) -> int:
+def _supervise(
+    job: Job,
+    cwd,
+    front: FrontEnd,
+    channel: Channel,
+    process,
+    sidecar_dir,
+    dry_run,
+    no_clobber,
+    out,
+    err: Console,
+    echo,
+) -> int:
     options = job.options
     warnings: list[dict] = []  # {"from": the front end or the backend, "text": …}
 
@@ -269,7 +311,9 @@ def _supervise(job: Job, cwd, front: FrontEnd, channel: Channel, process, sideca
     if own:
         channel.send(Abort())
         process.wait()
-        raise JobError(f"{', '.join(sorted(own))}: an input of this job, and stale for the stem it writes; give the outputs another --prefix")
+        raise JobError(
+            f"{', '.join(sorted(own))}: an input of this job, and stale for the stem it writes; give the outputs another --prefix"
+        )
 
     if dry_run:
         for warning in report.warnings:
@@ -287,7 +331,9 @@ def _supervise(job: Job, cwd, front: FrontEnd, channel: Channel, process, sideca
         channel.send(Abort())
         process.wait()
         found = [*present, *stale]
-        raise JobError(f"--no-clobber: {', '.join(found)} already exist{'s' if len(found) == 1 else ''}")
+        raise JobError(
+            f"--no-clobber: {', '.join(found)} already exist{'s' if len(found) == 1 else ''}"
+        )
 
     # the HEADER: what the front end was asked and planned
     header = {
@@ -313,7 +359,9 @@ def _supervise(job: Job, cwd, front: FrontEnd, channel: Channel, process, sideca
         ],
         "params": [dataclasses.asdict(p) for p in report.params],
         "param_files": [sidecar.file_info(f, cwd, sidecar_dir) for f in job.param_files],
-        "inputs": [sidecar.file_info(f, cwd, sidecar_dir) for f in report.inputs if (cwd / f).is_file()],
+        "inputs": [
+            sidecar.file_info(f, cwd, sidecar_dir) for f in report.inputs if (cwd / f).is_file()
+        ],
         "outputs": [sidecar.relative(o, cwd, sidecar_dir) for o in report.outputs],  # planned
         "overwritten": [sidecar.file_info(f, cwd, sidecar_dir) for f in present],
         "removed": [sidecar.file_info(f, cwd, sidecar_dir) for f in stale],
@@ -332,7 +380,10 @@ def _supervise(job: Job, cwd, front: FrontEnd, channel: Channel, process, sideca
     record = sidecar.Record(header, footer={"experiments": [], "summary": {}, "actions": []})
     # the job's first lines, then what the front end has to say about it
     style = styler(out)
-    out.write("\n".join([digest.banner(record, style), *digest.job_lines(record, sidecar_path, style)]) + "\n")
+    out.write(
+        "\n".join([digest.banner(record, style), *digest.job_lines(record, sidecar_path, style)])
+        + "\n"
+    )
     out.flush()
     for warning in report.warnings:
         warn(warning)
@@ -411,12 +462,21 @@ def _supervise(job: Job, cwd, front: FrontEnd, channel: Channel, process, sideca
             outputs=written,
             end=sidecar.now(),
             exit_code=rc,
-            resources=_resources(wall) | ({"results": done.results_wall} if done and done.results_wall is not None else {}),
+            resources=_resources(wall)
+            | ({"results": done.results_wall} if done and done.results_wall is not None else {}),
             warnings=warnings + backend_warnings,
         )
         failed_program = tracker.failed or backend
         if not ok:
-            footer["error"] = _error(rc, done, [*err.tail, *err.err_tail], interrupted, missing, sync_errors, failed_program)
+            footer["error"] = _error(
+                rc,
+                done,
+                [*err.tail, *err.err_tail],
+                interrupted,
+                missing,
+                sync_errors,
+                failed_program,
+            )
             if done and done.traceback:
                 footer["traceback"] = done.traceback
             if done and done.hint:
@@ -448,12 +508,20 @@ def _supervise(job: Job, cwd, front: FrontEnd, channel: Channel, process, sideca
         if rc != 0:
             if "print_help" not in fired:
                 reason = footer.get("error", "")
-                reason = "" if reason.startswith(f"{failed_program} exited") or reason == "interrupted" else f": {reason.rstrip('.')}"
+                reason = (
+                    ""
+                    if reason.startswith(f"{failed_program} exited") or reason == "interrupted"
+                    else f": {reason.rstrip('.')}"
+                )
                 _say(err, "error", f"{failed_program} failed (exit {rc}){reason}{see}")
             # 130: as a shell reports Ctrl-C, however the runner ended
             return 130 if interrupted else rc
         if missing:
-            _say(err, "error", f"{failed_program} exited 0 but didn't write {', '.join(missing)}{see}")
+            _say(
+                err,
+                "error",
+                f"{failed_program} exited 0 but didn't write {', '.join(missing)}{see}",
+            )
         if sync_errors:
             _say(err, "error", "couldn't sync outputs to storage: " + "; ".join(sync_errors))
         return 1
@@ -467,7 +535,16 @@ class _Programs:
     job's one summary box follows its last program). The runner starts and ends each; one it
     didn't end (killed) is ended at the end of the job."""
 
-    def __init__(self, record, console: Console, out, style, cwd: Path, sidecar_dir: Path, writer: sidecar.Writer | None = None):
+    def __init__(
+        self,
+        record,
+        console: Console,
+        out,
+        style,
+        cwd: Path,
+        sidecar_dir: Path,
+        writer: sidecar.Writer | None = None,
+    ):
         self.record, self.console, self.out, self.style = record, console, out, style
         self.cwd, self.sidecar_dir = cwd, sidecar_dir
         self.current: int | None = None

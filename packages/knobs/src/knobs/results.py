@@ -12,7 +12,11 @@ MIN_BINS = 20  # sweeps under 100°: narrower bins, so there are this many (one 
 
 
 def binned(
-    values: list[float | None], first: int, max_bins: int = MAX_BINS, digits: int = 4, osc: float | None = None
+    values: list[float | None],
+    first: int,
+    max_bins: int = MAX_BINS,
+    digits: int = 4,
+    osc: float | None = None,
 ) -> dict[str, Any]:
     """A per-image series in bins, each the mean of its images with data (None if none has). With
     the oscillation width `osc`: bins of 5° (round(5 / osc) images), narrowed for a sweep under 100°

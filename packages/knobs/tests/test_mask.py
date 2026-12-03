@@ -15,15 +15,23 @@ from testdata import MAC1_CBF
 
 def mxi_rectangle(x0, y0, x1, y1, n=12):
     """mxi: pixel (i, j) masked when its centre lies in [x0, x1] × [y0, y1]."""
-    return {(i, j) for i, j in itertools.product(range(n), repeat=2) if x0 <= i + 0.5 <= x1 and y0 <= j + 0.5 <= y1}
+    return {
+        (i, j)
+        for i, j in itertools.product(range(n), repeat=2)
+        if x0 <= i + 0.5 <= x1 and y0 <= j + 0.5 <= y1
+    }
 
 
 def dials_rectangle(x0, x1, y0, y1, n=12):
     """DIALS (dxtbx/masking/masking.h): indices in [x0, x1) × [y0, y1)."""
-    return {(i, j) for i, j in itertools.product(range(n), repeat=2) if x0 <= i < x1 and y0 <= j < y1}
+    return {
+        (i, j) for i, j in itertools.product(range(n), repeat=2) if x0 <= i < x1 and y0 <= j < y1
+    }
 
 
-@pytest.mark.parametrize("shape", [(0, 0, 4, 3), (1.2, 0.5, 6.7, 3.5), (2.5, 2.5, 3.5, 3.5), (0.6, 0.6, 0.9, 5)])
+@pytest.mark.parametrize(
+    "shape", [(0, 0, 4, 3), (1.2, 0.5, 6.7, 3.5), (2.5, 2.5, 3.5, 3.5), (0.6, 0.6, 0.9, 5)]
+)
 def test_rectangle_is_exact(shape):
     dials = gm.rectangle(*shape)
     expected = mxi_rectangle(*shape)
@@ -35,14 +43,19 @@ def test_rectangle_without_pixel_centres():
 
 
 def test_circle():
-    assert gm.circle(729.3, 866.0, 40.2) == ((729, 866, 40), "circle (729.3, 866, 40.2) applied as (729.5, 866.5, 40)")
+    assert gm.circle(729.3, 866.0, 40.2) == (
+        (729, 866, 40),
+        "circle (729.3, 866, 40.2) applied as (729.5, 866.5, 40)",
+    )
     # exactly representable: no note
     assert gm.circle(1220.5, 1225.5, 14) == ((1220, 1225, 14), None)
     assert gm.circle(1220, 1225, 14)[0] == (1220, 1225, 14)  # half up, not round-half-to-even
     # DIALS's circle, (i - xc)² + (j - yc)² < r², is centred on pixel (xc, yc)'s centre
     xc, yc, r = gm.circle(5.5, 5.5, 3)[0]
     for i, j in itertools.product(range(12), repeat=2):
-        assert ((i - xc) ** 2 + (j - yc) ** 2 < r * r) == (math.dist((i + 0.5, j + 0.5), (5.5, 5.5)) < 3)
+        assert ((i - xc) ** 2 + (j - yc) ** 2 < r * r) == (
+            math.dist((i + 0.5, j + 0.5), (5.5, 5.5)) < 3
+        )
 
 
 def test_polygon():
@@ -75,7 +88,10 @@ def test_plan_and_regions():
         "output.mask=p_pixels.mask",
         "output.log=p_dials.generate_mask.log",
     ]
-    assert p.outputs == ["p_masked.expt", "p_pixels.mask", "p_dials.generate_mask.log"] and not p.extra_files
+    assert (
+        p.outputs == ["p_masked.expt", "p_pixels.mask", "p_dials.generate_mask.log"]
+        and not p.extra_files
+    )
     assert any("covers no pixel centre" in n for n in p.notes)
     # the regions as DIALS applies them, in mxi's terms: masked.expt's `untrusted` key
     assert p.untrusted == [
@@ -100,13 +116,28 @@ def test_mask_then_find_spots(tmp_path, monkeypatch, capfd):
     monkeypatch.chdir(tmp_path)
     assert main(["import", "data/mac1_12_1_#####.cbf", "--image-range", "1,5"]) == 0
     # the left half of the detector, corner to corner, mxi-style
-    assert main(["generate_mask", "imported", "--untrusted-rectangle", "0,0,1200,2527", "--untrusted-circle", "1220,1225,14"]) == 0
+    assert (
+        main(
+            [
+                "generate_mask",
+                "imported",
+                "--untrusted-rectangle",
+                "0,0,1200,2527",
+                "--untrusted-circle",
+                "1220,1225,14",
+            ]
+        )
+        == 0
+    )
     # knobs's messages wrap
     assert "applied as (1220.5, 1225.5, 14)" in capfd.readouterr().err.replace("\n" + " " * 9, " ")
     expt = json.loads((tmp_path / "masked.expt").read_text())
     assert expt["imageset"][0]["mask"] == "pixels.mask"
     # the regions as applied, for mxi, grouped by kind
-    assert expt["imageset"][0]["untrusted"] == [{"circle": [1220.5, 1225.5, 14]}, {"rectangle": [0, 0, 1200, 2527]}]
+    assert expt["imageset"][0]["untrusted"] == [
+        {"circle": [1220.5, 1225.5, 14]},
+        {"rectangle": [0, 0, 1200, 2527]},
+    ]
     rec = sidecar_read(tmp_path / "knobs.generate_mask.jsonl")
     assert rec.status == "ok" and "expt_untrusted" in rec.header["patches"]
 

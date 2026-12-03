@@ -24,7 +24,12 @@ def _cpu() -> str | None:
                     if line.startswith("model name"):
                         return " ".join(line.partition(":")[2].split())
         elif platform.system() == "Darwin":
-            out = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, timeout=5)
+            out = subprocess.run(
+                ["sysctl", "-n", "machdep.cpu.brand_string"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
             return out.stdout.strip() or None
     except (OSError, subprocess.SubprocessError):
         pass
@@ -38,7 +43,10 @@ def _cgroup_dirs(root: Path, proc: Path) -> list[Path]:
         text = proc.read_text()
     except OSError:
         return [root] if root.is_dir() else []
-    path = next((line.split("::", 1)[1].strip() for line in text.splitlines() if line.startswith("0::")), "/")
+    path = next(
+        (line.split("::", 1)[1].strip() for line in text.splitlines() if line.startswith("0::")),
+        "/",
+    )
     here = root / path.lstrip("/")
     if not here.is_dir():  # in a container the namespace's root is its own cgroup
         here = root
@@ -56,7 +64,9 @@ def _read(path: Path) -> str | None:
         return None
 
 
-def cgroup_limits(root: Path = Path("/sys/fs/cgroup"), proc: Path = Path("/proc/self/cgroup")) -> dict[str, float | int]:
+def cgroup_limits(
+    root: Path = Path("/sys/fs/cgroup"), proc: Path = Path("/proc/self/cgroup")
+) -> dict[str, float | int]:
     """The CPU and memory limits a cgroup sets on this process (what docker --cpus/--memory,
     Kubernetes and Slurm set), the tightest of its cgroup and its parents': `cpus` (quota over
     period, cpu.max; v1: cpu.cfs_quota_us / cpu.cfs_period_us), `memory` (bytes, memory.max; v1:
@@ -71,7 +81,14 @@ def cgroup_limits(root: Path = Path("/sys/fs/cgroup"), proc: Path = Path("/proc/
             limits["memory"] = min(limits.get("memory", 1 << 62), int(mem))
     v1_cpu, v1_mem = root / "cpu", root / "memory"  # cgroup v1, as a container sees it
     quota, period = _read(v1_cpu / "cpu.cfs_quota_us"), _read(v1_cpu / "cpu.cfs_period_us")
-    if quota and period and quota.lstrip("-").isdigit() and int(quota) > 0 and period.isdigit() and int(period):
+    if (
+        quota
+        and period
+        and quota.lstrip("-").isdigit()
+        and int(quota) > 0
+        and period.isdigit()
+        and int(period)
+    ):
         limits["cpus"] = min(limits.get("cpus", float("inf")), int(quota) / int(period))
     if (mem := _read(v1_mem / "memory.limit_in_bytes")) and mem.isdigit() and int(mem) < 1 << 60:
         limits["memory"] = min(limits.get("memory", 1 << 62), int(mem))
@@ -106,7 +123,6 @@ def available() -> tuple[int, int | None]:
     return n, physical
 
 
-
 def _physical_memory() -> int | None:
     """Physical memory, bytes (the host's, in a container)."""
     try:
@@ -120,7 +136,11 @@ def detect() -> dict[str, Any]:
     job's limits applied); `limited`, the limits that applied (`cpus`, `memory`), if any."""
     limits = cgroup_limits() if platform.system() == "Linux" else {}
     physical = _physical_memory()
-    memory = min(physical, int(limits["memory"])) if physical and "memory" in limits else (int(limits["memory"]) if "memory" in limits else physical)
+    memory = (
+        min(physical, int(limits["memory"]))
+        if physical and "memory" in limits
+        else (int(limits["memory"]) if "memory" in limits else physical)
+    )
     m: dict[str, Any] = {
         "host": socket.gethostname().split(".")[0],
         "os": platform.system(),
@@ -129,7 +149,9 @@ def detect() -> dict[str, Any]:
         "cores": cores(limits),
         "memory": memory,
     }
-    limited = (["cpus"] if m["cores"] < cores({}) else []) + (["memory"] if "memory" in limits and (not physical or limits["memory"] < physical) else [])
+    limited = (["cpus"] if m["cores"] < cores({}) else []) + (
+        ["memory"] if "memory" in limits and (not physical or limits["memory"] < physical) else []
+    )
     if limited:
         m["limited"] = limited
     return m

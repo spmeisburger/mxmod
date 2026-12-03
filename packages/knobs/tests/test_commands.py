@@ -13,7 +13,15 @@ from mxmod_control.options import UsageError
 
 @pytest.fixture
 def ws(tmp_path):
-    for name in ("imported.expt", "strong.refl", "integrated.expt", "integrated.refl", "scaled.expt", "scaled.refl", "x_00001.cbf"):
+    for name in (
+        "imported.expt",
+        "strong.refl",
+        "integrated.expt",
+        "integrated.refl",
+        "scaled.expt",
+        "scaled.refl",
+        "x_00001.cbf",
+    ):
         (tmp_path / name).write_text("{}")
     return tmp_path
 
@@ -109,7 +117,12 @@ def test_generate_mask_errors(ws, flag, value):
 
 
 def test_find_spots_defaults(ws):
-    assert params(ws, "find_spots") == {"min_spot_size": 3, "max_spot_size": None, "max_separation": None, "no_shoeboxes": False}
+    assert params(ws, "find_spots") == {
+        "min_spot_size": 3,
+        "max_spot_size": None,
+        "max_separation": None,
+        "no_shoeboxes": False,
+    }
     assert params(ws, "find_spots", "--max-separation", "0")["max_separation"] == 0
 
 
@@ -140,8 +153,22 @@ def test_report_defaults(ws):
 
 
 def test_scale(ws):
-    v = params(ws, "scale", "--exclude", "0:101:120", "--exclude", "1:1:5", "--absorption-level", "high", "--anomalous")
-    assert v["exclude"] == ["0:101:120", "1:1:5"] and v["absorption_level"] == "high" and v["anomalous"]
+    v = params(
+        ws,
+        "scale",
+        "--exclude",
+        "0:101:120",
+        "--exclude",
+        "1:1:5",
+        "--absorption-level",
+        "high",
+        "--anomalous",
+    )
+    assert (
+        v["exclude"] == ["0:101:120", "1:1:5"]
+        and v["absorption_level"] == "high"
+        and v["anomalous"]
+    )
     with bad("--exclude"):
         params(ws, "scale", "--exclude", "0:120:101")
     with bad("--absorption-level"):
@@ -155,11 +182,18 @@ def test_reindex_exclusions(ws):
     for other in (["--change-of-basis", "b,a,-c"], ["--space-group", "P4"]):
         with pytest.raises(UsageError, match="--reference and"):
             params(ws, "reindex", "--reference", "model.pdb", *other)
-    assert params(ws, "reindex", "--change-of-basis", "b,a,-c", "--space-group", "P4")["change_of_basis"] == "b,a,-c"
+    assert (
+        params(ws, "reindex", "--change-of-basis", "b,a,-c", "--space-group", "P4")[
+            "change_of_basis"
+        ]
+        == "b,a,-c"
+    )
 
 
 def test_export(ws):
-    v = params(ws, "export", "--partiality-threshold", "0.99", "--min-isigi", "-3", "--d-min", "1.8")
+    v = params(
+        ws, "export", "--partiality-threshold", "0.99", "--min-isigi", "-3", "--d-min", "1.8"
+    )
     assert v == {"partiality_threshold": 0.99, "min_isigi": -3, "d_min": 1.8}
     with bad("--partiality-threshold"):
         params(ws, "export", "--partiality-threshold", "1.5")

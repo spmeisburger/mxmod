@@ -34,7 +34,9 @@ def input_prefix(inputs: list[str], data_outputs: tuple[str, ...]) -> str | None
     return found.pop() if len(found) == 1 else None
 
 
-def prefix_warning(inputs: list[str], prefix: str | None, data_outputs: tuple[str, ...]) -> str | None:
+def prefix_warning(
+    inputs: list[str], prefix: str | None, data_outputs: tuple[str, ...]
+) -> str | None:
     found = input_prefix(inputs, data_outputs)
     if found and not prefix:
         return f"inputs are prefixed '{found}_' but outputs are not; use --prefix {found}?"

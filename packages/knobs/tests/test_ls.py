@@ -16,7 +16,10 @@ def touch(directory, *names):
 
 def rows(directory):
     """The rows of scan(directory), with entries relative to it."""
-    return [(os.path.relpath(r.entry, directory), r.images, r.count, "; ".join(r.notes)) for r in scan(str(directory))]
+    return [
+        (os.path.relpath(r.entry, directory), r.images, r.count, "; ".join(r.notes))
+        for r in scan(str(directory))
+    ]
 
 
 def test_runs():
@@ -27,7 +30,15 @@ def test_runs():
 def test_templates(tmp_path):
     touch(tmp_path, *(f"x_1_{n:05d}.cbf" for n in range(1, 11)))
     touch(tmp_path, *(f"x_2_{n:04d}.CBF" for n in (1, 2, 3, 7, 8, 20)))
-    touch(tmp_path, "y_001.img.gz", "y_002.img.gz", "notes.txt", "run_12.log", "image.cbf", "dials.import.log")
+    touch(
+        tmp_path,
+        "y_001.img.gz",
+        "y_002.img.gz",
+        "notes.txt",
+        "run_12.log",
+        "image.cbf",
+        "dials.import.log",
+    )
     assert rows(tmp_path) == [
         ("x_1_#####.cbf", "1–10", 10, ""),
         ("x_2_####.CBF", "1–20", 6, "gaps: 4–6, 9–19"),
@@ -39,7 +50,9 @@ def test_template_entries_keep_the_directory_as_given(tmp_path, monkeypatch):
     touch(tmp_path / "data", "x_00001.cbf", "x_00002.cbf")
     monkeypatch.chdir(tmp_path)
     assert [r.entry for r in scan("data")] == ["data/x_#####.cbf"]
-    assert [r.entry for r in scan(str(tmp_path / "data"))] == [str(tmp_path / "data" / "x_#####.cbf")]
+    assert [r.entry for r in scan(str(tmp_path / "data"))] == [
+        str(tmp_path / "data" / "x_#####.cbf")
+    ]
     monkeypatch.chdir(tmp_path / "data")
     assert [r.entry for r in scan(".")] == ["x_#####.cbf"]
 
@@ -49,7 +62,9 @@ def test_broken_links_are_not_fetched(tmp_path):
     touch(tmp_path, *(f"x_{n:05d}.cbf" for n in (1, 2, 3)))
     for n in range(4, 11):
         os.symlink(f".git/annex/objects/{n}", tmp_path / f"x_{n:05d}.cbf")
-    assert rows(tmp_path) == [("x_#####.cbf", "1–10", 3, "7 not fetched (broken links); present: 1–3")]
+    assert rows(tmp_path) == [
+        ("x_#####.cbf", "1–10", 3, "7 not fetched (broken links); present: 1–3")
+    ]
 
 
 @pytest.fixture
@@ -82,7 +97,12 @@ def test_eiger_masters(eiger, tmp_path):
     eiger("c", [(1, 50)])  # no nimages: the range from the data files
     assert rows(tmp_path) == [
         ("a_master.h5", "1–250", 250, "3 data files"),
-        ("b_master.h5", "1–300", 100, "3 data files; 1 missing; 1 not fetched (broken links); present: 1–100"),
+        (
+            "b_master.h5",
+            "1–300",
+            100,
+            "3 data files; 1 missing; 1 not fetched (broken links); present: 1–100",
+        ),
         ("c_master.h5", "1–50", 50, "1 data file"),
     ]
 
@@ -96,7 +116,9 @@ def test_data_files_are_opened_only_when_some_are_missing(eiger, tmp_path, monke
     eiger("a", [(1, 100), (101, 200), (201, 300)], nimages=300)
     assert rows(tmp_path) == [("a_master.h5", "1–300", 300, "3 data files")] and opened == []
     (tmp_path / "a_data_000003.h5").unlink()
-    assert rows(tmp_path) == [("a_master.h5", "1–300", 200, "3 data files; 1 missing; present: 1–200")]
+    assert rows(tmp_path) == [
+        ("a_master.h5", "1–300", 200, "3 data files; 1 missing; present: 1–200")
+    ]
     assert opened == ["a_data_000001.h5", "a_data_000002.h5"]
 
 
@@ -110,7 +132,9 @@ def test_data_files_are_found_in_the_listing(eiger, tmp_path, monkeypatch):
 
     monkeypatch.setattr("knobs.ls.os.path.isfile", no_stat)
     monkeypatch.setattr("knobs.ls.os.path.lexists", no_stat)
-    assert rows(tmp_path) == [("a_master.h5", "1–200", 100, "2 data files; 1 missing; present: 1–100")]
+    assert rows(tmp_path) == [
+        ("a_master.h5", "1–200", 100, "2 data files; 1 missing; present: 1–100")
+    ]
 
 
 def test_hdf5_opens_without_locking(eiger, tmp_path, monkeypatch):
@@ -121,7 +145,9 @@ def test_hdf5_opens_without_locking(eiger, tmp_path, monkeypatch):
     eiger("a", [(1, 100)], nimages=100)
     seen = []
     real = h5py.File
-    monkeypatch.setattr(h5py, "File", lambda *a, **k: seen.append(k.get("locking")) or real(*a, **k))
+    monkeypatch.setattr(
+        h5py, "File", lambda *a, **k: seen.append(k.get("locking")) or real(*a, **k)
+    )
     assert hdf5.master_info(str(tmp_path / "a_master.h5"))[0] == 100
     assert hdf5.file_range(str(tmp_path / "a_data_000001.h5")) == (1, 100)
     assert seen == [False, False]
@@ -161,7 +187,10 @@ def test_recursive(tmp_path, monkeypatch):
     os.symlink("..", tmp_path / "s2" / "loop")  # a link back up the tree is visited once
     monkeypatch.chdir(tmp_path)
     assert [r.entry for r in walk(["."], recursive=False)] == []
-    assert [r.entry for r in walk(["."], recursive=True)] == ["./s1/x_#####.cbf", "./s2/deep/y_#####.cbf"]
+    assert [r.entry for r in walk(["."], recursive=True)] == [
+        "./s1/x_#####.cbf",
+        "./s2/deep/y_#####.cbf",
+    ]
 
 
 def test_cli(tmp_path, monkeypatch, capsys):
@@ -178,7 +207,9 @@ def test_cli(tmp_path, monkeypatch, capsys):
     assert "./data/x_#####.cbf" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("argv", [["--prefix", "p", "ls"], ["--dry-run", "ls"], ["--nproc", "2", "ls"]])
+@pytest.mark.parametrize(
+    "argv", [["--prefix", "p", "ls"], ["--dry-run", "ls"], ["--nproc", "2", "ls"]]
+)
 def test_cli_refuses_global_options(tmp_path, monkeypatch, capsys, argv):
     monkeypatch.chdir(tmp_path)
     assert main(argv) == 2

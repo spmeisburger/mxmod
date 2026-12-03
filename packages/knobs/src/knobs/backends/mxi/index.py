@@ -48,7 +48,9 @@ def plan(job: dict[str, Any]) -> Plan:
 # --- live lines from what mxi index prints; the results from its summary and .rflx ----------
 
 _CYCLE_HEADER = re.compile(r"^\s*cycle\s+refined on")
-_CYCLE = re.compile(r"^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)")
+_CYCLE = re.compile(
+    r"^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)"
+)
 _INDEXED = re.compile(r"^Indexed (\d+) of (\d+) reflections")
 
 # the live table of macro-cycles, a row each
@@ -70,7 +72,11 @@ class Reader:
         elif self.in_cycles and (m := _CYCLE.match(text)):
             on, rejected, indexed = (int(m.group(i)) for i in (2, 3, 4))
             x, y, z = (float(m.group(i)) for i in (5, 6, 7))
-            self.c.milestone(CYCLE_FORMAT.format(on, rejected, indexed, f"{x:.2f}", f"{y:.2f}", f"{z:.2f}"), CYCLE_HEADER, "index.cycles")
+            self.c.milestone(
+                CYCLE_FORMAT.format(on, rejected, indexed, f"{x:.2f}", f"{y:.2f}", f"{z:.2f}"),
+                CYCLE_HEADER,
+                "index.cycles",
+            )
         elif _INDEXED.match(text):
             self.in_cycles = False
 
@@ -84,7 +90,9 @@ def results(c, job: dict[str, Any], plan: Plan) -> dict:
 
     s, experiments = plan.summary, plan.rflx_experiments
     n, total = int(s["indexed"]), int(s["reflections"])
-    crystals = [experiments["crystal"][e["crystal"]] for _, e in measure.crystal_experiments(experiments)]
+    crystals = [
+        experiments["crystal"][e["crystal"]] for _, e in measure.crystal_experiments(experiments)
+    ]
     r: dict[str, Any] = {
         "cell": [measure.cell(c) for c in crystals],
         "space_group": [measure.space_group(c) for c in crystals],

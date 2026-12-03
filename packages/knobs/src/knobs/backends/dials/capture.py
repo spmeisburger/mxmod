@@ -69,7 +69,11 @@ class Capture(Events):
         # otherwise be this module (knobs.backends.dials.capture) rather than the DIALS program.
         if hasattr(original, "__globals__"):
             wrapper = types.FunctionType(
-                wrapper.__code__, original.__globals__, wrapper.__name__, wrapper.__defaults__, wrapper.__closure__
+                wrapper.__code__,
+                original.__globals__,
+                wrapper.__name__,
+                wrapper.__defaults__,
+                wrapper.__closure__,
             )
         setattr(wrapper, "__wrapped__", original)  # noqa: B010 (mypy: functions have no such attribute)
         setattr(owner, name, wrapper)
@@ -159,7 +163,11 @@ def patch_log(capture: Capture) -> None:
 def _split_and_tap(capture: Capture) -> None:
     loggers = [logging.getLogger(n) for n in (*TAPPED_LOGGERS, "xfel", "py.warnings")]
     console = next(
-        (h for h in logging.getLogger("dials").handlers if type(h) is logging.StreamHandler and h.stream is sys.stdout),
+        (
+            h
+            for h in logging.getLogger("dials").handlers
+            if type(h) is logging.StreamHandler and h.stream is sys.stdout
+        ),
         None,
     )
     if console is not None:

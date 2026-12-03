@@ -27,9 +27,7 @@ OWNED = {
 }
 
 # Output and file parameters deliberately left unset: neither curated nor owned.
-ABSENT = (
-    "output.compact",
-)
+ABSENT = ("output.compact",)
 
 
 def plan(job) -> Plan:
@@ -58,7 +56,9 @@ def plan(job) -> Plan:
     p.set("output.experiments", p.output("imported.expt"), "knobs")
     p.set("output.log", p.output("dials.import.log"), "knobs")
 
-    p.files_read = image_inputs.files_for(imgs, image_range) if image_range or not imgs.templates else None
+    p.files_read = (
+        image_inputs.files_for(imgs, image_range) if image_range or not imgs.templates else None
+    )
     if image_range and imgs.masters and not imgs.data_files:
         # the data files a range reads: recorded, and a hole from a missing one refused
         from knobs.hdf5 import RangeError, covering
@@ -96,7 +96,10 @@ def _sweeps(job, given: list[image_inputs.Sweep]) -> Plan:
         if one:  # the job's own outputs
             part, log = p.output("imported.expt"), p.output("dials.import.log")
         else:
-            part, log = place(f"imported.{i}.expt", prefix, outdir), place(f"dials.import.{i}.log", prefix, outdir)
+            part, log = (
+                place(f"imported.{i}.expt", prefix, outdir),
+                place(f"dials.import.{i}.log", prefix, outdir),
+            )
         template = "#" in os.path.basename(sweep.path)
         rng = f"{sweep.first},{sweep.last}"
         if i == 1:  # the main program: its arguments ordered by Plan.finish
@@ -124,7 +127,10 @@ def _sweeps(job, given: list[image_inputs.Sweep]) -> Plan:
         parts.append(part)
         logs.append(log)
         if template:
-            read += [image_inputs.template_file(sweep.path, n) for n in range(sweep.first, sweep.last + 1)]
+            read += [
+                image_inputs.template_file(sweep.path, n)
+                for n in range(sweep.first, sweep.last + 1)
+            ]
         else:  # the data files the range reads: recorded, and a hole from a missing one refused
             read.append(sweep.path)
             try:

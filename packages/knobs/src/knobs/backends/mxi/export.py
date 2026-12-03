@@ -28,7 +28,12 @@ def plan(job: dict[str, Any]) -> Plan:
     p = Plan(job, PROGRAM)
     params = job["params"]
     p.read()
-    p.given("--partiality-threshold", params["partiality_threshold"], "partiality_threshold", lambda v: f"{v:g}")
+    p.given(
+        "--partiality-threshold",
+        params["partiality_threshold"],
+        "partiality_threshold",
+        lambda v: f"{v:g}",
+    )
     p.given("--min-isigi", params["min_isigi"], "min_isigi", lambda v: f"{v:g}")
     p.given("--d-min", params["d_min"], "d_min", lambda v: f"{v:g}")
     p.nproc()

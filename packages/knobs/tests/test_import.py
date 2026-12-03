@@ -44,13 +44,21 @@ def test_classify_errors(files, args, match):
 @pytest.mark.parametrize(
     "args, image_range, match",
     [
-        (["x_#####.cbf"], None, r"import needs --image-range A,B \(e.g. knobs import x_#####.cbf --image-range 1,720\)"),
+        (
+            ["x_#####.cbf"],
+            None,
+            r"import needs --image-range A,B \(e.g. knobs import x_#####.cbf --image-range 1,720\)",
+        ),
         (["a_master.h5"], None, "import needs --image-range"),
         (["x_#####.cbf"], (1, 5), r"--image-range 1,5: no x_00004.cbf, x_00005.cbf"),
         (["x_00001.cbf"], (1, 1), "the listed image files define the range; drop --image-range"),
         (["x_00001.cbf", "x_#####.cbf"], (1, 1), "not both"),
         (["a_data_000001.h5"], None, "listed without their master"),
-        (["a_master.h5", "a_data_000001.h5"], (1, 100), "the listed HDF5 data files define the range"),
+        (
+            ["a_master.h5", "a_data_000001.h5"],
+            (1, 100),
+            "the listed HDF5 data files define the range",
+        ),
         (["x_#####.cbf", "a_master.h5", "a_data_000001.h5"], None, "applies to masters only"),
     ],
 )
@@ -81,7 +89,9 @@ def test_template_file_and_files_for():
 def test_cli_checks_before_running(files):
     with pytest.raises(UsageError, match="import needs --image-range"):
         parse(["import", "x_#####.cbf"], files)
-    assert parse(["import", "x_#####.cbf", "--image-range", "1,3"], files).inputs.images == ["x_#####.cbf"]
+    assert parse(["import", "x_#####.cbf", "--image-range", "1,3"], files).inputs.images == [
+        "x_#####.cbf"
+    ]
 
 
 # --- HDF5 ranges, on small synthetic Eiger-like files -----------------------------------
@@ -113,7 +123,9 @@ def test_derive(eiger, tmp_path):
     data = [str(tmp_path / f"a_data_00000{i}.h5") for i in (1, 2)]
     assert derive([a], data) == (1, 200)
     b = eiger("b", [(1, 100), (101, 200)])
-    assert derive([a, b], data + [str(tmp_path / "b_data_000001.h5"), str(tmp_path / "b_data_000002.h5")]) == (1, 200)
+    assert derive(
+        [a, b], data + [str(tmp_path / "b_data_000001.h5"), str(tmp_path / "b_data_000002.h5")]
+    ) == (1, 200)
 
 
 @pytest.mark.parametrize(
@@ -161,8 +173,14 @@ def test_import_template(data):
     assert expt_template(data / "imported.expt") == "data/mac1_12_1_#####.cbf"
     rec = record(data / "knobs.import.jsonl")
     assert rec.status == "ok"
-    assert [i["path"] for i in rec.header["inputs"]] == [f"data/mac1_12_1_0000{n}.cbf" for n in range(1, 6)]
-    assert {"key": "geometry.scan.image_range", "value": "1,5", "source": "--image-range"} in rec.header["params"]
+    assert [i["path"] for i in rec.header["inputs"]] == [
+        f"data/mac1_12_1_0000{n}.cbf" for n in range(1, 6)
+    ]
+    assert {
+        "key": "geometry.scan.image_range",
+        "value": "1,5",
+        "source": "--image-range",
+    } in rec.header["params"]
     assert rec.footer["outputs"][0]["path"] == "imported.expt"
 
 
@@ -184,7 +202,21 @@ def test_import_listed_files(data):
 @pytest.mark.dials
 def test_import_into_outdir_with_override(data):
     (data / "out").mkdir()
-    assert main(["--outdir", "out", "import", "data/mac1_12_1_#####.cbf", "--image-range", "1,3", "--phil", "geometry.scan.oscillation=0,0.5"]) == 0
+    assert (
+        main(
+            [
+                "--outdir",
+                "out",
+                "import",
+                "data/mac1_12_1_#####.cbf",
+                "--image-range",
+                "1,3",
+                "--phil",
+                "geometry.scan.oscillation=0,0.5",
+            ]
+        )
+        == 0
+    )
     assert expt_template(data / "out" / "imported.expt") == "../data/mac1_12_1_#####.cbf"
     starts = record(data / "out" / "imported.expt")["scan"][0]["properties"]["oscillation"]
     assert starts[:2] == [0.0, 0.5]  # oscillation 0,0.5: image starts 0, 0.5, …
@@ -197,7 +229,11 @@ def test_import_hdf5_range_from_data_file(mac1_h5, tmp_path, monkeypatch):
     master, first = f"h5/{mac1_h5.name}", f"h5/{mac1_h5.name.replace('master', 'data_000001')}"
     assert main(["import", master, first]) == 0
     rec = record(tmp_path / "knobs.import.jsonl")
-    assert {"key": "geometry.scan.image_range", "value": "1,100", "source": "listed data files"} in rec.header["params"]
+    assert {
+        "key": "geometry.scan.image_range",
+        "value": "1,100",
+        "source": "listed data files",
+    } in rec.header["params"]
     assert [i["path"] for i in rec.header["inputs"]] == [master, first]
     assert first not in rec.header["argv"]  # data files aren't passed to DIALS
     assert expt_template(tmp_path / "imported.expt") == master
@@ -220,7 +256,10 @@ def test_covering_missing_data_file(eiger, tmp_path):
     a = eiger("a", [(1, 100), (101, 200), (201, 300)])
     (tmp_path / "a_data_000002.h5").unlink()
     assert len(covering(a, 1, 100)) == 1
-    with pytest.raises(RangeError, match=r"--image-range 1,300: images from 101 on aren't in any data file .*1 of its 3 data files are missing"):
+    with pytest.raises(
+        RangeError,
+        match=r"--image-range 1,300: images from 101 on aren't in any data file .*1 of its 3 data files are missing",
+    ):
         covering(a, 1, 300)
 
 
@@ -230,7 +269,10 @@ def test_import_hdf5_with_range_records_data_files(mac1_h5, tmp_path, monkeypatc
     monkeypatch.chdir(tmp_path)
     master, first = f"h5/{mac1_h5.name}", f"h5/{mac1_h5.name.replace('master', 'data_000001')}"
     assert main(["import", master, "--image-range", "1,50"]) == 0
-    assert [i["path"] for i in record(tmp_path / "knobs.import.jsonl").header["inputs"]] == [master, first]
+    assert [i["path"] for i in record(tmp_path / "knobs.import.jsonl").header["inputs"]] == [
+        master,
+        first,
+    ]
     # only data_000001 (images 1–100) is fetched locally
     assert main(["import", master, "--image-range", "1,150"]) == 2
     assert "images from 101 on aren't in any data file" in capsys.readouterr().err
@@ -243,14 +285,23 @@ def test_hdf5_with_dials_own_format_class(mac1_h5, tmp_path, monkeypatch):
     (tmp_path / "h5").symlink_to(mac1_h5.parent)
     monkeypatch.chdir(tmp_path)
     master = f"h5/{mac1_h5.name}"
-    assert main(["import", master, "--image-range", "1,10", "--phil", "geometry.goniometer.axis=-1,0,0"]) == 0
+    assert (
+        main(
+            ["import", master, "--image-range", "1,10", "--phil", "geometry.goniometer.axis=-1,0,0"]
+        )
+        == 0
+    )
     classes = record(tmp_path / "knobs.import.jsonl").footer["summary"]["results"]["format_class"]
     if any("CHESS" in c for c in classes):
-        pytest.skip(f"a CHESS format class is installed and takes precedence ({classes}); DIALS's own isn't tested")
+        pytest.skip(
+            f"a CHESS format class is installed and takes precedence ({classes}); DIALS's own isn't tested"
+        )
     assert classes == ["FormatNXmxEigerFilewriter"]
     assert record(tmp_path / "imported.expt")["goniometer"][0]["rotation_axis"] == [-1.0, 0.0, 0.0]
     assert main(["--nproc", "4", "find_spots", "imported"]) == 0
-    assert record(tmp_path / "knobs.find_spots.jsonl").footer["summary"]["results"]["n_spots"] > 1000
+    assert (
+        record(tmp_path / "knobs.find_spots.jsonl").footer["summary"]["results"]["n_spots"] > 1000
+    )
 
 
 # --- sweeps given with their ranges (xia2's image=PATH:START:END[:CHUNK]) ----------------------
@@ -263,7 +314,11 @@ def test_sweeps_with_ranges():
     assert sweeps(["data/x_master.h5:1:900", "data/y_#####.cbf:5:20"]) == [
         Sweep("data/x_master.h5", 1, 900), Sweep("data/y_#####.cbf", 5, 20),
     ]  # fmt: skip
-    assert sweeps(["x_master.h5:1:100:40"]) == [Sweep("x_master.h5", 1, 40), Sweep("x_master.h5", 41, 80), Sweep("x_master.h5", 81, 100)]
+    assert sweeps(["x_master.h5:1:100:40"]) == [
+        Sweep("x_master.h5", 1, 40),
+        Sweep("x_master.h5", 41, 80),
+        Sweep("x_master.h5", 81, 100),
+    ]
     # the range is the end's
     assert sweeps(["run:2/x_master.h5:1:10"]) == [Sweep("run:2/x_master.h5", 1, 10)]
     for bad, message in (
@@ -285,7 +340,9 @@ def test_sweeps_checked(tmp_path):
     check_sweeps([Sweep("data/x_#####.cbf", 1, 3), Sweep("data/x_#####.cbf", 4, 5)], None, tmp_path)
     with pytest.raises(UsageError, match="drop --image-range"):
         check_sweeps([Sweep("data/x_#####.cbf", 1, 3)], (1, 3), tmp_path)
-    with pytest.raises(UsageError, match=r"data/x_#####.cbf:4:7: no data/x_00006.cbf, … \(2 missing\)"):
+    with pytest.raises(
+        UsageError, match=r"data/x_#####.cbf:4:7: no data/x_00006.cbf, … \(2 missing\)"
+    ):
         check_sweeps([Sweep("data/x_#####.cbf", 4, 7)], None, tmp_path)
     with pytest.raises(UsageError, match="a range goes with a template"):
         check_sweeps([Sweep("data/x_data_000001.h5", 1, 3)], None, tmp_path)
@@ -297,13 +354,21 @@ def test_one_sweep_with_its_range(mac1_h5, tmp_path, monkeypatch):
     imported.expt and dials.import.log (nothing to combine); its results recorded."""
     (tmp_path / "h5").symlink_to(mac1_h5.parent)
     monkeypatch.chdir(tmp_path)
-    assert main(["import", f"h5/{mac1_h5.name}:1:20", "--phil", "geometry.goniometer.axis=-1,0,0"]) == 0
+    assert (
+        main(["import", f"h5/{mac1_h5.name}:1:20", "--phil", "geometry.goniometer.axis=-1,0,0"])
+        == 0
+    )
     rec = sidecar_read(tmp_path / "knobs.import.jsonl")
     assert [p["backend"] for p in rec.plan] == ["dials.import"]
     assert "geometry.scan.image_range=1,20" in rec.plan[0]["argv"]
     assert rec.footer["summary"]["results"]["sweeps"] == [{"first": 1, "last": 20, "images": 20}]
     assert rec.footer["actions"] == [] and not rec.steps[0].get("actions")
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["dials.import.log", "h5", "imported.expt", "knobs.import.jsonl"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "dials.import.log",
+        "h5",
+        "imported.expt",
+        "knobs.import.jsonl",
+    ]
 
 
 @pytest.mark.dials
@@ -313,16 +378,39 @@ def test_two_sweeps_from_one_master(mac1_h5, tmp_path, monkeypatch, capsys):
     the record lists both sweeps. Indexed jointly: one crystal."""
     (tmp_path / "h5").symlink_to(mac1_h5.parent)
     monkeypatch.chdir(tmp_path)
-    assert main(["import", f"h5/{mac1_h5.name}:1:40:20", "--phil", "geometry.goniometer.axis=-1,0,0"]) == 0
+    assert (
+        main(["import", f"h5/{mac1_h5.name}:1:40:20", "--phil", "geometry.goniometer.axis=-1,0,0"])
+        == 0
+    )
     rec = sidecar_read(tmp_path / "knobs.import.jsonl")
-    assert [p["backend"] for p in rec.plan] == ["dials.import", "dials.import", "dials.combine_experiments"]
+    assert [p["backend"] for p in rec.plan] == [
+        "dials.import",
+        "dials.import",
+        "dials.combine_experiments",
+    ]
     assert all("geometry.goniometer.axis=-1,0,0" in p["argv"] for p in rec.plan[:2])
-    assert [(e["range"], e["images"]) for e in rec.footer["experiments"]] == [([1, 20], f"h5/{mac1_h5.name}"), ([21, 40], f"h5/{mac1_h5.name}")]
-    assert rec.footer["summary"]["results"]["sweeps"] == [{"first": 1, "last": 20, "images": 20}, {"first": 21, "last": 40, "images": 20}]
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["dials.combine_experiments.log", "dials.import.log", "h5", "imported.expt", "knobs.import.jsonl"]
+    assert [(e["range"], e["images"]) for e in rec.footer["experiments"]] == [
+        ([1, 20], f"h5/{mac1_h5.name}"),
+        ([21, 40], f"h5/{mac1_h5.name}"),
+    ]
+    assert rec.footer["summary"]["results"]["sweeps"] == [
+        {"first": 1, "last": 20, "images": 20},
+        {"first": 21, "last": 40, "images": 20},
+    ]
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "dials.combine_experiments.log",
+        "dials.import.log",
+        "h5",
+        "imported.expt",
+        "knobs.import.jsonl",
+    ]
     assert (tmp_path / "dials.import.log").read_text().count("--- dials.import.") == 2
     # knobs's file actions, in the record: the logs joined, the temporaries removed
-    assert rec.footer["actions"][0] == {"action": "join", "paths": ["dials.import.1.log", "dials.import.2.log"], "into": "dials.import.log"}
+    assert rec.footer["actions"][0] == {
+        "action": "join",
+        "paths": ["dials.import.1.log", "dials.import.2.log"],
+        "into": "dials.import.log",
+    }
     assert {"action": "remove", "paths": ["imported.1.expt"]} in rec.footer["actions"]
     # every step's arguments
     assert all(p["args"] and p["args"][0]["role"] == "input" for p in rec.plan)

@@ -24,8 +24,19 @@ from typing import Any
 PHIL_DIR = Path(__file__).with_name("phil")
 
 PROGRAMS = (
-    "import", "generate_mask", "find_spots", "index", "refine", "integrate",
-    "report", "symmetry", "cosym", "reindex", "scale", "merge", "export",
+    "import",
+    "generate_mask",
+    "find_spots",
+    "index",
+    "refine",
+    "integrate",
+    "report",
+    "symmetry",
+    "cosym",
+    "reindex",
+    "scale",
+    "merge",
+    "export",
 )  # fmt: skip  (cosym: symmetry's program for several crystals)
 
 
@@ -147,7 +158,9 @@ def _nest(entries: dict[str, list[str]] | Any, lines: list[str], indent: str) ->
             lines.extend(value(key, indent))
 
 
-def write_phil(paths: list[str], definitions: dict[str, Any], header: str, stub: bool = False) -> str:
+def write_phil(
+    paths: list[str], definitions: dict[str, Any], header: str, stub: bool = False
+) -> str:
     """Phil text for the given paths, nested by scope, in the order given."""
     tree: dict[str, Any] = {}
     for path in paths:
@@ -201,7 +214,9 @@ def main() -> int:
         (PHIL_DIR / f"{command}.owned.phil").write_text(stubs)
         keys_json = json.dumps(manifest(parse(curated)), indent=2) + "\n"
         (PHIL_DIR / f"{command}.keys.json").write_text(keys_json)
-        print(f"wrote phil/{command}.phil ({len(tables(command).CURATED)} parameters), .owned.phil and .keys.json")
+        print(
+            f"wrote phil/{command}.phil ({len(tables(command).CURATED)} parameters), .owned.phil and .keys.json"
+        )
     return 0
 
 

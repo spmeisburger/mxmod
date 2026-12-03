@@ -41,7 +41,9 @@ def plan(job: dict[str, Any]) -> Plan:
     expt = p.read()
     p.errors += check(expt, "integrate") if expt else []
     if params["report"]:
-        p.errors.append("--report: mxi integrate writes no integration report; leave it out, or use the DIALS backend")
+        p.errors.append(
+            "--report: mxi integrate writes no integration report; leave it out, or use the DIALS backend"
+        )
     p.given("--d-min", params["d_min"], "d_min", lambda v: f"{v:g}")
     p.given("--d-max", params["d_max"], "d_max", lambda v: f"{v:g}")
     p.nproc()
@@ -79,12 +81,22 @@ def results(c, job: dict[str, Any], plan: Plan) -> dict:
     r: dict[str, Any] = {"integration": [measure.integration_summary(plan.summary)]}
     columns = rflx.reflections(
         plan.rflx,
-        ["id", "flags", "xyzcal.px", "intensity.prf.value", "intensity.prf.variance", "intensity.sum.value", "intensity.sum.variance"],
+        [
+            "id",
+            "flags",
+            "xyzcal.px",
+            "intensity.prf.value",
+            "intensity.prf.variance",
+            "intensity.sum.value",
+            "intensity.sum.variance",
+        ],
     )
     r["i_over_sigma_by_image"] = measure.i_over_sigma_by_image(experiments, columns)
     r["beam_centre"] = [measure.beam_centre(experiments, e) for _, e in crystals]
     # the profile model as saved, per experiment, (the summary's σm, σb)
-    profiles = [experiments["profile"][e["profile"]] for _, e in crystals if e.get("profile") is not None]
+    profiles = [
+        experiments["profile"][e["profile"]] for _, e in crystals if e.get("profile") is not None
+    ]
     r["sigma_b"] = [round(float(p["sigma_b"]), 6) for p in profiles]
     r["sigma_m"] = [round(float(p["sigma_m"]), 6) for p in profiles]
     return {"results": r}

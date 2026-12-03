@@ -98,7 +98,10 @@ def fake_runner(monkeypatch):
     monkeypatch.setattr(knobs.frontend, "KNOBS", FAKE)
 
     def configure(**config):
-        monkeypatch.setenv("FAKE_RUNNER", json.dumps({"record": "knobs.fake.jsonl", "program": "dials.fake", **config}))
+        monkeypatch.setenv(
+            "FAKE_RUNNER",
+            json.dumps({"record": "knobs.fake.jsonl", "program": "dials.fake", **config}),
+        )
 
     configure()
     return configure

@@ -102,7 +102,10 @@ def test_files_and_order(tmp_path):
     (tmp_path / "a.phil").write_text("spotfinder.threshold.dispersion.sigma_strong = 4\n")
     args = [{"kind": "file", "value": "a.phil"}, *phil("sigma_strong=5")]
     v = validate("find_spots", args, tmp_path)
-    assert v.args == ["spotfinder.threshold.dispersion.sigma_strong=4", "spotfinder.threshold.dispersion.sigma_strong=5"]
+    assert v.args == [
+        "spotfinder.threshold.dispersion.sigma_strong=4",
+        "spotfinder.threshold.dispersion.sigma_strong=5",
+    ]
     assert [p["source"] for p in v.params] == ["file:a.phil", "cli"]
 
 
@@ -111,15 +114,31 @@ def test_files_and_order(tmp_path):
     [
         ("find_spots", "nproc=4", "spotfinder.mp.nproc is set by knobs; use --nproc"),
         ("find_spots", "output.log=x.log", "output.log is set by knobs"),
-        ("find_spots", "input.experiments=x.expt", "input.experiments is set by knobs; give inputs as positional arguments"),
-        ("index", "space_group=P43", "indexing.known_symmetry.space_group is set by knobs; use --space-group"),
+        (
+            "find_spots",
+            "input.experiments=x.expt",
+            "input.experiments is set by knobs; give inputs as positional arguments",
+        ),
+        (
+            "index",
+            "space_group=P43",
+            "indexing.known_symmetry.space_group is set by knobs; use --space-group",
+        ),
         ("merge", "d_min=2", "d_min is set by knobs; use --d-min"),
-        ("merge", "r_free_flags.generate=True", "r_free_flags.generate is set by knobs; no R-free flags at merging"),
-        ("find_spots", "region_of_interest=1,2,3,4", "region_of_interest is not a knobs parameter for find_spots; see knobs find_spots --help, or run dials.find_spots directly"),
+        (
+            "merge",
+            "r_free_flags.generate=True",
+            "r_free_flags.generate is set by knobs; no R-free flags at merging",
+        ),
+        (
+            "find_spots",
+            "region_of_interest=1,2,3,4",
+            "region_of_interest is not a knobs parameter for find_spots; see knobs find_spots --help, or run dials.find_spots directly",
+        ),
         ("reindex", "hkl_offset=1,0,0", "hkl_offset is not a knobs parameter for reindex"),
         ("integrate", "algorithm=simple", "algorithm is ambiguous"),
         ("find_spots", "d_min=-1", "less than the minimum allowed value"),
-        ("find_spots", "sigma_strong=abc", "sigma_strong=\"abc\""),
+        ("find_spots", "sigma_strong=abc", 'sigma_strong="abc"'),
     ],
 )
 def test_refusals(tmp_path, command, arg, message):
@@ -129,9 +148,13 @@ def test_refusals(tmp_path, command, arg, message):
 
 
 def test_file_errors_name_file_and_line(tmp_path):
-    (tmp_path / "old.phil").write_text("indexing {\n  method = fft1d\n  known_symmetry.space_group = P43\n}\n")
+    (tmp_path / "old.phil").write_text(
+        "indexing {\n  method = fft1d\n  known_symmetry.space_group = P43\n}\n"
+    )
     v = validate("index", [{"kind": "file", "value": "old.phil"}], tmp_path)
-    assert v.errors == ["old.phil, line 3: indexing.known_symmetry.space_group is set by knobs; use --space-group"]
+    assert v.errors == [
+        "old.phil, line 3: indexing.known_symmetry.space_group is set by knobs; use --space-group"
+    ]
     assert v.args == []  # a file with any error contributes nothing
 
 

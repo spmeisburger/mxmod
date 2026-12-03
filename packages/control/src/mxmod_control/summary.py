@@ -47,18 +47,28 @@ def render(path: Path, out: TextIO, front: FrontEnd) -> list[str]:
     except OSError as e:
         return [f"{path}: not a job record ({e})"]
     except ValueError:  # no header line: some other JSON, or not JSON
-        return [f"{path}: not a {name} job record (those are named [PREFIX_]{front.record_name('COMMAND')})"]
+        return [
+            f"{path}: not a {name} job record (those are named [PREFIX_]{front.record_name('COMMAND')})"
+        ]
     # the layout, control's; then what the front end put in, its own
     if record.format.startswith(f"{name}-job/"):  # an older layout, named for the front end
-        return [f"{path}: made by an older version of {name} (format {record.format!r}; this one reads {sidecar.FORMAT})"]
+        return [
+            f"{path}: made by an older version of {name} (format {record.format!r}; this one reads {sidecar.FORMAT})"
+        ]
     if not record.format.startswith("mxmod-job/"):
-        return [f"{path}: not a {name} job record (those are named [PREFIX_]{front.record_name('COMMAND')})"]
+        return [
+            f"{path}: not a {name} job record (those are named [PREFIX_]{front.record_name('COMMAND')})"
+        ]
     if record.format != sidecar.FORMAT:
-        return [f"{path}: made by another version of {name} (format {record.format!r}; this one reads {sidecar.FORMAT})"]
+        return [
+            f"{path}: made by another version of {name} (format {record.format!r}; this one reads {sidecar.FORMAT})"
+        ]
     if record.front_end != name:
         return [f"{path}: a {record.front_end or 'different'} job record, not {name}'s"]
     if record.front_end_format != front.results_format:
-        return [f"{path}: made by another version of {name} ({record.front_end_format!r}; this one reads {front.results_format})"]
+        return [
+            f"{path}: made by another version of {name} ({record.front_end_format!r}; this one reads {front.results_format})"
+        ]
     style = styler(out)
     status = record.status
     h, f = record.header, record.footer or {}

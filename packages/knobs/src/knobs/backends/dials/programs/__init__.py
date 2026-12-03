@@ -50,7 +50,9 @@ def check_unit_cell(cell, flag: str) -> list[str]:
     try:
         uctbx.unit_cell(tuple(cell))
     except Exception as e:
-        return [f"{flag} {','.join(f'{v:g}' for v in cell)}: not a unit cell ({str(e).splitlines()[0]})"]
+        return [
+            f"{flag} {','.join(f'{v:g}' for v in cell)}: not a unit cell ({str(e).splitlines()[0]})"
+        ]
     return []
 
 
@@ -98,7 +100,9 @@ class Plan(mxmod_control.plan.Plan):
     def validated(self, args: list[str], params: list[dict[str, str]]) -> None:
         """The user's --phil values (validate.py), after the inputs; their params first."""
         self.user = [self.param(q["key"], q["value"], q["source"], a) for a, q in zip(args, params)]
-        self.params = self.params[-len(params):] + self.params[: -len(params)] if params else self.params
+        self.params = (
+            self.params[-len(params) :] + self.params[: -len(params)] if params else self.params
+        )
 
     def finish(self) -> None:
         for s in self.also_user:  # after its inputs, as on the main program's command line
@@ -118,7 +122,9 @@ class Plan(mxmod_control.plan.Plan):
         text = phil_value(value)
         self.owned.append(self.param(key, text, source, f"{key}={text}"))
 
-    def command_param(self, key: str, dest: str, *, default_source: str = "knobs default", convert=None) -> None:
+    def command_param(
+        self, key: str, dest: str, *, default_source: str = "knobs default", convert=None
+    ) -> None:
         """Map a command parameter to DIALS: given (source: its flag), or a knobs default."""
         value = self.job["params"][dest]
         flag = "--" + dest.replace("_", "-")

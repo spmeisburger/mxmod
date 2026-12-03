@@ -26,7 +26,13 @@ def ws(tmp_path):
 
 def run(cwd, j=None):
     err, out = io.StringIO(), io.StringIO()
-    rc = controller.run(j or job("fake", "dials", Request(inputs=Inputs(experiments=["in.expt"]))), cwd, FAKE, err=err, out=out)
+    rc = controller.run(
+        j or job("fake", "dials", Request(inputs=Inputs(experiments=["in.expt"]))),
+        cwd,
+        FAKE,
+        err=err,
+        out=out,
+    )
     return rc, out.getvalue(), err.getvalue()
 
 
@@ -54,17 +60,27 @@ def test_record_lists_the_experiments(ws, fake_runner):
     (ws / "in.expt").write_text(expt)
     fake_runner(outputs=["fake.mtz", "fake.log"])  # writes no .expt: the one it read
     run(ws)
-    assert [e["identifier"] for e in sidecar(ws / "knobs.fake.jsonl").footer["experiments"]] == ["aaaa", "bbbb"]
+    assert [e["identifier"] for e in sidecar(ws / "knobs.fake.jsonl").footer["experiments"]] == [
+        "aaaa",
+        "bbbb",
+    ]
 
 
 def test_hook_check_finds_what_is_missing():
     from knobs.backends.dials.check import hook_problems
 
-    assert hook_problems([("json", "dumps"), ("json.decoder", "JSONDecoder.decode")], [("json", "def dumps(")]) == []
-    assert hook_problems([("json", "nope"), ("no_such_module", "f")], [("json", "text that isn't there")]) == [
+    assert (
+        hook_problems(
+            [("json", "dumps"), ("json.decoder", "JSONDecoder.decode")], [("json", "def dumps(")]
+        )
+        == []
+    )
+    assert hook_problems(
+        [("json", "nope"), ("no_such_module", "f")], [("json", "text that isn't there")]
+    ) == [
         "no json.nope (AttributeError)",
         "no no_such_module.f (ModuleNotFoundError)",
-        "json no longer logs \"text that isn't there\"",
+        'json no longer logs "text that isn\'t there"',
     ]
 
 
@@ -75,15 +91,32 @@ def test_digest_images_key_and_indexed_plots():
     series = {"first": 1, "last": 4, "bin": 1, "values": [1.0, 2.0, 3.0, 2.0]}
     curves = {"scale": series, "relative_b": series}
     experiments = [
-        {"identifier": "a", "images": "../data/mac1_2/mac1_3_50_master.h5", "range": [1, 100], "crystal": 0},
-        {"identifier": "b", "images": "../data/mac1_3/mac1_3_54_master.h5", "range": [1, 100], "crystal": 1},
+        {
+            "identifier": "a",
+            "images": "../data/mac1_2/mac1_3_50_master.h5",
+            "range": [1, 100],
+            "crystal": 0,
+        },
+        {
+            "identifier": "b",
+            "images": "../data/mac1_3/mac1_3_54_master.h5",
+            "range": [1, 100],
+            "crystal": 1,
+        },
     ]
-    footer = {"experiments": experiments, "summary": {"results": {"scale_by_image": [curves, curves]}}}
+    footer = {
+        "experiments": experiments,
+        "summary": {"results": {"scale_by_image": [curves, curves]}},
+    }
     record = Record({"command": "scale", "plan": [{"backend": "mxi scale"}]}, footer=footer)
     lines = digest.job_summary(record, FAKE)
     assert lines[1].startswith("  │ Images:  0  ../data/mac1_2/mac1_3_50_master.h5  1–100")
     assert lines[2].startswith("  │          1  ../data/mac1_3/mac1_3_54_master.h5  1–100")
-    titles = [line[4:].split("│")[0].strip() for line in lines if ": Scale" in line or ": Relative" in line]
+    titles = [
+        line[4:].split("│")[0].strip()
+        for line in lines
+        if ": Scale" in line or ": Relative" in line
+    ]
     assert titles == ["0: Scale", "0: Relative B (Å²)", "1: Scale", "1: Relative B (Å²)"]
     assert all(len(line) <= 88 for line in lines)
     footer["experiments"] = experiments[:1]  # names one: the key without an index, no prefixes
@@ -94,7 +127,13 @@ def test_digest_images_key_and_indexed_plots():
     # the data as a whole: no key
     assert not any("Images" in line for line in digest.job_summary(merge, FAKE))
     # a long path: cut on the left with …, the box's width kept
-    footer["experiments"] = [{**experiments[0], "images": "a_very_long_directory_name/" * 4 + "x_master.h5", "range": [1, 3600]}]
+    footer["experiments"] = [
+        {
+            **experiments[0],
+            "images": "a_very_long_directory_name/" * 4 + "x_master.h5",
+            "range": [1, 3600],
+        }
+    ]
     lines = digest.job_summary(record, FAKE)
     assert "│ Images:  …" in lines[1] and "x_master.h5  1–3600" in lines[1]
     assert all(len(line) <= 88 for line in lines)
@@ -116,7 +155,11 @@ def test_live_summary_labels_data_sets_from_the_output(ws, fake_runner):
     rc, out, _ = run(ws, job("scale", "dials", Request(inputs=Inputs(experiments=["in.expt"]))))
     assert rc == 0
     keyed = [line for line in out.splitlines() if "_master.h5" in line]
-    assert len(keyed) == 2 and "0  data/one_master.h5  1–100" in keyed[0] and "1  data/two_master.h5  1–100" in keyed[1]
+    assert (
+        len(keyed) == 2
+        and "0  data/one_master.h5  1–100" in keyed[0]
+        and "1  data/two_master.h5  1–100" in keyed[1]
+    )
     assert "0: Scale" in out and "1: Scale" in out
     # the record's directory is the job's
     assert sidecar(ws / "knobs.scale.jsonl").footer["experiments"] == items
@@ -130,8 +173,19 @@ def test_summary_of_a_file_that_is_no_record(ws, monkeypatch, capsys):
 
 
 def test_value_tags_never_print():
-    record = Record({"command": "merge", "plan": [{"backend": "dials.merge", "argv": []}]},
-                    footer={"summary": {"results": {"table1": {s: {"completeness": 99.0, "wilson_b": 12.9} for s in ("overall", "low", "high")}}}})
+    record = Record(
+        {"command": "merge", "plan": [{"backend": "dials.merge", "argv": []}]},
+        footer={
+            "summary": {
+                "results": {
+                    "table1": {
+                        s: {"completeness": 99.0, "wilson_b": 12.9}
+                        for s in ("overall", "low", "high")
+                    }
+                }
+            }
+        },
+    )
     text = "\n".join(digest.job_summary(record, KNOBS))
     assert "Wilson B:  12.9 Å²" in text and not any(c in text for c in "\x00\x01\x02\x03")
 
@@ -140,7 +194,11 @@ def test_knobs_env(capsys):
     """knobs env: the machine, knobs (its two record versions) and both backends."""
     assert main(["env"]) == 0
     out = capsys.readouterr().out
-    assert out.startswith("Machine\n") and "Record:    mxmod-job/1, knobs-results/1" in out and "\nmxi (--backend mxi)\n" in out
+    assert (
+        out.startswith("Machine\n")
+        and "Record:    mxmod-job/1, knobs-results/1" in out
+        and "\nmxi (--backend mxi)\n" in out
+    )
 
 
 def test_demo_refuses_global_options(capsys):

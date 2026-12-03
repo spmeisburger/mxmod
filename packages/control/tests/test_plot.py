@@ -29,7 +29,9 @@ def test_free_ticks_sit_mid_line():
     for rows in (2, 4, 12):
         ax = axis(85.5, 350, None, None, rows)
         step = (ax.hi - ax.lo) / rows
-        assert ax.top == pytest.approx(ax.hi - step / 2) and ax.bottom == pytest.approx(ax.lo + step / 2)
+        assert ax.top == pytest.approx(ax.hi - step / 2) and ax.bottom == pytest.approx(
+            ax.lo + step / 2
+        )
 
 
 def test_layout_follows_the_rotation():
@@ -57,7 +59,9 @@ def test_rows_are_bounded():
 
 
 def test_colour_rows():
-    lines = series_plot([i * 100 / 59 for i in range(60)], 1, 6.0, y_min=0, y_max=100, rows=4, colour="truecolor")
+    lines = series_plot(
+        [i * 100 / 59 for i in range(60)], 1, 6.0, y_min=0, y_max=100, rows=4, colour="truecolor"
+    )
     assert "38;2;0;255;255" in lines[0] and "38;2;255;0;255" in lines[3]  # bounded: edge to edge
     assert "\x1b" not in "".join(series_plot([1, 2, 3], colour=False))
 
@@ -104,7 +108,9 @@ def test_colour_runs_close_around_missing_data():
     import re
 
     values = [50.0] * 30 + [None] * 30 + [50.0] * 30
-    lines = series_plot(values, 1, 1.0, rows=2, y_min=0, y_max=100, colour="truecolor", turn=90, width=90)
+    lines = series_plot(
+        values, 1, 1.0, rows=2, y_min=0, y_max=100, colour="truecolor", turn=90, width=90
+    )
     bottom = lines[1].split("│\x1b[0m", 1)[1]  # the bars, after the (dim) axis
     # every coloured run is opened and closed; the dot is plain
     assert bottom.count("\x1b[38;2;") == bottom.count("\x1b[0m") == 2

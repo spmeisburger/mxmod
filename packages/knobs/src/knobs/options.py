@@ -20,7 +20,9 @@ from mxmod_control.options import (
     Param,
 )
 
-PREFIX = dataclasses.replace(control.PREFIX, help="prefix every output name: NAME_indexed.expt, NAME_dials.index.log, …")
+PREFIX = dataclasses.replace(
+    control.PREFIX, help="prefix every output name: NAME_indexed.expt, NAME_dials.index.log, …"
+)
 
 DETECTED = "knobs detected"  # the source of a value knobs set from the machine
 
@@ -50,7 +52,18 @@ RFLX = Param(
     advisory=True,
 )
 
-GLOBAL_PARAMS: tuple[Param, ...] = (PREFIX, NO_CLOBBER, DRY_RUN, NPROC, MAX_MEMORY, OUTDIR, VERBOSE, BACKEND, ECHO, RFLX)
+GLOBAL_PARAMS: tuple[Param, ...] = (
+    PREFIX,
+    NO_CLOBBER,
+    DRY_RUN,
+    NPROC,
+    MAX_MEMORY,
+    OUTDIR,
+    VERBOSE,
+    BACKEND,
+    ECHO,
+    RFLX,
+)
 
 
 def is_param_file(arg: str) -> bool:
@@ -72,10 +85,14 @@ def advisory_given(job: dict[str, Any]) -> dict[str, str]:
     return given
 
 
-def honour(job: dict[str, Any], honours: set[str], program: str, why: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
+def honour(
+    job: dict[str, Any], honours: set[str], program: str, why: dict[str, str] | None = None
+) -> tuple[list[str], list[str]]:
     from mxmod_control import plan
 
-    return plan.honour(advisory_given(job), honours, program, plan.changing(GLOBAL_PARAMS) | {PHIL}, why)
+    return plan.honour(
+        advisory_given(job), honours, program, plan.changing(GLOBAL_PARAMS) | {PHIL}, why
+    )
 
 
 def not_honoured(honours: set[str]) -> list[str]:

@@ -111,7 +111,12 @@ class Writer:
     def step(self, record: Record, i: int, phase: str) -> None:
         """A step's BODY line: at its start, its time; at its end, everything it added."""
         body = record.steps[i]
-        line: dict[str, Any] = {"kind": STEP, "phase": phase, "index": i, "program": record.plan[i]["backend"]}
+        line: dict[str, Any] = {
+            "kind": STEP,
+            "phase": phase,
+            "index": i,
+            "program": record.plan[i]["backend"],
+        }
         if phase == "start":
             line["time"] = body.get("start")
         else:
@@ -146,7 +151,13 @@ def read(path: Path) -> Record:
             if line.get("phase") == "start":
                 record.steps[i]["start"] = line.get("time")
             else:
-                record.steps[i].update({k: v for k, v in line.items() if k not in ("kind", "phase", "index", "program")})
+                record.steps[i].update(
+                    {
+                        k: v
+                        for k, v in line.items()
+                        if k not in ("kind", "phase", "index", "program")
+                    }
+                )
         elif kind == FOOTER:
             record.footer = {k: v for k, v in line.items() if k != "kind"}
     return record

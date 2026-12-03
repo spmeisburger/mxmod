@@ -93,12 +93,16 @@ def capture_table1(c) -> None:
     statistics (overall, low, high) and, when DIALS also computed them cut at a suggested limit,
     the cut ones."""
 
-    def computed(result, merging, anomalous=None, selected=None, selected_anomalous=None, Wilson_B_iso=None):
+    def computed(
+        result, merging, anomalous=None, selected=None, selected_anomalous=None, Wilson_B_iso=None
+    ):
         from dials.report import analysis
 
         original = analysis.table_1_stats.__wrapped__
         # merge passes the Wilson B (mmtbx's wilson_scaling, iso_b_wilson): keep it
         c.state["table1"] = table1(original(merging, anomalous, Wilson_B_iso=Wilson_B_iso))
-        c.state["table1_cut"] = table1(original(selected, selected_anomalous)) if selected is not None else None
+        c.state["table1_cut"] = (
+            table1(original(selected, selected_anomalous)) if selected is not None else None
+        )
 
     c.wrap("dials.report.analysis", "table_1_stats", computed)

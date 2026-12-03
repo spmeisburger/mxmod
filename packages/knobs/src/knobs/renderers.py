@@ -32,7 +32,11 @@ def _import(summary):
     sweeps = r.get("sweeps", [])
     ranges = ", ".join(f"{v(s['first'])}–{v(s['last'])}" for s in sweeps)
     # the images are the Images key's (job_summary), when the record names them
-    lines = [] if digest.data_sets() else [kv("Sweeps", v(len(sweeps)) + (f" (images {ranges})" if sweeps else ""))]
+    lines = (
+        []
+        if digest.data_sets()
+        else [kv("Sweeps", v(len(sweeps)) + (f" (images {ranges})" if sweeps else ""))]
+    )
     if r.get("stills"):
         lines.append(kv("Stills", v(r["stills"])))
     if r.get("format_class"):
@@ -44,9 +48,18 @@ def _find_spots(summary):
     r = summary.get("results", {})
     sweeps = r.get("per_image", [])
     images = sum(s["spots"]["last"] - s["spots"]["first"] + 1 for s in sweeps)
-    lines = [kv("Spots", f"{v(r.get('n_spots', 0))} strong, on {v(images)} image{'' if images == 1 else 's'}")]
+    lines = [
+        kv(
+            "Spots",
+            f"{v(r.get('n_spots', 0))} strong, on {v(images)} image{'' if images == 1 else 's'}",
+        )
+    ]
     for i, s in enumerate(sweeps):
-        lines += group(plot_lines("Spots/image", s["spots"]), plot_lines("d_min (Å)", s["d_min"], y_min=None), label=label("sweep", i, len(sweeps)))
+        lines += group(
+            plot_lines("Spots/image", s["spots"]),
+            plot_lines("d_min (Å)", s["d_min"], y_min=None),
+            label=label("sweep", i, len(sweeps)),
+        )
     return lines
 
 
@@ -64,8 +77,11 @@ def _cells(r) -> list[str]:
 
 def _rmsd(r) -> list[str]:
     return [
-        kv("RMSD", f"{v(format(x['x'], '.2f'))} {v(format(x['y'], '.2f'))} px, {v(format(x['z'], '.2f'))} images  ({v(x['n_ref'])} reflections)",
-           x["z"] >= RMSD_Z_FROM)
+        kv(
+            "RMSD",
+            f"{v(format(x['x'], '.2f'))} {v(format(x['y'], '.2f'))} px, {v(format(x['z'], '.2f'))} images  ({v(x['n_ref'])} reflections)",
+            x["z"] >= RMSD_Z_FROM,
+        )
         for x in r.get("rmsd") or []
     ]
 
@@ -75,8 +91,14 @@ def _index(summary):
     r = summary.get("results", {})
     lines = _cells(r)
     if r.get("pct_indexed") is not None:
-        lines.append(kv("Indexed", f"{v(r['n_indexed'])} of {v(r['n_indexed'] + r['n_unindexed'])} ({v(str(r['pct_indexed']) + '%')})"
-                     + (f", d_min {v(format(r['d_min'], '.2f'))} Å" if r.get("d_min") else ""), r["pct_indexed"] < PCT_INDEXED_BELOW))
+        lines.append(
+            kv(
+                "Indexed",
+                f"{v(r['n_indexed'])} of {v(r['n_indexed'] + r['n_unindexed'])} ({v(str(r['pct_indexed']) + '%')})"
+                + (f", d_min {v(format(r['d_min'], '.2f'))} Å" if r.get("d_min") else ""),
+                r["pct_indexed"] < PCT_INDEXED_BELOW,
+            )
+        )
     lines += _rmsd(r)
     lines.append(kv("Macro-cycles", v(r.get("macro_cycles", 0))))
     if r.get("max_cell") is not None:
@@ -85,7 +107,10 @@ def _index(summary):
         lines.append(kv("Searched to", f"{v(format(r['search_d_min'], '.2f'))} Å"))
     by_image = r.get("pct_indexed_by_image", [])
     for i, series in enumerate(by_image):
-        lines += group(plot_lines("Indexed (%)", series, y_min=None, y_max=100.0, unit="%"), label=label("sweep", i, len(by_image)))
+        lines += group(
+            plot_lines("Indexed (%)", series, y_min=None, y_max=100.0, unit="%"),
+            label=label("sweep", i, len(by_image)),
+        )
     return lines
 
 
@@ -103,7 +128,11 @@ def _refine(summary):
         series = volumes[i] if i < len(volumes) else None
         known = [x for x in (series or {}).get("values", []) if x is not None]
         mean = sum(known) / len(known) if known else None
-        parts = ([f"{v(round(mean))} Å³ mean"] if mean else []) + ([f"{v(format(change, '+.2f') + '%')} from the first image to the last"] if change is not None else [])
+        parts = ([f"{v(round(mean))} Å³ mean"] if mean else []) + (
+            [f"{v(format(change, '+.2f') + '%')} from the first image to the last"]
+            if change is not None
+            else []
+        )
         if parts:
             lines.append(kv("Cell volume", "; ".join(parts)))
     # as the change from the sweep's mean (the bins' mean, stated above), in %
@@ -111,11 +140,22 @@ def _refine(summary):
         known = [x for x in (series or {}).get("values", []) if x is not None]
         if known:
             mean = sum(known) / len(known)
-            relative = {**series, "values": [None if x is None else 100 * (x - mean) / mean for x in series["values"]]}
-            lines += group(plot_lines("Cell volume (% from mean)", relative, y_min=None), label=label("sweep", i, len(volumes)))
+            relative = {
+                **series,
+                "values": [
+                    None if x is None else 100 * (x - mean) / mean for x in series["values"]
+                ],
+            }
+            lines += group(
+                plot_lines("Cell volume (% from mean)", relative, y_min=None),
+                label=label("sweep", i, len(volumes)),
+            )
     residuals = r.get("residuals_by_image") or []
     for i, res in enumerate(residuals):
-        plots = (plot_lines(f"Residual {axis} ({unit})", res[axis], y_min=None) for axis, unit in (("x", "px"), ("y", "px"), ("z", "images")))
+        plots = (
+            plot_lines(f"Residual {axis} ({unit})", res[axis], y_min=None)
+            for axis, unit in (("x", "px"), ("y", "px"), ("z", "images"))
+        )
         lines += group(*plots, label=label("sweep", i, len(residuals)))
     return lines
 
@@ -135,17 +175,32 @@ def _integrate(summary):
         lines.append(kv("σm, σb", f"{v(format(sm, '.4f'))}°, {v(format(sb, '.4f'))}°" + which(i)))
     for i, shells in enumerate(shells_by_experiment):
         o = shells["overall"]
-        lines.append(kv("Reflections", f"{v(o.get('n_full', 0))} full, {v(o.get('n_partial', 0))} partial" + which(i)))
+        lines.append(
+            kv(
+                "Reflections",
+                f"{v(o.get('n_full', 0))} full, {v(o.get('n_partial', 0))} partial" + which(i),
+            )
+        )
     for i, shells in enumerate(shells_by_experiment):
         rows = [
-            ("I/σ (prf)", [shells[s].get("i_over_sigma_prf") for s in ("overall", "low", "high")], "%.1f"),
-            ("I/σ (sum)", [shells[s].get("i_over_sigma_sum") for s in ("overall", "low", "high")], "%.1f"),
+            (
+                "I/σ (prf)",
+                [shells[s].get("i_over_sigma_prf") for s in ("overall", "low", "high")],
+                "%.1f",
+            ),
+            (
+                "I/σ (sum)",
+                [shells[s].get("i_over_sigma_sum") for s in ("overall", "low", "high")],
+                "%.1f",
+            ),
             ("CC prf", [shells[s].get("cc_prf") for s in ("overall", "low", "high")], "%.2f"),
         ]
         lines += ["", *([f"Experiment {i}"] if many else []), *table(rows)]
     by_image = r.get("i_over_sigma_by_image") or []
     for i, series in enumerate(by_image):
-        lines += group(plot_lines("I/σ (prf)", series["prf"]), label=label("sweep", i, len(by_image)))
+        lines += group(
+            plot_lines("I/σ (prf)", series["prf"]), label=label("sweep", i, len(by_image))
+        )
     # DIALS's timing table (dials.timing in the record) sums the time over processes: not shown
     return lines
 
@@ -155,9 +210,25 @@ RENDERERS["integrate"] = _integrate
 
 def _laue(r) -> str:
     """`Laue group:`: the group, its likelihood (with DIALS's stars) and confidence."""
-    stars = "***" if r["likelihood"] > 0.9 else "**" if r["likelihood"] > 0.7 else "*" if r["likelihood"] > 0.5 else ""
-    return kv("Laue group", f"{v(r['laue_group'])}: likelihood {v(format(r['likelihood'], '.2f'))}" + (f" {v(stars)}" if stars else "")
-              + (f", confidence {v(format(r['confidence'], '.2f'))}" if r.get("confidence") is not None else ""))
+    stars = (
+        "***"
+        if r["likelihood"] > 0.9
+        else "**"
+        if r["likelihood"] > 0.7
+        else "*"
+        if r["likelihood"] > 0.5
+        else ""
+    )
+    return kv(
+        "Laue group",
+        f"{v(r['laue_group'])}: likelihood {v(format(r['likelihood'], '.2f'))}"
+        + (f" {v(stars)}" if stars else "")
+        + (
+            f", confidence {v(format(r['confidence'], '.2f'))}"
+            if r.get("confidence") is not None
+            else ""
+        ),
+    )
 
 
 SUBGROUP_ROWS = 3  # of the five recorded
@@ -166,11 +237,20 @@ SUBGROUP_ROWS = 3  # of the five recorded
 def _subgroups(scores) -> list[str]:
     """The Laue groups scored, most likely first: likelihood, Z(CC), CC (— where the backend gives
     none: dials.cosym), the change of basis."""
+
     def f(x, spec):
         return None if x is None else format(x, spec)
 
     rows = [
-        (s["group"], [f(s.get("likelihood"), ".3f"), f(s.get("z_cc_net"), ".2f"), f(s.get("cc"), ".2f"), s.get("reindex")])
+        (
+            s["group"],
+            [
+                f(s.get("likelihood"), ".3f"),
+                f(s.get("z_cc_net"), ".2f"),
+                f(s.get("cc"), ".2f"),
+                s.get("reindex"),
+            ],
+        )
         for s in scores[:SUBGROUP_ROWS]
     ]
     return table(rows, header=("Likelihood", "Z(CC)", "CC", "Reindex"))
@@ -187,7 +267,13 @@ def _symmetry(summary):
         lines.append(kv("Space group", v(groups[0])))
         lines.append(_laue(r))
         cells = r.get("cell") or []
-        lines.append(kv("Reindex", v(r["reindex"]) + (f"  →  {v(' '.join(f'{x:.2f}' for x in cells[0]))}" if cells else "")))
+        lines.append(
+            kv(
+                "Reindex",
+                v(r["reindex"])
+                + (f"  →  {v(' '.join(f'{x:.2f}' for x in cells[0]))}" if cells else ""),
+            )
+        )
         # mxi: no confidence, and no counts of what it analysed (not in its summary)
         if r.get("n_ref") is not None:
             to = f"to {v(format(r['d_min'], '.2f'))} Å" if r.get("d_min") else "at every resolution"
@@ -200,7 +286,12 @@ def _symmetry(summary):
             lines.append(kv("Unit cell", v(" ".join(f"{x:.2f}" for x in cells[0]))))
     lines.append(kv("Absences", v(r.get("absences", "—"))))
     if r.get("enantiomorph"):
-        lines.append(kv("Enantiomorph", f"{v(r['enantiomorph'])} (absences can't distinguish it from {groups[0]})"))
+        lines.append(
+            kv(
+                "Enantiomorph",
+                f"{v(r['enantiomorph'])} (absences can't distinguish it from {groups[0]})",
+            )
+        )
     if r.get("reference"):
         lines.append(_reference(r["reference"]))
     if r.get("subgroup_scores"):
@@ -215,7 +306,9 @@ def _reference(ref) -> str:
     """`Reference:` the file and its space group; the indexing it chose (the operator applied) and
     its CC with it."""
     cc = f", CC {v(format(ref['cc'], '.3f'))}" if ref.get("cc") is not None else ""
-    return kv("Reference", f"{v(ref['file'])} ({v(ref['space_group'])}): indexing {v(ref['reindex'])}{cc}")
+    return kv(
+        "Reference", f"{v(ref['file'])} ({v(ref['space_group'])}): indexing {v(ref['reindex'])}{cc}"
+    )
 
 
 def _reindex(summary):
@@ -249,12 +342,22 @@ def _table1(t, cut=None) -> list[str]:
         d = t[shell]
         return f"{d['d_max']:.2f}–{d['d_min']:.2f}" if "d_max" in d and "d_min" in d else None
 
-    rows = [("Resolution", [res(s) for s in shells] + ([f"{cut['overall']['d_max']:.2f}–{cut['overall']['d_min']:.2f}"] if cut else []))]
+    rows = [
+        (
+            "Resolution",
+            [res(s) for s in shells]
+            + ([f"{cut['overall']['d_max']:.2f}–{cut['overall']['d_min']:.2f}"] if cut else []),
+        )
+    ]
     for name, key, fmt in TABLE1_ROWS:
         if key not in t["overall"]:
             continue  # not computed (e.g. anomalous statistics for a centric space group)
         values = [t[s].get(key) for s in shells] + ([cut["overall"].get(key)] if cut else [])
-        attention = key == "cc_half" and t["high"].get(key) is not None and t["high"][key] < OUTER_CC_HALF_BELOW
+        attention = (
+            key == "cc_half"
+            and t["high"].get(key) is not None
+            and t["high"][key] < OUTER_CC_HALF_BELOW
+        )
         rows.append((name, values, fmt, attention))
     return table(rows, header)
 
@@ -275,7 +378,10 @@ def _esd(value: float, esd: float) -> str:
 
 def _with_esd(cell: list[float], esd: list[float]) -> str:
     """A cell with its esds, angles fixed by symmetry (esd 0) as plain numbers."""
-    parts = [_esd(v, e) if e else (f"{v:g}" if i > 2 else f"{v:.4f}") for i, (v, e) in enumerate(zip(cell, esd or [0] * 6))]
+    parts = [
+        _esd(v, e) if e else (f"{v:g}" if i > 2 else f"{v:.4f}")
+        for i, (v, e) in enumerate(zip(cell, esd or [0] * 6))
+    ]
     return " ".join(parts[:3]) + "  " + " ".join(parts[3:])
 
 
@@ -286,18 +392,38 @@ def _scale(summary):
         lines.append(kv("Space group", v(r["space_group"][0])))
     if r.get("cell_refined"):  # the cell from 2θ (dials.two_theta_refine; mxi scale's own)
         saved = "" if r.get("cell_refined_saved", True) else "  (not in scaled.expt)"
-        lines.append(kv("Cell (2θ)", v(_with_esd(r["cell_refined"], r.get("cell_refined_esd") or [])) + saved))
+        lines.append(
+            kv(
+                "Cell (2θ)",
+                v(_with_esd(r["cell_refined"], r.get("cell_refined_esd") or [])) + saved,
+            )
+        )
     limit = r.get("cc_half_limit")  # the CC½ fit's limit; None if no fit ran
     if r.get("d_min_suggested"):
-        lines.append(kv("Cutoff", f"{v(format(r['d_min_suggested'], '.2f'))} Å suggested (CC½ fit, limit {limit:g})"))
+        lines.append(
+            kv(
+                "Cutoff",
+                f"{v(format(r['d_min_suggested'], '.2f'))} Å suggested (CC½ fit, limit {limit:g})",
+            )
+        )
     elif r.get("table1"):
         high = r["table1"]["high"].get("cc_half")
-        reason = f" (outer CC½ {v(format(high, '.2f'))} ≥ {limit:g})" if high is not None and limit is not None and high >= limit else ""
+        reason = (
+            f" (outer CC½ {v(format(high, '.2f'))} ≥ {limit:g})"
+            if high is not None and limit is not None and high >= limit
+            else ""
+        )
         lines.append(kv("Cutoff", f"{v('none')} suggested{reason}"))
     models = r.get("error_model") or []
     for i, em in enumerate(models):
         if em:
-            lines.append(kv("Error model", f"a {v(format(em['a'], '.3f'))}  b {v(format(em['b'], '.3f'))}  ISa {v(format(em['isa'], '.1f'))}" + (f"   (dataset {i})" if len(models) > 1 else "")))
+            lines.append(
+                kv(
+                    "Error model",
+                    f"a {v(format(em['a'], '.3f'))}  b {v(format(em['b'], '.3f'))}  ISa {v(format(em['isa'], '.1f'))}"
+                    + (f"   (dataset {i})" if len(models) > 1 else ""),
+                )
+            )
 
     if r.get("table1"):
         lines += ["", *_table1(r["table1"], r.get("table1_cut"))]
@@ -306,7 +432,9 @@ def _scale(summary):
         if curves:
             lines += group(
                 plot_lines("Scale", curves["scale"], y_min=None) if "scale" in curves else [],
-                plot_lines("Relative B (Å²)", curves["relative_b"], y_min=None) if "relative_b" in curves else [],
+                plot_lines("Relative B (Å²)", curves["relative_b"], y_min=None)
+                if "relative_b" in curves
+                else [],
                 label=label("experiment", i, len(curves_by_experiment)),
             )
     return lines

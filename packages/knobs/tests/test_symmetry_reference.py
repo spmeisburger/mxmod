@@ -23,9 +23,17 @@ def mxi_job(tmp_path, reference, n=1):
         (tmp_path / f"d{i}.expt").write_text(json.dumps({"crystal": [{}]}))
     return {
         "command": "symmetry",
-        "params": {"max_delta": None, "report": False, "reference": reference[0] if reference else None},
+        "params": {
+            "max_delta": None,
+            "report": False,
+            "reference": reference[0] if reference else None,
+        },
         "given": ["reference"],
-        "inputs": {"experiments": [f"d{i}.expt" for i in range(n)], "reflections": [f"d{i}.refl" for i in range(n)], "images": []},
+        "inputs": {
+            "experiments": [f"d{i}.expt" for i in range(n)],
+            "reflections": [f"d{i}.refl" for i in range(n)],
+            "images": [],
+        },
         "reference": list(reference),
         "options": {"prefix": None, "outdir": None, "nproc": 4, "verbose": False},
         "backend_args": [],
@@ -48,10 +56,15 @@ def test_dials_plan_reindexes_after_symmetry(tmp_path, monkeypatch, capsys):
         "then: dials.reindex symmetrized.expt symmetrized.refl reference.file=model.pdb 'space_group=P 43' "
         "output.experiments=symmetrized.expt output.reflections=symmetrized.refl output.log=dials.reindex.log"
     ) in out
-    assert main(["--dry-run", "symmetry", "A_integrated", "B_integrated", "--reference", "model.pdb"]) == 0
+    assert (
+        main(["--dry-run", "symmetry", "A_integrated", "B_integrated", "--reference", "model.pdb"])
+        == 0
+    )
     out = capsys.readouterr().out
     assert "then: dials.symmetry symmetrized.expt symmetrized.refl laue_group=None" in out
-    assert out.index("laue_group=None") < out.index("then: dials.reindex symmetrized.expt symmetrized.refl reference.file=model.pdb")
+    assert out.index("laue_group=None") < out.index(
+        "then: dials.reindex symmetrized.expt symmetrized.refl reference.file=model.pdb"
+    )
 
 
 @pytest.mark.dials
@@ -62,7 +75,10 @@ def test_dials_plan_reference_pair_and_refusals(tmp_path, monkeypatch, capsys):
     crystals(tmp_path, "A_integrated", "R", rflx=False)
     assert main(["--dry-run", "symmetry", "A_integrated", "--reference", "R"]) == 0
     out = capsys.readouterr().out
-    assert "reference.experiments=R.expt reference.reflections=R.refl output.experiments=symmetrized.expt" in out
+    assert (
+        "reference.experiments=R.expt reference.reflections=R.refl output.experiments=symmetrized.expt"
+        in out
+    )
     write_model(tmp_path / "bare.pdb", cryst1=False)
     assert main(["--dry-run", "symmetry", "A_integrated", "--reference", "bare.pdb"]) == 2
     assert "--reference bare.pdb: the model has no crystal symmetry" in capsys.readouterr().err
@@ -76,7 +92,12 @@ def test_dials_reference_step_plan():
     p = Plan(job, "dials.symmetry")
     reindex.reference_step(p, "p_symmetrized.expt", "p_symmetrized.refl")
     s = p.steps[-1]
-    assert s.program == "dials.reindex" and s.inputs == ["p_symmetrized.expt", "p_symmetrized.refl", "R.expt", "R.refl"]
+    assert s.program == "dials.reindex" and s.inputs == [
+        "p_symmetrized.expt",
+        "p_symmetrized.refl",
+        "R.expt",
+        "R.refl",
+    ]
     assert s.outputs == ["p_symmetrized.expt", "p_symmetrized.refl", "p_dials.reindex.log"]
     assert p.patches == ["reindex_reference"]
     assert {"key": "reference.experiments", "value": "R.expt", "source": "--reference"} in p.params
@@ -103,12 +124,16 @@ def test_mxi_plan_refuses_what_isnt_a_model(tmp_path, monkeypatch):
         ref: symmetry.plan(mxi_job(tmp_path, [ref] if isinstance(ref, str) else list(ref))).errors
         for ref in ("data.mtz", "data.cif", "bare.pdb", ("R.expt", "R.refl"))
     }
-    assert errors["data.mtz"] == ["--reference data.mtz: mxi symmetry takes a model (PDB or mmCIF), not intensities; use the DIALS backend"]
+    assert errors["data.mtz"] == [
+        "--reference data.mtz: mxi symmetry takes a model (PDB or mmCIF), not intensities; use the DIALS backend"
+    ]
     assert errors["data.cif"][0].startswith("--reference data.cif: not a model")
     assert errors["bare.pdb"] == [
         "--reference bare.pdb: the model has no crystal symmetry (CRYST1, or its mmCIF equivalent); mxi symmetry takes a model (PDB or mmCIF)"
     ]
-    assert errors[("R.expt", "R.refl")] == ["--reference R: mxi symmetry takes a model (PDB or mmCIF), not a DIALS pair; use the DIALS backend"]
+    assert errors[("R.expt", "R.refl")] == [
+        "--reference R: mxi symmetry takes a model (PDB or mmCIF), not a DIALS pair; use the DIALS backend"
+    ]
 
 
 # --- results ----------------------------------------------------------------------------------
@@ -124,11 +149,23 @@ def test_mxi_results_reference(tmp_path):
         "subgroups": {"patterson_group": ["P 4/m"], "likelihood": [0.9], "net_z_cc": [6.1], "cc_for": [0.95], "reindex": ["a,b,c"]},
     }  # fmt: skip
     job = {"reference": [model]}
-    r = symmetry.results(None, job, plan_with(summary, experiments_with(" P 4cw", (88.4, 88.4, 39.9))))["results"]
-    assert r["reference"] == {"file": model, "space_group": "P 43", "reindex": "k,h,-l", "cc": 0.8151}
+    r = symmetry.results(
+        None, job, plan_with(summary, experiments_with(" P 4cw", (88.4, 88.4, 39.9)))
+    )["results"]
+    assert r["reference"] == {
+        "file": model,
+        "space_group": "P 43",
+        "reindex": "k,h,-l",
+        "cc": 0.8151,
+    }
     assert r["space_group"] == ["P 43"]
     del summary["reference_indexing"]
-    assert "reference" not in symmetry.results(None, {}, plan_with(summary, experiments_with(" P 4cw", (88.4, 88.4, 39.9))))["results"]
+    assert (
+        "reference"
+        not in symmetry.results(
+            None, {}, plan_with(summary, experiments_with(" P 4cw", (88.4, 88.4, 39.9)))
+        )["results"]
+    )
 
 
 def test_mxi_warnings_are_passed_on():
@@ -137,9 +174,14 @@ def test_mxi_warnings_are_passed_on():
 
     sent = []
     c = SimpleNamespace(status=lambda text: None, send=sent.append)
-    runner._status(c, "  WARNING: the best is not clearly better than the next -- the reference may not be this crystal")
+    runner._status(
+        c,
+        "  WARNING: the best is not clearly better than the next -- the reference may not be this crystal",
+    )
     runner._status(c, "  margin 0.731, 32.7 standard errors")
-    assert [e.text for e in sent] == ["the best is not clearly better than the next -- the reference may not be this crystal"]
+    assert [e.text for e in sent] == [
+        "the best is not clearly better than the next -- the reference may not be this crystal"
+    ]
 
 
 def test_cc_from_the_comparisons_table():
@@ -157,7 +199,9 @@ def test_cc_from_the_comparisons_table():
 
 def test_summary_box_shows_the_reference():
     ref = {"file": "model.pdb", "space_group": "P 43", "reindex": "h,-k,-l", "cc": 0.902}
-    lines = RENDERERS["symmetry"]({"results": {"space_group": ["P 43"], "cell": [], "absences": "checked", "reference": ref}})
+    lines = RENDERERS["symmetry"](
+        {"results": {"space_group": ["P 43"], "cell": [], "absences": "checked", "reference": ref}}
+    )
     text = "".join(ch for ch in "\n".join(lines) if ch not in "\x01\x02\x03")
     assert "model.pdb (P 43): indexing h,-k,-l, CC 0.902" in text
     assert RENDERERS["reindex"]({"results": {"reference": None}}) == []
@@ -187,13 +231,24 @@ def test_dials_symmetry_with_reference(pipeline, tmp_path, monkeypatch):
     rec = sidecar_read(tmp_path / "knobs.symmetry.jsonl")
     assert rec.status == "ok" and "summary_error" not in rec.footer, rec.footer.get("summary_error")
     assert [p["backend"] for p in rec.plan] == ["dials.symmetry", "dials.reindex"]
-    assert "model.pdb" in [i["path"] for i in rec.header["inputs"]] and "reindex_reference" in rec.header["patches"]
+    assert (
+        "model.pdb" in [i["path"] for i in rec.header["inputs"]]
+        and "reindex_reference" in rec.header["patches"]
+    )
     r = rec.footer["summary"]["results"]
-    assert r["space_group"] == ["P 43"] and r["enantiomorph"] == "P 41" and r["laue_group"] == "P 4/m"
+    assert (
+        r["space_group"] == ["P 43"] and r["enantiomorph"] == "P 41" and r["laue_group"] == "P 4/m"
+    )
     ref = r["reference"]
-    assert ref["file"] == "model.pdb" and ref["space_group"] == "P 43" and ref["reindex"] in ("h,k,l", "h,-k,-l")
+    assert (
+        ref["file"] == "model.pdb"
+        and ref["space_group"] == "P 43"
+        and ref["reindex"] in ("h,k,l", "h,-k,-l")
+    )
     assert ref["cc"] > 0.5
-    assert (tmp_path / "dials.reindex.log").is_file() and (tmp_path / "dials.symmetry.log").is_file()
+    assert (tmp_path / "dials.reindex.log").is_file() and (
+        tmp_path / "dials.symmetry.log"
+    ).is_file()
     # P 4 (no screw seen) to P 43: no warning
     assert not any("replaced" in str(w) for w in rec.footer["warnings"])
     assert "results.reference" in rec.steps[1]["results"]
@@ -223,7 +278,9 @@ def test_mxi_symmetry_with_reference(pipeline, tmp_path, monkeypatch):
     assert main(["--backend", "mxi", "symmetry", "A_integrated", "--reference", "model.pdb"]) == 0
     rec = sidecar_read(tmp_path / "knobs.symmetry.jsonl")
     assert rec.status == "ok" and "summary_error" not in rec.footer, rec.footer.get("summary_error")
-    assert "--reference" in rec.header["argv"] and "model.pdb" in [i["path"] for i in rec.header["inputs"]]
+    assert "--reference" in rec.header["argv"] and "model.pdb" in [
+        i["path"] for i in rec.header["inputs"]
+    ]
     r = rec.footer["summary"]["results"]
     assert r["space_group"] == ["P 43"]
     ref = r["reference"]
@@ -246,11 +303,24 @@ def test_warning_where_the_reference_overrides_the_absences(data, final, warned)
     from mxmod_control.protocol import BackendWarning
 
     cell = uctbx.unit_cell((88.4, 88.4, 39.9, 90, 90, 90))
-    assert reindex.overridden(sgtbx.space_group_info(data), sgtbx.space_group_info(final).group(), cell) is warned
+    assert (
+        reindex.overridden(
+            sgtbx.space_group_info(data), sgtbx.space_group_info(final).group(), cell
+        )
+        is warned
+    )
     sent, results = [], []
-    crystal = SimpleNamespace(get_space_group=lambda: sgtbx.space_group_info(final).group(), get_unit_cell=lambda: cell)
+    crystal = SimpleNamespace(
+        get_space_group=lambda: sgtbx.space_group_info(final).group(), get_unit_cell=lambda: cell
+    )
     c = SimpleNamespace(
-        state={"reference": (sgtbx.change_of_basis_op("a,b,c"), sgtbx.space_group_info(data), sgtbx.space_group_info(final))},
+        state={
+            "reference": (
+                sgtbx.change_of_basis_op("a,b,c"),
+                sgtbx.space_group_info(data),
+                sgtbx.space_group_info(final),
+            )
+        },
         saved_as=lambda suffix: [SimpleNamespace(crystal=crystal)],
         send=sent.append,
         result=results.append,
@@ -259,4 +329,6 @@ def test_warning_where_the_reference_overrides_the_absences(data, final, warned)
     assert results[0]["results"]["reference"]["reindex"] == "h,k,l"
     assert [type(e) for e in sent] == ([BackendWarning] if warned else [])
     if warned:
-        assert sent[0].text.startswith(f"the reference's space group {final} replaced {data}, whose systematic absences it lacks")
+        assert sent[0].text.startswith(
+            f"the reference's space group {final} replaced {data}, whose systematic absences it lacks"
+        )

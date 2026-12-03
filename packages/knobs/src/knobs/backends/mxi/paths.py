@@ -100,7 +100,9 @@ def _source_directories(sources: list[str], n: int) -> list[str]:
 def _rewritten(path: str, source: str, target: str) -> str:
     if not _relative(path):
         return path
-    absolute = os.path.normpath(os.path.join(os.path.abspath(source or "."), os.path.expanduser(os.path.expandvars(path))))
+    absolute = os.path.normpath(
+        os.path.join(os.path.abspath(source or "."), os.path.expanduser(os.path.expandvars(path)))
+    )
     return os.path.relpath(absolute, os.path.abspath(target or "."))
 
 
@@ -160,4 +162,3 @@ def _set_list(h5py, group, name: str, values: list[str]) -> None:
         return
     del group[name]
     group.create_dataset(name, data=values, dtype=h5py.string_dtype())
-

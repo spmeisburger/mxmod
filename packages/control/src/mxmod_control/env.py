@@ -55,10 +55,17 @@ def rows(front: FrontEnd) -> list[tuple[str, list[tuple[str, str]]]]:
         ("Version", version(front.distribution) or "?"),
         ("Location", where(front.name) or "?"),
         ("Python", f"{sys.version.split()[0]} ({sys.executable})"),
-        ("Record", f"{sidecar.FORMAT}, {front.results_format} (writes and reads; {front.record_name('<command>')})"),
+        (
+            "Record",
+            f"{sidecar.FORMAT}, {front.results_format} (writes and reads; {front.record_name('<command>')})",
+        ),
         ("Protocol", str(protocol.PROTOCOL)),
     ]
-    return [("Machine", [("", machine.line(machine.detect()))]), (front.name, own), *front.env_sections()]
+    return [
+        ("Machine", [("", machine.line(machine.detect()))]),
+        (front.name, own),
+        *front.env_sections(),
+    ]
 
 
 def run(out: TextIO, front: FrontEnd) -> int:

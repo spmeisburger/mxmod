@@ -60,13 +60,21 @@ def _number(text: str, kind: type) -> float | int:
     try:
         value = kind(text)
     except ValueError:
-        raise ValueError(f"expected {'an integer' if kind is int else 'a number'}, got {text!r}") from None
+        raise ValueError(
+            f"expected {'an integer' if kind is int else 'a number'}, got {text!r}"
+        ) from None
     if kind is float and not math.isfinite(value):
         raise ValueError(f"expected a finite number, got {text!r}")
     return value
 
 
-def number(kind: type = float, *, min: float | None = None, max: float | None = None, above: float | None = None):
+def number(
+    kind: type = float,
+    *,
+    min: float | None = None,
+    max: float | None = None,
+    above: float | None = None,
+):
     """A single number, as Click's IntRange/FloatRange; `above` is an exclusive lower bound."""
     lower = above if above is not None else min
     if kind is int:
@@ -154,7 +162,9 @@ class NProc(click.ParamType):
         except ValueError:
             self.fail(f"expected an integer, got {value!r}", param, ctx)
         if n == 0:
-            self.fail("0 is not a core count; use a positive count, or -1 for all cores", param, ctx)
+            self.fail(
+                "0 is not a core count; use a positive count, or -1 for all cores", param, ctx
+            )
         return n
 
 
@@ -182,7 +192,11 @@ class Memory(click.ParamType):
             return value
         match = _MEMORY.fullmatch(str(value))
         if not match or float(match.group(1)) <= 0:
-            self.fail(f"expected a size with a unit (K, M, G or T), e.g. 3.6G or 3600M; got {value!r}", param, ctx)
+            self.fail(
+                f"expected a size with a unit (K, M, G or T), e.g. 3.6G or 3600M; got {value!r}",
+                param,
+                ctx,
+            )
         return int(float(match.group(1)) * _UNITS[match.group(2)])
 
 
@@ -197,11 +211,30 @@ class Prefix(click.ParamType):
 
 # The global options every front end has (before the command): naming, execution, resources. A front
 # end adds its own and passes the whole list on.
-PREFIX = Param("--prefix", "prefix every output name, the record's too: NAME_<name>", "NAME", Prefix())
-NO_CLOBBER = Param("--no-clobber", "refuse to run if any output already exists (default: overwrite, with a warning)")
-DRY_RUN = Param("--dry-run", "print the job (inputs, parameters, outputs) and exit without running it")
-NPROC = Param("--nproc", "use at most N cores; -1 all, -2 all but one, … (default: the cores this job may use)", "N", NProc(), advisory=True)
-MAX_MEMORY = Param("--max-memory", "use at most SIZE of memory, e.g. 16G or 3600M (default: the memory this job may use)", "SIZE", Memory(), advisory=True)
+PREFIX = Param(
+    "--prefix", "prefix every output name, the record's too: NAME_<name>", "NAME", Prefix()
+)
+NO_CLOBBER = Param(
+    "--no-clobber",
+    "refuse to run if any output already exists (default: overwrite, with a warning)",
+)
+DRY_RUN = Param(
+    "--dry-run", "print the job (inputs, parameters, outputs) and exit without running it"
+)
+NPROC = Param(
+    "--nproc",
+    "use at most N cores; -1 all, -2 all but one, … (default: the cores this job may use)",
+    "N",
+    NProc(),
+    advisory=True,
+)
+MAX_MEMORY = Param(
+    "--max-memory",
+    "use at most SIZE of memory, e.g. 16G or 3600M (default: the memory this job may use)",
+    "SIZE",
+    Memory(),
+    advisory=True,
+)
 OUTDIR = Param(
     "--outdir",
     "write every output into DIR, which must exist (default: the current directory)",
@@ -211,4 +244,6 @@ OUTDIR = Param(
     changes_results=True,
 )
 VERBOSE = Param("--verbose", "more detail in the backend's log (DIALS: -v)", advisory=True)
-ECHO = Param("--echo", "show the backend's own output as it runs (as DIALS prints it); the digest follows")
+ECHO = Param(
+    "--echo", "show the backend's own output as it runs (as DIALS prints it); the digest follows"
+)

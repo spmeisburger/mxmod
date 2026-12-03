@@ -34,16 +34,31 @@ def check(path: Path, text: str) -> None:
         path.write_text(text)
         return
     if not path.exists():
-        pytest.fail(f"no snapshot {path.relative_to(SNAPSHOTS)}; make it with KNOBS_UPDATE_SNAPSHOTS=1")
+        pytest.fail(
+            f"no snapshot {path.relative_to(SNAPSHOTS)}; make it with KNOBS_UPDATE_SNAPSHOTS=1"
+        )
     expected = path.read_text()
     if text != expected:
-        diff = "".join(difflib.unified_diff(expected.splitlines(True), text.splitlines(True), "snapshot", "now"))
+        diff = "".join(
+            difflib.unified_diff(
+                expected.splitlines(True), text.splitlines(True), "snapshot", "now"
+            )
+        )
         pytest.fail(f"{path.relative_to(SNAPSHOTS)} differs:\n{diff}")
 
 
 # --- dry runs ------------------------------------------------------------------------------------
 
-STEMS = ("imported", "masked", "strong", "indexed", "refined", "integrated", "symmetrized", "scaled")
+STEMS = (
+    "imported",
+    "masked",
+    "strong",
+    "indexed",
+    "refined",
+    "integrated",
+    "symmetrized",
+    "scaled",
+)
 
 # (snapshot name, the command line after `knobs [--backend B]`)
 DRY_RUNS = [
@@ -53,10 +68,16 @@ DRY_RUNS = [
     ("find_spots", ["find_spots", "masked"]),
     # its image paths relative to A/: mxi refuses
     ("find_spots-elsewhere", ["find_spots", "A/masked"]),
-    ("find_spots-nproc-prefix", ["--nproc", "4", "--prefix", "p", "find_spots", "masked", "--max-separation", "2"]),
+    (
+        "find_spots-nproc-prefix",
+        ["--nproc", "4", "--prefix", "p", "find_spots", "masked", "--max-separation", "2"],
+    ),
     ("index", ["index", "strong"]),
     ("index-space-group", ["index", "strong", "--space-group", "P43"]),
-    ("index-known-cell", ["index", "strong", "--known-cell", "88.2,88.2,39.4,90,90,90", "--space-group", "P43"]),
+    (
+        "index-known-cell",
+        ["index", "strong", "--known-cell", "88.2,88.2,39.4,90,90,90", "--space-group", "P43"],
+    ),
     ("index-outdir", ["--outdir", "out", "index", "strong"]),
     # indexed.rflx is there: mxi reads it; refined.rflx is stale for DIALS
     ("refine", ["refine", "indexed"]),
@@ -68,7 +89,10 @@ DRY_RUNS = [
     ("symmetry-crystals", ["symmetry", "A_integrated", "B_integrated"]),
     # DIALS: then dials.reindex
     ("symmetry-reference", ["symmetry", "integrated", "--reference", "model.pdb"]),
-    ("symmetry-crystals-reference", ["symmetry", "A_integrated", "B_integrated", "--reference", "model.pdb"]),
+    (
+        "symmetry-crystals-reference",
+        ["symmetry", "A_integrated", "B_integrated", "--reference", "model.pdb"],
+    ),
     ("scale", ["scale", "symmetrized"]),
     # several data sets: joined first with mxi
     ("scale-crystals", ["scale", "A_integrated", "B_integrated"]),
@@ -88,7 +112,14 @@ def _expt(crystals: int) -> str:
         {
             "__id__": "ExperimentList",
             "experiment": [
-                {"__id__": "Experiment", "imageset": 0, "beam": 0, "detector": 0, "goniometer": 0, "scan": 0}
+                {
+                    "__id__": "Experiment",
+                    "imageset": 0,
+                    "beam": 0,
+                    "detector": 0,
+                    "goniometer": 0,
+                    "scan": 0,
+                }
                 | ({"crystal": 0} if crystals else {})
             ],
             "imageset": [
@@ -122,10 +153,14 @@ def workspace(tmp_path_factory) -> Path:
         (root / f"{stem}.expt").write_text(_expt(1))
         (root / f"{stem}.refl").write_bytes(b"refl")
         (root / f"{stem}.rflx").write_bytes(b"rflx")
-    (root / "model.pdb").write_text("CRYST1   88.400   88.400   39.900  90.00  90.00  90.00 P 43            4\nEND\n")
+    (root / "model.pdb").write_text(
+        "CRYST1   88.400   88.400   39.900  90.00  90.00  90.00 P 43            4\nEND\n"
+    )
     (root / "out").mkdir()
     (root / "A").mkdir()
-    (root / "A" / "masked.expt").write_text(_expt(0).replace('"data/x_master.h5"', '"../data/x_master.h5"'))
+    (root / "A" / "masked.expt").write_text(
+        _expt(0).replace('"data/x_master.h5"', '"../data/x_master.h5"')
+    )
     return root
 
 
@@ -159,7 +194,10 @@ def test_dry_run(backend, name, argv, workspace, monkeypatch, capsys):
     rc = main(["--backend", backend, "--dry-run", *argv])
     out, err = capsys.readouterr()
     assert sorted(p.name for p in workspace.iterdir()) == before  # a dry run writes nothing
-    check(SNAPSHOTS / "dryrun" / backend / f"{name}.txt", f"exit {rc}\n--- stdout\n{out}--- stderr\n{err}")
+    check(
+        SNAPSHOTS / "dryrun" / backend / f"{name}.txt",
+        f"exit {rc}\n--- stdout\n{out}--- stderr\n{err}",
+    )
 
 
 # --- digests -------------------------------------------------------------------------------------

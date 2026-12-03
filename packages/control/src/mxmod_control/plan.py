@@ -90,7 +90,15 @@ class Step:
 
     def plan(self) -> ProgramPlan:
         args = [StepArg(a.words, a.role) for a in self.args]
-        return ProgramPlan(self.program, self.argv(), self.inputs, self.outputs, self.line(), self.front_end_set, args)
+        return ProgramPlan(
+            self.program,
+            self.argv(),
+            self.inputs,
+            self.outputs,
+            self.line(),
+            self.front_end_set,
+            args,
+        )
 
 
 class Plan:
@@ -147,7 +155,11 @@ class Plan:
         role = role_of(key, source)
         shown = None
         if role != FRONT_END and not key.startswith("-"):
-            shown = f"file:{source[5:]}" if source.startswith("file:") else f"{key.rsplit('.', 1)[-1]}={value}"
+            shown = (
+                f"file:{source[5:]}"
+                if source.startswith("file:")
+                else f"{key.rsplit('.', 1)[-1]}={value}"
+            )
         return Arg(list(words), role, shown)
 
     def note_param(self, key: str, value: str, source: str) -> None:
@@ -171,7 +183,9 @@ class Plan:
         problems = []
         stepped = {o for s in self.steps for o in s.outputs}
         problems += [f"{o}: planned for no step" for o in self.outputs if o not in stepped]
-        problems += [f"{o}: a step's output, not the job's" for o in stepped if o not in self.outputs]
+        problems += [
+            f"{o}: a step's output, not the job's" for o in stepped if o not in self.outputs
+        ]
         return problems
 
 
@@ -197,7 +211,13 @@ def changing(params: Sequence[Param]) -> set[str]:
     return {p.dest for p in params if p.changes_results}
 
 
-def honour(given: dict[str, str], honours: set[str], program: str, changes: set[str], why: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
+def honour(
+    given: dict[str, str],
+    honours: set[str],
+    program: str,
+    changes: set[str],
+    why: dict[str, str] | None = None,
+) -> tuple[list[str], list[str]]:
     """Each advisory option given (dest -> flag) that the program doesn't
     honour is a note (it has no effect) or, if it would change the results (`changes`), an error.
     `why`: the reason, by option. (notes, errors)."""

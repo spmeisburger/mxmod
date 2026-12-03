@@ -88,7 +88,9 @@ class Rflx:
         version = _text(self.file.attrs.get("format_version", "?"))
         if version not in FORMAT_VERSIONS:
             self.file.close()
-            raise ValueError(f"{path}: .rflx format version {version}, not one knobs reads ({', '.join(FORMAT_VERSIONS)})")
+            raise ValueError(
+                f"{path}: .rflx format version {version}, not one knobs reads ({', '.join(FORMAT_VERSIONS)})"
+            )
 
     def __enter__(self):
         return self
@@ -104,7 +106,9 @@ class Rflx:
             raise ValueError(f"{self.path}: no summary")
         step = decode(steps[str(len(steps) - 1)])
         if step.get("program") != program:
-            raise ValueError(f"{self.path}: the last summary step is {step.get('program')}'s, not {program}'s")
+            raise ValueError(
+                f"{self.path}: the last summary step is {step.get('program')}'s, not {program}'s"
+            )
         return step
 
     def experiments(self) -> dict:
@@ -133,10 +137,14 @@ def reflections(path: str, columns: list[str]) -> dict:
         group = f.get("reflections")
         if group is None:
             return {}
-        names = sorted((n for n in group if isinstance(group[n], h5py.Group)), key=lambda n: (len(n), n))
+        names = sorted(
+            (n for n in group if isinstance(group[n], h5py.Group)), key=lambda n: (len(n), n)
+        )
         for name in names:
             for key in columns:
                 if key in group[name]:
                     array = group[name][key][()]
-                    out.setdefault(key, []).append(array.reshape(array.shape[0], -1) if array.ndim == 3 else array)
+                    out.setdefault(key, []).append(
+                        array.reshape(array.shape[0], -1) if array.ndim == 3 else array
+                    )
     return {k: np.concatenate(v) for k, v in out.items()}

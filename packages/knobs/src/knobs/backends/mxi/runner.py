@@ -73,7 +73,9 @@ def stream(command: list[str], read) -> tuple[int, str | None]:
     too, a line at a time; stderr as it is, its error line kept. Its exit code (130 when
     interrupted), and the reason it gave for failing (its error line, the program's name left off:
     the job's error, as DIALS's `Sorry:`), or None."""
-    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+    process = subprocess.Popen(
+        command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1
+    )
     errors: list[str] = []
 
     def pass_stderr() -> None:
@@ -134,7 +136,9 @@ def results_experiments(experiments: dict) -> dict:
 def mxi_version(path: str) -> str | None:
     """`mxi index --version` prints `mxi index 1.3.2 (Metal)`: the version, or None."""
     try:
-        out = subprocess.run([path, "index", "--version"], capture_output=True, text=True, timeout=30).stdout
+        out = subprocess.run(
+            [path, "index", "--version"], capture_output=True, text=True, timeout=30
+        ).stdout
     except (OSError, subprocess.SubprocessError):
         return None
     m = re.search(r"\b(\d+\.\d+\.\d+)\b", out)
@@ -171,7 +175,14 @@ def prepare(typed: Job) -> tuple[Report, Any, Any]:
         return Report(errors=[error], versions=found), None, None
     module = PROGRAMS.get(typed.command)
     if module is None:
-        return Report(errors=[f"{typed.command} has no mxi backend yet (so far: {', '.join(PROGRAMS)})"], versions=found), None, None
+        return (
+            Report(
+                errors=[f"{typed.command} has no mxi backend yet (so far: {', '.join(PROGRAMS)})"],
+                versions=found,
+            ),
+            None,
+            None,
+        )
 
     plan = module.plan(job)
     if plan.convert:  # the step's summary, from its .rflx: a machine-readable supplement to the log
@@ -183,14 +194,16 @@ def prepare(typed: Job) -> tuple[Report, Any, Any]:
     errors, notes = plan.errors + errors, plan.notes + notes
     rewrites = paths.applies(found.get("mxi"))
     if rewrites and getattr(module, "READS_IMAGES", False):
-        errors += [e for f in paths.experiments_input(plan.main.inputs) if (e := paths.elsewhere(f, module.PROGRAM))]
+        errors += [
+            e
+            for f in paths.experiments_input(plan.main.inputs)
+            if (e := paths.elsewhere(f, module.PROGRAM))
+        ]
     given = job["inputs"]
     if len(given.get("rflx") or []) == 1 and given["experiments"] and given["reflections"]:
         # a stem with both: mxi prefers its own file (inputs.py); say so, and how to read the pair
         rflx, expt, refl = given["rflx"][0], given["experiments"][0], given["reflections"][0]
-        notes.append(
-            f"reading {rflx}; for the pair, name {expt} {refl}"
-        )
+        notes.append(f"reading {rflx}; for the pair, name {expt} {refl}")
     plan.finish()
     report = Report(
         programs=[s.plan() for s in plan.steps],
@@ -249,7 +262,9 @@ class Mxi:
                 os.remove(fixed)
                 c.action("remove", [fixed])
             c.action("output", into=plan.log, how="prepend")  # once the program's log is there
-            return self._rewrite(c, Outcome(rc, "interrupted" if rc == 130 else error), joining[id(step)], step)
+            return self._rewrite(
+                c, Outcome(rc, "interrupted" if rc == 130 else error), joining[id(step)], step
+            )
         if step is plan.convert:
             lines: list[str] = []
             rc, error = stream([self.path, *step.argv()[1:]], lines.append)
@@ -257,7 +272,13 @@ class Mxi:
                 os.remove(CONVERT_LOG)
                 c.action("remove", [CONVERT_LOG])
             with open(plan.log, "a") as log:
-                log.write("\n--- mxi convert " + " ".join(step.words()) + "\n" + "\n".join(lines[1:]).strip("\n") + "\n")
+                log.write(
+                    "\n--- mxi convert "
+                    + " ".join(step.words())
+                    + "\n"
+                    + "\n".join(lines[1:]).strip("\n")
+                    + "\n"
+                )
             c.action("output", into=plan.log, how="append")
         else:
             reader = self.module.Reader(c) if hasattr(self.module, "Reader") else None  # live lines
@@ -275,13 +296,21 @@ class Mxi:
                     with open(plan.log) as f:
                         own = f.read()
                     before = "".join(
-                        f"--- {s.program} " + " ".join(s.words()) + "\n" + "\n".join(lines[1:]).strip("\n") + "\n\n"
+                        f"--- {s.program} "
+                        + " ".join(s.words())
+                        + "\n"
+                        + "\n".join(lines[1:]).strip("\n")
+                        + "\n\n"
                         for s, lines in plan.before_lines
                     )
                     with open(plan.log, "w") as f:
                         f.write(before + own)
         outcome = Outcome(rc, "interrupted" if rc == 130 else error)
-        return self._rewrite(c, outcome, plan.rflx, step) if plan.convert is not None and step is plan.main else outcome
+        return (
+            self._rewrite(c, outcome, plan.rflx, step)
+            if plan.convert is not None and step is plan.main
+            else outcome
+        )
 
     def _rewrite(self, c: Events, outcome: Outcome, rflx: str, step: Step) -> Outcome:
         """After a program that wrote a .rflx: its image paths made relative to it (paths.py), before
@@ -293,7 +322,9 @@ class Mxi:
             try:
                 fired = paths.rewrite(rflx, paths.experiments_input(step.inputs))
             except (OSError, ValueError) as e:
-                return Outcome(1, f"image paths in {rflx}: {e}", patches=[PatchUse(paths.PATCH, True, False)])
+                return Outcome(
+                    1, f"image paths in {rflx}: {e}", patches=[PatchUse(paths.PATCH, True, False)]
+                )
             if fired:
                 self.rewritten = True
                 c.action("rewrite", [rflx], how="image paths made relative to its directory")
@@ -313,7 +344,13 @@ class Mxi:
         if plan.convert:
             c.guard("the .rflx summary", summary, c, module, plan)
             if plan.rflx_experiments:  # the data sets the results are listed by: the .rflx's
-                c.guard("the .rflx's experiments", _send_experiments, c, results_experiments(plan.rflx_experiments), os.path.dirname(plan.rflx) or ".")
+                c.guard(
+                    "the .rflx's experiments",
+                    _send_experiments,
+                    c,
+                    results_experiments(plan.rflx_experiments),
+                    os.path.dirname(plan.rflx) or ".",
+                )
         results = c.guard("results", module.results, c, self.job, plan)  # never from live text
         if results:
             c.result(results)

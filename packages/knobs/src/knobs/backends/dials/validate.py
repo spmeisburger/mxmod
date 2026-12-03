@@ -59,7 +59,9 @@ def validate(command: str, backend_args: list[dict[str, str]], cwd: Path) -> Val
     out = Validated()
     owned = set(curated.owned_paths(command))
     curated_paths = {d.path for d in curated.curated_scope(command).all_definitions()}
-    interpreter = curated.matching_scope(command).command_line_argument_interpreter(assume_when_ambiguous=False)
+    interpreter = curated.matching_scope(command).command_line_argument_interpreter(
+        assume_when_ambiguous=False
+    )
 
     for arg in backend_args:
         if arg["kind"] == "phil":

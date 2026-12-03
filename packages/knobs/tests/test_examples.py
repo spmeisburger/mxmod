@@ -68,7 +68,16 @@ def test_1_sequential(at):
         "scaled.mtz", "dials.export.log",
     ):  # fmt: skip
         assert (at / name).is_file(), name
-    for backend in ("import", "generate_mask", "find_spots", "index", "refine", "integrate", "scale", "export"):
+    for backend in (
+        "import",
+        "generate_mask",
+        "find_spots",
+        "index",
+        "refine",
+        "integrate",
+        "scale",
+        "export",
+    ):
         assert record(at / f"knobs.{backend}.jsonl").status == "ok", backend
     assert record(at / "imported.expt")["imageset"][0]["template"] == "data/mac1_12_1_#####.cbf"
     # each .expt's history names the DIALS programs, not knobs's capture wrapping their saves
@@ -79,7 +88,11 @@ def test_1_sequential(at):
     for name in ("indexed.expt", "refined.expt", "integrated.expt", "scaled.expt"):
         assert record(at / name)["imageset"][0]["untrusted"] == regions, name
     params = record(at / "knobs.index.jsonl").header["params"]
-    assert {"key": "indexing.known_symmetry.space_group", "value": "P43", "source": "--space-group"} in params
+    assert {
+        "key": "indexing.known_symmetry.space_group",
+        "value": "P43",
+        "source": "--space-group",
+    } in params
     # always (one file, one sample)
     assert {"key": "indexing.joint_indexing", "value": "True", "source": "knobs"} in params
 
@@ -88,10 +101,28 @@ def test_2_parameter_files(at, tmp_path, monkeypatch, capsys):
     for name in ("data", "pixels.mask", "strong.expt", "strong.refl"):
         (tmp_path / name).symlink_to(at / name)
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "index.phil").write_text("indexing.method = fft3d\nindexing.refinement_protocol.n_macro_cycles = 3\n")
-    assert main(["--nproc", "4", "index", "strong", "--phil", "index.phil", "--phil", "indexing.method=fft1d"]) == 0
+    (tmp_path / "index.phil").write_text(
+        "indexing.method = fft3d\nindexing.refinement_protocol.n_macro_cycles = 3\n"
+    )
+    assert (
+        main(
+            [
+                "--nproc",
+                "4",
+                "index",
+                "strong",
+                "--phil",
+                "index.phil",
+                "--phil",
+                "indexing.method=fft1d",
+            ]
+        )
+        == 0
+    )
     rec = record(tmp_path / "knobs.index.jsonl")
-    methods = [(p["value"], p["source"]) for p in rec.header["params"] if p["key"] == "indexing.method"]
+    methods = [
+        (p["value"], p["source"]) for p in rec.header["params"] if p["key"] == "indexing.method"
+    ]
     assert methods == [("fft3d", "file:index.phil"), ("fft1d", "cli")]  # later wins: fft1d
     (tmp_path / "old.phil").write_text("indexing.known_symmetry.space_group = P43\n")
     capsys.readouterr()
@@ -106,7 +137,12 @@ def test_3_prefix_branch(at, tmp_path, monkeypatch, capsys):
         (tmp_path / name).symlink_to(at / name)
     monkeypatch.chdir(tmp_path)
     assert main(["--prefix", "truncated", "scale", "integrated", "--d-min", "2.5"]) == 0
-    for name in ("truncated_scaled.expt", "truncated_scaled.refl", "truncated_dials.scale.log", "truncated_knobs.scale.jsonl"):
+    for name in (
+        "truncated_scaled.expt",
+        "truncated_scaled.refl",
+        "truncated_dials.scale.log",
+        "truncated_knobs.scale.jsonl",
+    ):
         assert (tmp_path / name).is_file(), name
     assert main(["merge", "scaled"]) == 0
     assert all((tmp_path / n).is_file() for n in ("merged.mtz", "dials.merge.log"))
@@ -116,7 +152,10 @@ def test_3_prefix_branch(at, tmp_path, monkeypatch, capsys):
     assert main(["merge", "truncated_scaled"]) == 0
     err = capsys.readouterr().err
     err = err.replace("\n" + " " * 9, " ")  # knobs's messages wrap
-    assert "  knobs  warning: inputs are prefixed 'truncated_' but outputs are not; use --prefix truncated?" in err
+    assert (
+        "  knobs  warning: inputs are prefixed 'truncated_' but outputs are not; use --prefix truncated?"
+        in err
+    )
     assert "  knobs  warning: overwriting merged.mtz" in err
 
 
@@ -135,10 +174,16 @@ def test_5_multi_sweep_import(at, tmp_path, monkeypatch, capfd):
     (tmp_path / "a").symlink_to(MAC1_CBF)
     (tmp_path / "b").symlink_to(MAC1_CBF)
     monkeypatch.chdir(tmp_path)
-    assert main(["import", "a/mac1_12_1_#####.cbf", "b/mac1_12_1_#####.cbf", "--image-range", "1,5"]) == 0
+    assert (
+        main(["import", "a/mac1_12_1_#####.cbf", "b/mac1_12_1_#####.cbf", "--image-range", "1,5"])
+        == 0
+    )
     imagesets = record(tmp_path / "imported.expt")["imageset"]
     assert [i["template"] for i in imagesets] == ["a/mac1_12_1_#####.cbf", "b/mac1_12_1_#####.cbf"]
-    assert [s["image_range"] for s in record(tmp_path / "imported.expt")["scan"]] == [[1, 5], [1, 5]]
+    assert [s["image_range"] for s in record(tmp_path / "imported.expt")["scan"]] == [
+        [1, 5],
+        [1, 5],
+    ]
     (tmp_path / "strong.refl").write_text("")
     capfd.readouterr()
     assert main(["--dry-run", "index", "imported", "strong"]) == 0
@@ -164,7 +209,12 @@ def test_7_file_from_plain_dials(at, tmp_path, monkeypatch):
     (tmp_path / "data").symlink_to(MAC1_CBF)
     for name in ("indexed.expt", "indexed.refl"):
         shutil.copy(at / name, tmp_path / name)
-    subprocess.run(["dials.refine", "indexed.expt", "indexed.refl"], cwd=tmp_path, check=True, capture_output=True)
+    subprocess.run(
+        ["dials.refine", "indexed.expt", "indexed.refl"],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+    )
     monkeypatch.chdir(tmp_path)
     assert main(["--nproc", "4", "integrate", "refined"]) == 0
     assert record(tmp_path / "knobs.integrate.jsonl").status == "ok"
@@ -174,7 +224,9 @@ def test_8_failed_run_and_rerun(at, tmp_path, monkeypatch, capfd):
     """It fails partway (here: only images 1–5 of 10 present), after writing its log."""
     (tmp_path / "data").mkdir()
     for n in range(1, 6):
-        (tmp_path / "data" / f"mac1_12_1_{n:05d}.cbf").symlink_to(MAC1_CBF / f"mac1_12_1_{n:05d}.cbf")
+        (tmp_path / "data" / f"mac1_12_1_{n:05d}.cbf").symlink_to(
+            MAC1_CBF / f"mac1_12_1_{n:05d}.cbf"
+        )
     for name in ("refined.expt", "refined.refl"):
         shutil.copy(at / name, tmp_path / name)
     monkeypatch.chdir(tmp_path)
@@ -182,12 +234,20 @@ def test_8_failed_run_and_rerun(at, tmp_path, monkeypatch, capfd):
     assert main(["integrate", "refined"]) == 1  # fails partway; writes dials.integrate.log
     err = capfd.readouterr().err
     err = err.replace("\n" + " " * 9, " ")  # knobs's messages wrap
-    assert "  knobs  error: dials.integrate failed (exit 1): " in err and err.rstrip().endswith("; see dials.integrate.log")
+    assert "  knobs  error: dials.integrate failed (exit 1): " in err and err.rstrip().endswith(
+        "; see dials.integrate.log"
+    )
     assert record(tmp_path / "knobs.integrate.jsonl").status == "failed"
     assert main(["integrate", "refined", "--phil", "nproc=4"]) == 2
-    assert "knobs: error: integration.mp.nproc is set by knobs; use --nproc\n" in capfd.readouterr().err
+    assert (
+        "knobs: error: integration.mp.nproc is set by knobs; use --nproc\n"
+        in capfd.readouterr().err
+    )
     shutil.rmtree(tmp_path / "data")
     (tmp_path / "data").symlink_to(MAC1_CBF)
     assert main(["--nproc", "4", "integrate", "refined"]) == 0
-    assert "  knobs  warning: overwriting dials.integrate.log, knobs.integrate.jsonl\n" in capfd.readouterr().err
+    assert (
+        "  knobs  warning: overwriting dials.integrate.log, knobs.integrate.jsonl\n"
+        in capfd.readouterr().err
+    )
     assert record(tmp_path / "knobs.integrate.jsonl").status == "ok"

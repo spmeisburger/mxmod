@@ -72,7 +72,9 @@ def main():
         channel._file.flush()
         channel.recv()  # until the controller goes
         return 2
-    planned = [place(o, opts.prefix, opts.outdir) for o in config.get("outputs", ["fake.out", "fake.log"])]
+    planned = [
+        place(o, opts.prefix, opts.outdir) for o in config.get("outputs", ["fake.out", "fake.log"])
+    ]
     channel.send(
         Report(
             params=[Setting("x", "1", "default")],
@@ -84,7 +86,9 @@ def main():
             errors=config.get("errors", []),
             programs=[ProgramPlan(**{"inputs": [], **p}) for p in config["programs"]]
             if "programs" in config
-            else [ProgramPlan(program, [program, *job.reads, "x=1"], job.reads, planned, job.reads, 1)],
+            else [
+                ProgramPlan(program, [program, *job.reads, "x=1"], job.reads, planned, job.reads, 1)
+            ],
         )
     )
     if config.get("errors"):
@@ -110,7 +114,14 @@ def main():
 
     def end(rc=0):
         if current[0] is not None:
-            send(ProgramEvent(phase="end", program=current[0], exit_code=rc, wall=round(time.monotonic() - began[0], 2)))
+            send(
+                ProgramEvent(
+                    phase="end",
+                    program=current[0],
+                    exit_code=rc,
+                    wall=round(time.monotonic() - began[0], 2),
+                )
+            )
             current[0] = None
 
     if config.get("on_sigint", "exit") == "exit":
@@ -124,7 +135,13 @@ def main():
     else:
         signal.signal(signal.SIGINT, signal.SIG_IGN)
     if "child" in config:
-        child = subprocess.Popen([sys.executable, "-c", "import signal, time; signal.signal(signal.SIGINT, signal.SIG_IGN); time.sleep(60)"])
+        child = subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                "import signal, time; signal.signal(signal.SIGINT, signal.SIG_IGN); time.sleep(60)",
+            ]
+        )
         with open(config["child"], "w") as f:
             f.write(str(child.pid))
     send(ProgramEvent(phase="start", program=names[0]))
@@ -163,7 +180,12 @@ def main():
         with open(path, "w") as f:
             f.write("extra\n")
     end(config.get("rc", 0))
-    channel.send(Done(**{k: config[k] for k in ("error", "traceback", "hint") if k in config} | {"warnings": config.get("done_warnings", [])}))
+    channel.send(
+        Done(
+            **{k: config[k] for k in ("error", "traceback", "hint") if k in config}
+            | {"warnings": config.get("done_warnings", [])}
+        )
+    )
     return config.get("rc", 0)
 
 

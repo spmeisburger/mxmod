@@ -48,7 +48,9 @@ class Plan(mxmod_control.plan.Plan):
     def flag(self, flag: str, value: Any, source: str) -> None:
         """An mxi option: `--flag value`, or `--flag` alone when value is True."""
         text = "True" if value is True else str(value)
-        self.main.args.append(self.param(flag, text, source, *([flag] if value is True else [flag, str(value)])))
+        self.main.args.append(
+            self.param(flag, text, source, *([flag] if value is True else [flag, str(value)]))
+        )
 
     def given(self, flag: str, value: Any, key: str, fmt=str) -> None:
         """A command parameter passed on to mxi's flag when the user gave a value."""
@@ -59,7 +61,10 @@ class Plan(mxmod_control.plan.Plan):
         """The step's inputs, first on its command line: the .rflx or the pair. Returns the .expt for
         the checks that read it (beside the .rflx when there is one), or None."""
         given = self.job["inputs"]
-        self.main.inputs = list(given.get("rflx") or []) or [*given["experiments"], *given["reflections"]]
+        self.main.inputs = list(given.get("rflx") or []) or [
+            *given["experiments"],
+            *given["reflections"],
+        ]
         for f in self.main.inputs:
             self.arg(f)
         return (given["experiments"] or [None])[0]
@@ -81,7 +86,9 @@ class Plan(mxmod_control.plan.Plan):
         sets: list[tuple[str | None, str | None, str | None]] = []  # (.expt, .rflx, .refl)
         for e in given["experiments"]:
             stem = e[: -len(".expt")]
-            sets.append((e, own.pop(stem), None) if stem in own else (e, None, reflections.get(stem)))
+            sets.append(
+                (e, own.pop(stem), None) if stem in own else (e, None, reflections.get(stem))
+            )
         sets += [(None, r, None) for r in own.values()]
         if len(sets) < 2:
             return False
@@ -92,7 +99,9 @@ class Plan(mxmod_control.plan.Plan):
                 files.append(rflx)
                 continue
             if expt is None or refl is None:
-                self.errors.append(f"{expt}: no reflections beside it to convert for mxi combine; name the pair")
+                self.errors.append(
+                    f"{expt}: no reflections beside it to convert for mxi combine; name the pair"
+                )
                 continue
             out = place(f"mxi.converted.{i + 1}.rflx", prefix, outdir)
             convert = self.before("mxi convert", [expt, refl])
@@ -113,7 +122,9 @@ class Plan(mxmod_control.plan.Plan):
         self.joining.append((combine, self.combined))
         self.combine = combine
         self.joined = [e for e, _, _ in sets if e]
-        self.files_read = [f for e, rflx, refl in sets for f in ([rflx] if rflx else [e, refl]) if f]
+        self.files_read = [
+            f for e, rflx, refl in sets for f in ([rflx] if rflx else [e, refl]) if f
+        ]
         self.main.inputs = [self.combined]
         self.arg(self.combined)
         return True
@@ -136,7 +147,9 @@ class Plan(mxmod_control.plan.Plan):
         expt = self.output(f"{stem}.expt", convert)
         refl = self.output(f"{stem}.refl", convert)
         if self.options.get("rflx") is False:
-            self.rflx = place(f"{stem}.rflx", self.options.get("prefix"), self.options.get("outdir"))
+            self.rflx = place(
+                f"{stem}.rflx", self.options.get("prefix"), self.options.get("outdir")
+            )
         else:
             self.rflx = self.output(f"{stem}.rflx")
         self.flag("-o", self.rflx, "knobs")

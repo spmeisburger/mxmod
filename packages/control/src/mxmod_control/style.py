@@ -78,9 +78,11 @@ def styler(stream: TextIO) -> Callable[[str, str], str]:
         system = None
     if not system:
         return lambda text, role: text
-    color_system = {"standard": ColorSystem.STANDARD, "256": ColorSystem.EIGHT_BIT, "truecolor": ColorSystem.TRUECOLOR}.get(
-        system, ColorSystem.STANDARD
-    )
+    color_system = {
+        "standard": ColorSystem.STANDARD,
+        "256": ColorSystem.EIGHT_BIT,
+        "truecolor": ColorSystem.TRUECOLOR,
+    }.get(system, ColorSystem.STANDARD)
     cache: dict[str, Style] = {}
 
     def apply(text: str, role: str) -> str:

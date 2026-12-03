@@ -55,5 +55,3 @@ SCHEMA: Schema = {
     "reindex": {RESULTS: {"reference": ONCE}},
     "report": {RESULTS: {}},
 }  # fmt: skip
-
-

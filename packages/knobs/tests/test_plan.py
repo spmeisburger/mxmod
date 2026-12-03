@@ -20,7 +20,15 @@ from mxmod_control.protocol import decode, encode
 
 # sources a parameter may have: knobs's, a command parameter's flag, the user's --phil (on the
 # command line or in a file), an input given as a parameter, and how import's range was found
-KNOBS_SOURCES = {"knobs", "knobs default", "knobs detected", "cli", "inputs", "listed data files", "the template"}
+KNOBS_SOURCES = {
+    "knobs",
+    "knobs default",
+    "knobs detected",
+    "cli",
+    "inputs",
+    "listed data files",
+    "the template",
+}
 
 
 def _job(argv, monkeypatch):
@@ -70,7 +78,6 @@ def test_plan_invariants(backend, name, argv, workspace, monkeypatch):  # noqa: 
         assert p.shown[: min(len(inputs), 2)] == inputs[:2]
 
 
-
 # the commands each backend runs, with an input that plans (the dry-run workspace)
 COMMANDS = {name.split("-")[0]: argv for name, argv in DRY_RUNS if "-" not in name}
 
@@ -94,11 +101,16 @@ def test_honours_is_what_the_plan_does(backend, command, workspace, monkeypatch)
         from knobs.backends.mxi.runner import prepare
 
     monkeypatch.chdir(workspace)
-    job = _job(["--backend", backend, "--nproc", "4", "--verbose", "--no-rflx", *COMMANDS[command]], monkeypatch)
+    job = _job(
+        ["--backend", backend, "--nproc", "4", "--verbose", "--no-rflx", *COMMANDS[command]],
+        monkeypatch,
+    )
     report, module, plan = prepare(job)
     if module is None:
         pytest.skip("no program for this command")
-    honours = (DIALS_HONOURS if backend == "dials" else MXI_HONOURS) | getattr(module, "HONOURS", set())
+    honours = (DIALS_HONOURS if backend == "dials" else MXI_HONOURS) | getattr(
+        module, "HONOURS", set()
+    )
     sources = {q.source for q in report.params}
     keys = {q.key for q in report.params}
     assert ("nproc" in honours) == ("--nproc" in sources)
@@ -122,6 +134,9 @@ def test_max_memory_only_for_integrate(workspace, monkeypatch):  # noqa: F811
     monkeypatch.setattr(system, "MEMORY_LIMIT", system.MEMORY_LIMIT)
     monkeypatch.chdir(workspace)
     report, _, _ = prepare(_job(["--max-memory", "4G", "refine", "indexed"], monkeypatch))
-    assert "--max-memory has no effect on dials.refine" in report.notes and "memory_limit" not in report.patches
+    assert (
+        "--max-memory has no effect on dials.refine" in report.notes
+        and "memory_limit" not in report.patches
+    )
     report, _, _ = prepare(_job(["--max-memory", "4G", "integrate", "refined"], monkeypatch))
     assert not any("max-memory" in n for n in report.notes) and "memory_limit" in report.patches

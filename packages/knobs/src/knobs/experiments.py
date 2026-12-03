@@ -18,7 +18,9 @@ def experiments(expt: str, cwd: Path, sidecar_dir: Path) -> list[dict[str, Any]]
         data = json.loads((cwd / expt).read_text())
     except (OSError, ValueError):
         return []
-    return experiment_entries(data, os.path.dirname(os.path.abspath(cwd / expt)), os.path.abspath(sidecar_dir))
+    return experiment_entries(
+        data, os.path.dirname(os.path.abspath(cwd / expt)), os.path.abspath(sidecar_dir)
+    )
 
 
 def experiment_entries(data: dict[str, Any], where: str, base: str) -> list[dict[str, Any]]:
@@ -31,11 +33,17 @@ def experiment_entries(data: dict[str, Any], where: str, base: str) -> list[dict
     imagesets, scans = data.get("imageset", []), data.get("scan", [])
     out = []
     for e in data.get("experiment", []):
-        imageset = imagesets[e["imageset"]] if isinstance(e.get("imageset"), int) and e["imageset"] < len(imagesets) else {}
+        imageset = (
+            imagesets[e["imageset"]]
+            if isinstance(e.get("imageset"), int) and e["imageset"] < len(imagesets)
+            else {}
+        )
         images = imageset.get("template") or (imageset.get("images") or [None])[0]
         if images and "://" not in images and not os.path.isabs(images):
             images = os.path.relpath(os.path.normpath(os.path.join(where, images)), base)
-        scan = scans[e["scan"]] if isinstance(e.get("scan"), int) and e["scan"] < len(scans) else None
+        scan = (
+            scans[e["scan"]] if isinstance(e.get("scan"), int) and e["scan"] < len(scans) else None
+        )
         out.append(
             {
                 "identifier": e.get("identifier") or None,
@@ -52,5 +60,7 @@ def at_end(outputs: list[str], job: Job, cwd: Path, sidecar_dir: Path) -> list[d
     the .expt it wrote, else of the one it read."""
     from knobs import request
 
-    expt = next((o for o in outputs if o.endswith(".expt")), None) or next(iter(request.of(job).inputs.experiments), None)
+    expt = next((o for o in outputs if o.endswith(".expt")), None) or next(
+        iter(request.of(job).inputs.experiments), None
+    )
     return experiments(expt, cwd, sidecar_dir) if expt else []

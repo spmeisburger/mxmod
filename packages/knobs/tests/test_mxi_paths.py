@@ -40,7 +40,9 @@ def templates(path):
 
 
 def expt(path, template):
-    path.write_text(json.dumps({"experiment": [{"imageset": 0}], "imageset": [{"template": template}]}))
+    path.write_text(
+        json.dumps({"experiment": [{"imageset": 0}], "imageset": [{"template": template}]})
+    )
 
 
 @pytest.fixture
@@ -67,7 +69,11 @@ def test_rewritten_relative_to_the_output(tree):
 
 def test_combined_from_several_directories(tree):
     write_rflx(tree / "A" / "integrated.rflx", {"template": "../data/a_master.h5"})
-    write_rflx(tree / "B" / "integrated.rflx", {"template": "../data/b_master.h5"}, {"template": "/abs/c_master.h5"})
+    write_rflx(
+        tree / "B" / "integrated.rflx",
+        {"template": "../data/b_master.h5"},
+        {"template": "/abs/c_master.h5"},
+    )
     write_rflx(
         tree / "combined.rflx",
         {"template": "../data/a_master.h5"},
@@ -75,7 +81,11 @@ def test_combined_from_several_directories(tree):
         {"template": "/abs/c_master.h5"},
     )
     assert paths.rewrite("combined.rflx", ["A/integrated.rflx", "B/integrated.rflx"])
-    assert templates(tree / "combined.rflx") == ["data/a_master.h5", "data/b_master.h5", "/abs/c_master.h5"]
+    assert templates(tree / "combined.rflx") == [
+        "data/a_master.h5",
+        "data/b_master.h5",
+        "/abs/c_master.h5",
+    ]
     with pytest.raises(ValueError, match="2 image sets written, 3 read"):
         write_rflx(tree / "two.rflx", {"template": "x"}, {"template": "y"})
         paths.rewrite("two.rflx", ["A/integrated.rflx", "B/integrated.rflx"])
@@ -92,16 +102,25 @@ def test_unchanged_in_the_same_directory(tree):
 
 def test_a_template_stored_as_a_dataset(tree):
     expt(tree / "A" / "imported.expt", "../data/a_master.h5")
-    write_rflx(tree / "strong.rflx", {"template": "../data/a_master.h5", "mask": "../A/pixels.mask"}, as_dataset=True)
+    write_rflx(
+        tree / "strong.rflx",
+        {"template": "../data/a_master.h5", "mask": "../A/pixels.mask"},
+        as_dataset=True,
+    )
     assert paths.rewrite("strong.rflx", ["A/imported.expt"])
     with Rflx(str(tree / "strong.rflx")) as f:
-        assert f.experiments()["imageset"][0] == {"template": "data/a_master.h5", "mask": "A/pixels.mask"}
+        assert f.experiments()["imageset"][0] == {
+            "template": "data/a_master.h5",
+            "mask": "A/pixels.mask",
+        }
 
 
 def test_inputs_elsewhere(tree):
     expt(tree / "A" / "imported.expt", "../data/a_master.h5")
     error = paths.elsewhere("A/imported.expt", "mxi find")
-    assert error.startswith("A/imported.expt: in another directory, with image paths relative to it")
+    assert error.startswith(
+        "A/imported.expt: in another directory, with image paths relative to it"
+    )
     assert "Run in A" in error
     expt(tree / "B" / "imported.expt", str(tree / "data" / "a_master.h5"))
     # absolute: read the same anywhere
@@ -154,7 +173,19 @@ def test_mxi_jobs_across_directories(mac1_h5, tmp_path, monkeypatch):
         (tmp_path / d).mkdir(parents=True)
     master = f"h5/{mac1_h5.name}"
     monkeypatch.chdir(tmp_path / "A")
-    assert main(["import", f"../{master}", "--image-range", "1,50", "--phil", "geometry.goniometer.axis=-1,0,0"]) == 0
+    assert (
+        main(
+            [
+                "import",
+                f"../{master}",
+                "--image-range",
+                "1,50",
+                "--phil",
+                "geometry.goniometer.axis=-1,0,0",
+            ]
+        )
+        == 0
+    )
     monkeypatch.chdir(tmp_path)
     assert main(["--backend", "mxi", "find_spots", "A/imported"]) == 2
     monkeypatch.chdir(tmp_path / "A")
@@ -172,4 +203,6 @@ def test_mxi_jobs_across_directories(mac1_h5, tmp_path, monkeypatch):
     record = sidecar_read(tmp_path / "B" / "C" / "knobs.index.jsonl")
     assert record.status == "ok" and record.header["patches"] == [paths.PATCH]
     index_step = record.steps[0]  # mxi index; mxi convert reads what it rewrote
-    assert index_step["patches"] == [{"name": paths.PATCH, "changes_outputs": True, "took_effect": True}]
+    assert index_step["patches"] == [
+        {"name": paths.PATCH, "changes_outputs": True, "took_effect": True}
+    ]
