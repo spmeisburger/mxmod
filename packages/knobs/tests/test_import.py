@@ -273,9 +273,10 @@ def test_import_hdf5_with_range_records_data_files(mac1_h5, tmp_path, monkeypatc
         master,
         first,
     ]
-    # only data_000001 (images 1–100) is fetched locally
-    assert main(["import", master, "--image-range", "1,150"]) == 2
-    assert "images from 101 on aren't in any data file" in capsys.readouterr().err
+    # past the data files present (100 images each)
+    present = len(list(mac1_h5.parent.glob("*_data_*.h5")))
+    assert main(["import", master, "--image-range", f"1,{100 * present + 50}"]) == 2
+    assert f"images from {100 * present + 1} on aren't in any data file" in capsys.readouterr().err
 
 
 @pytest.mark.dials

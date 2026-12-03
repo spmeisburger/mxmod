@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from testdata import HAVE_DIALS, MAC1_CBF, MAC1_H5
+from testdata import HAVE_DIALS, MAC1_CBF, MAC1_CRYSTALS, MAC1_H5
 
 
 def pytest_collection_modifyitems(config, items):
@@ -94,6 +94,27 @@ def mac1_h5(tmp_path_factory) -> Path:
     if master is None:
         pytest.skip(f"the first data file of {MAC1_H5} isn't present")
     return master
+
+
+@pytest.fixture(scope="session")
+def mac1_crystals(tmp_path_factory) -> dict[str, Path]:
+    """The three CHESS crystals' masters, by crystal, each trimmed to its data files present
+    (trim_master) in a directory of its own; skipped unless each has its first two (images 1–200)."""
+    if not HAVE_DIALS:
+        pytest.skip("needs DIALS")
+    masters = {}
+    for name in ("mac1_2", "mac1_3", "mac1_5"):
+        found = sorted(
+            m for m in (MAC1_CRYSTALS / name).rglob("*_master.h5") if "_bg_" not in m.name
+        )
+        if not found:
+            pytest.skip(f"local test data not found: {MAC1_CRYSTALS / name}")
+        master = found[0]
+        second = master.with_name(master.name.replace("_master.h5", "_data_000002.h5"))
+        if not second.is_file():
+            pytest.skip(f"{second} isn't present (images 101–200)")
+        masters[name] = trim_master(master, tmp_path_factory.mktemp(name))
+    return masters
 
 
 @pytest.fixture
