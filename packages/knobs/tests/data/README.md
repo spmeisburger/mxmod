@@ -1,13 +1,18 @@
 # Local test data
 
-The data tests use mac1 data that isn't in the repository. Link it here on each machine (this
-directory is gitignored apart from this file), or set the environment variables instead. Tests
-whose data is missing are skipped.
+The data tests use mac1 data that isn't in the repository: SARS-CoV-2 Mac1 crystals from the SBGrid
+Data Bank (entries 1301, CHESS 2025-09-24, and 1303, ALS 2025-10-15) and the model 7KQO from the
+PDB. Link it here on each machine (this directory is gitignored apart from this file), or set the
+environment variables instead. Tests whose data is missing are skipped.
+
+`../fetch_testdata.sh DIR` fetches what the tests read (about 3 GB, by rsync) and says which
+variables to set; CI runs it.
 
 | Link | Contents | Variable |
 |---|---|---|
 | `mac1_cbf/` | ALS mac1 CBF images, `mac1_12_1_#####.cbf`, images 1–50 | `KNOBS_TEST_MAC1_CBF` (the directory) |
 | `mac1_h5/` | CHESS Eiger HDF5: a `*_master.h5` with at least its first data file (images 1–100) | `KNOBS_TEST_MAC1_H5` (the master file) |
+| `mac1_crystals/` | CHESS crystals `mac1_2`, `mac1_3` and `mac1_5`, a directory each holding a master and at least its first two data files (images 1–200) | `KNOBS_TEST_MAC1_CRYSTALS` (the directory) |
 | `7kqo.pdb` | the mac1 model 7KQO (P43), from the PDB | `KNOBS_TEST_MAC1_PDB` |
 
 **The HDF5 data are read by DIALS's own format class** (DIALS 3.30), the rotation axis given at
