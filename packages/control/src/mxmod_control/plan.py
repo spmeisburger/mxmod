@@ -14,12 +14,12 @@ writing arguments.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from collections.abc import Sequence
+from dataclasses import dataclass, field
 from typing import Any
 
-from mxmod_control.outputs import place
 from mxmod_control.options import Param
+from mxmod_control.outputs import place
 from mxmod_control.protocol import ProgramPlan, Setting, StepArg
 
 INPUT, USER, FRONT_END = "input", "user", "front_end"

@@ -1,18 +1,18 @@
 """The mxi backend, a prototype: mxi find, index, refine, integrate, symmetry, scale and export.
 The real jobs need mxi on the PATH (marked mxi) and the mac1 pipeline (DIALS)."""
 
-from mxmod_control.sidecar import Record
-from mxmod_control.sidecar import read as sidecar_read
 import json
 import shutil
 
 import pytest
 
-from mxmod_control import digest
-from knobs.renderers import RENDERERS
-from knobs.cli import main
 from knobs.backends.mxi import export, find_spots, index, integrate, refine, scale, symmetry
 from knobs.backends.mxi.runner import version_error
+from knobs.cli import main
+from knobs.renderers import RENDERERS
+from mxmod_control import digest
+from mxmod_control.sidecar import Record
+from mxmod_control.sidecar import read as sidecar_read
 
 
 def dials_pair(cwd, stem):
@@ -527,7 +527,6 @@ def test_refine_job_then_dials_integrate(pipeline, tmp_path, monkeypatch):
     dials = sidecar_read(root / "knobs.refine.jsonl").footer["summary"]["results"]
     assert all(abs(a - b) / b < 0.005 for a, b in zip(results["cell"][0][:3], dials["cell"][0][:3]))
     # measured on the .rflx without DIALS: DIALS's numbers on the pair (mxi's unpredicted left out)
-    from dials.array_family import flex
 
     from knobs.backends.dials.programs import refine as dials_refine
 

@@ -1,14 +1,14 @@
 """symmetry, reindex, scale, merge, export (docs/programs.md); scaling and exporting mac1."""
 
-from mxmod_control.sidecar import read as sidecar_read
 import json
 import shutil
 
 import pytest
 
-from testdata import MAC1_PDB
-from knobs.cli import main
 from knobs.backends.dials.programs import export, merge, reindex, scale, symmetry
+from knobs.cli import main
+from mxmod_control.sidecar import read as sidecar_read
+from testdata import MAC1_PDB
 
 PDB = MAC1_PDB  # 7KQO (mac1, P43) as a reference model; skipped when absent
 

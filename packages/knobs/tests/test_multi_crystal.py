@@ -3,7 +3,6 @@ checks the cells agree; DIALS runs dials.cosym then dials.symmetry (laue_group=N
 mxi combine (a pair without its .rflx converted first), mxi symmetry and mxi convert. mxi scale joins
 several data sets the same way (no cosym)."""
 
-from mxmod_control.sidecar import read as sidecar_read
 import json
 import shutil
 
@@ -13,6 +12,7 @@ from knobs import cells
 from knobs.cli import main
 from knobs.commands import COMMANDS
 from knobs.inputs import resolve
+from mxmod_control.sidecar import read as sidecar_read
 
 SYMMETRY = COMMANDS["symmetry"]
 SCALE = COMMANDS["scale"]

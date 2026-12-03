@@ -10,7 +10,8 @@ import dataclasses
 import os
 import time
 import traceback
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from mxmod_control.protocol import Action, Event, Experiments, Milestone, Progress, Result, Status
 

@@ -8,10 +8,10 @@ import sys
 
 from knobs import experiments
 from knobs.backends import DATA_OUTPUTS, STEM_FILES
-from mxmod_control import env
-from mxmod_control.frontend import FrontEnd
 from knobs.renderers import IMAGES_KEY, RENDERERS
 from knobs.schema import SCHEMA
+from mxmod_control import env
+from mxmod_control.frontend import FrontEnd
 
 
 def env_sections() -> list[tuple[str, list[tuple[str, str]]]]:

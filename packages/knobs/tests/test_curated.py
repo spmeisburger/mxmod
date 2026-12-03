@@ -80,7 +80,7 @@ def test_owned_option_most_specific():
 
 # --- validation -----------------------------------------------------------------------------
 
-from knobs.backends.dials.validate import validate  # noqa: E402
+from knobs.backends.dials.validate import validate
 
 
 def phil(*args):

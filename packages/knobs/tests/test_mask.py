@@ -1,16 +1,16 @@
 """generate_mask: mxi's shapes on DIALS (docs/programs.md, generate_mask), and find_spots on the mask."""
 
-from mxmod_control.sidecar import read as sidecar_read
 import itertools
 import json
 import math
 
 import pytest
 
-from testdata import MAC1_CBF
+from knobs.backends.dials.programs import generate_mask as gm
 from knobs.cli import main, parse
 from mxmod_control.options import UsageError
-from knobs.backends.dials.programs import generate_mask as gm
+from mxmod_control.sidecar import read as sidecar_read
+from testdata import MAC1_CBF
 
 
 def mxi_rectangle(x0, y0, x1, y1, n=12):

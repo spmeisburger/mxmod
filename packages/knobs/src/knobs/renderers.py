@@ -4,10 +4,11 @@ the Images key."""
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from mxmod_control import digest
-from mxmod_control.digest import group, kv, label, marked, plot_lines, table, v
+from mxmod_control.digest import group, kv, label, plot_lines, table, v
 
 # Attention: a result line holding a value past its threshold is marked (digest.marked)
 PCT_INDEXED_BELOW = 95.0
@@ -248,12 +249,12 @@ def _table1(t, cut=None) -> list[str]:
         return f"{d['d_max']:.2f}–{d['d_min']:.2f}" if "d_max" in d and "d_min" in d else None
 
     rows = [("Resolution", [res(s) for s in shells] + ([f"{cut['overall']['d_max']:.2f}–{cut['overall']['d_min']:.2f}"] if cut else []))]
-    for label, key, fmt in TABLE1_ROWS:
+    for name, key, fmt in TABLE1_ROWS:
         if key not in t["overall"]:
             continue  # not computed (e.g. anomalous statistics for a centric space group)
         values = [t[s].get(key) for s in shells] + ([cut["overall"].get(key)] if cut else [])
         attention = key == "cc_half" and t["high"].get(key) is not None and t["high"][key] < OUTER_CC_HALF_BELOW
-        rows.append((label, values, fmt, attention))
+        rows.append((name, values, fmt, attention))
     return table(rows, header)
 
 
@@ -264,7 +265,7 @@ def _esd(value: float, esd: float) -> str:
 
     if not esd or esd <= 0:
         return f"{value:g}"
-    places = max(0, -int(math.floor(math.log10(esd))))
+    places = max(0, -math.floor(math.log10(esd)))
     digit = round(esd * 10**places)
     if digit >= 10:  # rounding up to a new digit: one place fewer
         places, digit = max(0, places - 1), round(esd * 10 ** max(0, places - 1))

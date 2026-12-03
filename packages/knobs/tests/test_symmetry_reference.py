@@ -7,14 +7,14 @@ import shutil
 from types import SimpleNamespace
 
 import pytest
-from mxmod_control.sidecar import read as sidecar_read
+from test_multi_crystal import crystals
+from test_reindex_reference import write_model
 
 from knobs.backends.dials.programs import reindex
 from knobs.backends.mxi import symmetry
 from knobs.cli import main
 from knobs.renderers import RENDERERS
-from test_multi_crystal import crystals
-from test_reindex_reference import write_model
+from mxmod_control.sidecar import read as sidecar_read
 from testdata import MAC1_PDB
 
 

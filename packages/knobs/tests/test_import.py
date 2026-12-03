@@ -1,15 +1,14 @@
 """knobs import: input rules, HDF5 ranges, and real imports."""
 
-from mxmod_control.sidecar import read as sidecar_read
 import json
-import os
 
 import pytest
 
-from testdata import MAC1_CBF
 from knobs.cli import main, parse
 from knobs.images import ImageInputs, check, classify, files_for, template_file
 from mxmod_control.options import UsageError
+from mxmod_control.sidecar import read as sidecar_read
+from testdata import MAC1_CBF
 
 # --- rules, without DIALS -------------------------------------------------------------------
 

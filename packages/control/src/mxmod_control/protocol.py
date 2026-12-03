@@ -317,7 +317,7 @@ class Done:
     summary_error: str | None = None
 
 
-Message = Union[Job, Go, Abort, Shown, Report, Event, Done]
+Message = Job | Go | Abort | Shown | Report | Event | Done
 
 _KINDS: dict[str, type] = {cls.KIND: cls for cls in (Job, Go, Abort, Shown, Report, Done)}
 _EVENT_CLASSES: tuple[type[Event], ...] = (Result, Experiments, Milestone, Progress, Status, BackendWarning, ProgramEvent, Action)

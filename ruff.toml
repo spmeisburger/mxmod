@@ -1,0 +1,19 @@
+line-length = 100
+target-version = "py311"
+# DIALS's code, kept as DIALS has it so that it diffs cleanly against the original
+extend-exclude = ["packages/knobs/src/knobs/backends/dials/backports"]
+
+[lint]
+extend-ignore = [
+    "BLE001",   # runners and capture hooks report any failure rather than crash the program
+    "S110",
+    "PLW1510",  # subprocess.run's return code is read where it matters
+    "ISC004",   # help and hint texts: lists of long strings
+    "N999",     # modules named after the program they wrap (import.py)
+]
+
+[lint.per-file-ignores]
+"packages/*/tests/**" = ["RUF059"]
+
+[lint.isort]
+known-first-party = ["mxmod_control", "knobs", "testdata"]

@@ -7,8 +7,8 @@ import dataclasses
 import sys
 from pathlib import Path
 
-from mxmod_control import schema
 from knobs.frontend import KNOBS
+from mxmod_control import schema
 
 FAKE_SCHEMA = {schema.RESULTS: {"cell": schema.ONCE, "sigma_m": schema.ONCE, "n_spots": schema.ONCE, "cell_refined": schema.REFINED}}
 

@@ -12,7 +12,7 @@ from __future__ import annotations
 import os
 import re
 import shlex
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from mxmod_control.frontend import FrontEnd
@@ -88,8 +88,7 @@ def _wrap_runs(runs: list[tuple[str, bool]], width: int, indent: int) -> list[li
     return out
 
 
-from mxmod_control.console import duration  # noqa: E402  (one clock for the status line and the digest)
-
+from mxmod_control.console import duration
 
 # How the digest being rendered colours its plots (set by job_summary): the bars in the solid
 # `plot` style, the axis dim; plain off a terminal.
@@ -184,7 +183,7 @@ def banner(record: Record, style=_plain) -> str:
     return style("─" * left, "banner") + style(name, "banner_name") + style("─" * right, "banner")
 
 
-from mxmod_control.style import WIDTH as RULE_WIDTH  # noqa: E402
+from mxmod_control.style import WIDTH as RULE_WIDTH
 
 
 def wrap(line: str, indent: str = "  ", width: int = RULE_WIDTH) -> list[str]:

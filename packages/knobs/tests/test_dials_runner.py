@@ -1,16 +1,15 @@
 """The DIALS runner and real jobs. Needs DIALS; data tests need mac1."""
 
-from mxmod_control.sidecar import read as sidecar_read
-import json
 import subprocess
 import sys
 
 import pytest
 
-from knobs.cli import main
 from knobs.backends.dials import CHECKED_VERSIONS
 from knobs.backends.dials.programs import find_spots, phil_value
 from knobs.backends.dials.runner import version_error
+from knobs.cli import main
+from mxmod_control.sidecar import read as sidecar_read
 
 pytestmark = pytest.mark.dials
 

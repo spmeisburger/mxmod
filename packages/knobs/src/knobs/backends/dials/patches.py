@@ -219,7 +219,9 @@ def patch_reindex_reference() -> None:
     from dials.algorithms.symmetry import reindex_to_reference
     from dials.util import reindex
 
-    from knobs.backends.dials.backports.reindex_to_reference import determine_reindex_operator_against_reference
+    from knobs.backends.dials.backports.reindex_to_reference import (
+        determine_reindex_operator_against_reference,
+    )
 
     reindex_to_reference.determine_reindex_operator_against_reference = determine_reindex_operator_against_reference
     reindex.determine_reindex_operator_against_reference = determine_reindex_operator_against_reference

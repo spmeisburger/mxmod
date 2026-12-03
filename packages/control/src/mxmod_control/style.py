@@ -11,7 +11,8 @@ COLORTERM=truecolor, 256 colours with a *-256color TERM, else the standard 16), 
 from __future__ import annotations
 
 import os
-from typing import Callable, TextIO
+from collections.abc import Callable
+from typing import TextIO
 
 # The width of what a job prints (the live part and the digest), fixed: Black's default, so a
 # full-width plot's data sits about centred under the banner. Tables are laid out to fit it, text

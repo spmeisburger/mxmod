@@ -21,17 +21,16 @@ import subprocess
 import sys
 import threading
 import time
-from pathlib import Path
 from collections.abc import Sequence
-from typing import Any, TextIO
+from pathlib import Path
+from typing import TextIO
 
 from mxmod_control import digest, machine, outputs, schema, sidecar
 from mxmod_control.console import Console
 from mxmod_control.frontend import FrontEnd
-from mxmod_control.style import plot_colour, styler
 from mxmod_control.protocol import (
-    Action,
     Abort,
+    Action,
     BackendWarning,
     Channel,
     ChannelClosed,
@@ -43,13 +42,15 @@ from mxmod_control.protocol import (
     Milestone,
     ProgramEvent,
     Progress,
-    Status,
     ProtocolError,
     Report,
     Result,
     Shown,
+    Status,
     pair,
 )
+from mxmod_control.style import plot_colour, styler
+
 
 class JobError(Exception):
     """Refused before the backend ran: printed as `NAME: error: …`, exit status 2."""
@@ -128,7 +129,7 @@ def _event(event: Event, summary, backend_warnings, console: Console, echo: bool
         if tracker is not None:
             tracker.warnings += 1
     elif isinstance(event, Action) and tracker is not None:  # the front end's file actions
-        rel = lambda f: sidecar.relative(f, tracker.cwd, tracker.sidecar_dir)  # noqa: E731
+        rel = lambda f: sidecar.relative(f, tracker.cwd, tracker.sidecar_dir)
         action = {"action": event.action, "paths": [rel(f) for f in event.paths]}
         if event.into is not None:
             action["into"] = rel(event.into)

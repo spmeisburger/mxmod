@@ -16,15 +16,14 @@ from importlib.metadata import PackageNotFoundError, entry_points, version
 from pathlib import Path
 from typing import Any
 
-from knobs import paths
-from mxmod_control import env, outputs
-from mxmod_control.plan import USER, Arg, Step
-from knobs.options import DETECTED, honour
-from mxmod_control.protocol import Channel, Job, PatchUse, Report
-from mxmod_control.executor import Ending, Outcome
+from knobs import paths, request
 from knobs.backends.dials import CHECKED_VERSIONS, HONOURS, WHY, capture, patches, programs
 from knobs.backends.dials.validate import validate
-from knobs import request
+from knobs.options import DETECTED, honour
+from mxmod_control import env, outputs
+from mxmod_control.executor import Ending, Outcome
+from mxmod_control.plan import USER, Arg, Step
+from mxmod_control.protocol import Channel, Job, PatchUse, Report
 
 # Known failures: a pattern in the error or its traceback, and what it usually means (as xia2 matches
 # its failure messages). Shown with the error, and kept in the job record.
@@ -191,11 +190,15 @@ class Dials:
         fired = set(patches.FIRED)
         rc, error, tb = invoke(step.program, step.words(), print_traceback=bool(self.job["options"].get("echo")))
         took = self._patches(patches.FIRED - fired)
-        if rc == 0 and hooks is not None and hasattr(hooks, "failure"):
-            # a program that gives up without an error status (dials.cosym logs why, exits 0 and
-            # writes nothing): its reason, as the step's failure
-            if reason := c.guard("failure", hooks.failure, c):
-                return Outcome(1, reason, patches=took)
+        # a program that gives up without an error status (dials.cosym logs why, exits 0 and
+        # writes nothing): its reason, as the step's failure
+        if (
+            rc == 0
+            and hooks is not None
+            and hasattr(hooks, "failure")
+            and (reason := c.guard("failure", hooks.failure, c))
+        ):
+            return Outcome(1, reason, patches=took)
         return Outcome(rc, error, tb, patches=took)
 
     def _patches(self, fired: set[str]) -> list[PatchUse]:

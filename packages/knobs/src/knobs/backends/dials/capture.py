@@ -22,7 +22,8 @@ import os
 import re
 import sys
 import types
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from mxmod_control.events import Events
 from mxmod_control.protocol import BackendWarning
@@ -70,7 +71,7 @@ class Capture(Events):
             wrapper = types.FunctionType(
                 wrapper.__code__, original.__globals__, wrapper.__name__, wrapper.__defaults__, wrapper.__closure__
             )
-        setattr(wrapper, "__wrapped__", original)
+        setattr(wrapper, "__wrapped__", original)  # noqa: B010 (mypy: functions have no such attribute)
         setattr(owner, name, wrapper)
 
     def keep_saved(self) -> None:

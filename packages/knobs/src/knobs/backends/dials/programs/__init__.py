@@ -11,8 +11,9 @@ import importlib
 from typing import Any
 
 import mxmod_control.plan
-from mxmod_control.plan import INPUT, Arg
 from knobs.options import DETECTED
+from mxmod_control.plan import INPUT, Arg
+
 
 def check_untrusted(expt: str, what: str) -> list[str]:
     """An image set with untrusted regions (mxi's mask) but no DIALS pixel mask: DIALS would read

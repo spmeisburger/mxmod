@@ -1,15 +1,15 @@
 """index, refine, integrate, report (docs/programs.md); and the pipeline from import on mac1."""
 
-from mxmod_control.sidecar import read as sidecar_read
 import json
 import re
 import shutil
 
 import pytest
 
-from testdata import MAC1_CBF
-from knobs.cli import main
 from knobs.backends.dials.programs import index, integrate, refine, report
+from knobs.cli import main
+from mxmod_control.sidecar import read as sidecar_read
+from testdata import MAC1_CBF
 
 
 def job(params, given=(), expt="in.expt", refl="in.refl", **options):

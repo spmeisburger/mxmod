@@ -124,7 +124,7 @@ def capture(c, job) -> None:
             if key in s:
                 entry[key] = int(s.pop(key))
         s["phases"].append(entry)
-        gb = lambda key, digits: f"{entry[key] / 1e9:.{digits}f}" if key in entry else "—"  # noqa: E731
+        gb = lambda key, digits: f"{entry[key] / 1e9:.{digits}f}" if key in entry else "—"
         c.milestone(PHASE_FORMAT.format(entry["phase"], entry["procs"], gb("per_process", 2), gb("cap", 0)), PHASE_HEADER, "integrate.phases")
         c.result({"dials": {"phases": s["phases"]}}, early=True)
 

@@ -15,13 +15,23 @@ program run in-process gets KeyboardInterrupt, a subprocess SIGINT; either way t
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from typing import Any, Protocol, TypeVar
 
-from mxmod_control.plan import Plan, Step
-from mxmod_control.protocol import Channel, ChannelClosed, Done, Go, Job, PatchUse, ProgramEvent, ProtocolError, Report
 from mxmod_control.events import Events
+from mxmod_control.plan import Plan, Step
+from mxmod_control.protocol import (
+    Channel,
+    ChannelClosed,
+    Done,
+    Go,
+    Job,
+    PatchUse,
+    ProgramEvent,
+    ProtocolError,
+    Report,
+)
 
 
 @dataclass

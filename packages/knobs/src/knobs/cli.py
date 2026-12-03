@@ -23,12 +23,12 @@ from click.shell_completion import BashComplete, CompletionItem, ZshComplete, ad
 
 import knobs
 from knobs import backends, images
-from mxmod_control import controller, protocol
 from knobs.commands import COMMANDS, Command, Signature
 from knobs.inputs import Inputs, Reference, resolve, resolve_reference
-from mxmod_control.options import Param, UsageError, resolve_nproc
 from knobs.options import DIALS_FLAGS, GLOBAL_PARAMS, PARAM_FILE_EXTENSIONS, is_param_file
 from knobs.request import BackendArg
+from mxmod_control import controller, protocol
+from mxmod_control.options import Param, UsageError, resolve_nproc
 
 DIALS_DOCS = "https://dials.github.io/documentation/programs/dials_{name}.html"
 
@@ -426,8 +426,8 @@ def _summary(records: tuple[str, ...]) -> int:
 
 
 def _summary_command() -> click.Command:
-    from mxmod_control.summary import completer
     from knobs.frontend import KNOBS
+    from mxmod_control.summary import completer
 
     return click.RichCommand(
         "summary",

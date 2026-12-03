@@ -9,7 +9,14 @@ description = "knobs: a stateless front end for DIALS, setting the stage for per
 license = "MIT"
 requires-python = ">=3.11"
 # DIALS (conda-forge, not PyPI) is needed for the dials backend: 3.30.1, the version knobs checks
-dependencies = ["mxmod-control==0.1.0.dev0", "click>=8.1", "rich-click>=1.8"]
+dependencies = [
+    "mxmod-control==0.1.0.dev0",
+    "click>=8.1",
+    "rich-click>=1.8",
+    "numpy",
+    "h5py",
+    "hdf5plugin",  # bitshuffle-LZ4, which mxi's .rflx arrays are compressed with
+]
 
 [project.scripts]
 knobs = "knobs.cli:main"

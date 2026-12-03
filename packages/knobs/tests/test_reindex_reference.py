@@ -127,7 +127,9 @@ def test_backport_same_laue_group():
     from dials.algorithms.symmetry.cosym._generate_test_data import generate_test_data
     from dials.util import Sorry
 
-    from knobs.backends.dials.backports.reindex_to_reference import determine_reindex_operator_against_reference
+    from knobs.backends.dials.backports.reindex_to_reference import (
+        determine_reindex_operator_against_reference,
+    )
 
     data, _ = generate_test_data(space_group=sgtbx.space_group_info(symbol="P41").group(), sample_size=1)
     reference = data[0].change_basis("a,-b,-c").customized_copy(space_group_info=sgtbx.space_group_info(symbol="P43"))
@@ -144,7 +146,9 @@ def test_backport_no_overlap(space_group):
     from dials.algorithms.symmetry.cosym._generate_test_data import generate_test_data
     from dials.util import Sorry
 
-    from knobs.backends.dials.backports.reindex_to_reference import determine_reindex_operator_against_reference
+    from knobs.backends.dials.backports.reindex_to_reference import (
+        determine_reindex_operator_against_reference,
+    )
 
     data, _ = generate_test_data(space_group=sgtbx.space_group_info(symbol=space_group).group(), sample_size=1)
     with pytest.raises(Sorry, match="no reflections in common"):
@@ -156,7 +160,9 @@ def test_backport_unmerged():
     from cctbx import sgtbx
     from dials.algorithms.symmetry.cosym._generate_test_data import generate_test_data
 
-    from knobs.backends.dials.backports.reindex_to_reference import determine_reindex_operator_against_reference
+    from knobs.backends.dials.backports.reindex_to_reference import (
+        determine_reindex_operator_against_reference,
+    )
 
     data, _ = generate_test_data(space_group=sgtbx.space_group_info(symbol="P4").group(), sample_size=1)
     merged = data[0]

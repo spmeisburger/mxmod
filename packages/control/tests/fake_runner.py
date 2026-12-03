@@ -44,7 +44,16 @@ import time
 from pathlib import Path
 
 from mxmod_control.outputs import place
-from mxmod_control.protocol import EVENT_TYPES, Channel, Done, Go, ProgramEvent, ProgramPlan, Report, Setting
+from mxmod_control.protocol import (
+    EVENT_TYPES,
+    Channel,
+    Done,
+    Go,
+    ProgramEvent,
+    ProgramPlan,
+    Report,
+    Setting,
+)
 
 
 def main():

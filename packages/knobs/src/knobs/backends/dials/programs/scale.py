@@ -1,7 +1,7 @@
 """dials.scale (docs/programs.md, scale)."""
 
-from mxmod_control.plan import INPUT
 from knobs.backends.dials.programs import Plan, report_outputs
+from mxmod_control.plan import INPUT
 
 PROGRAM = "dials.scale"
 

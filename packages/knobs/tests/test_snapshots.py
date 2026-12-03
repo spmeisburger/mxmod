@@ -15,14 +15,14 @@ from __future__ import annotations
 
 import difflib
 import json
-
-from mxmod_control import sidecar
-from knobs.frontend import KNOBS
 import os
 import shutil
 from pathlib import Path
 
 import pytest
+
+from knobs.frontend import KNOBS
+from mxmod_control import sidecar
 
 SNAPSHOTS = Path(__file__).parent / "snapshots"
 UPDATE = os.environ.get("KNOBS_UPDATE_SNAPSHOTS") == "1"
@@ -131,8 +131,8 @@ def _available(backend: str) -> str | None:
         return "needs DIALS"
     if backend == "mxi":
         from knobs.backends.mxi import CHECKED_VERSIONS
-        from mxmod_control import env
         from knobs.backends.mxi.runner import mxi_version
+        from mxmod_control import env
 
         found = shutil.which("mxi") and mxi_version(shutil.which("mxi"))
         if not found or not env.matches(found, CHECKED_VERSIONS):

@@ -7059,6 +7059,9 @@ packages:
   - mxmod-control==0.1.0.dev0
   - click>=8.1
   - rich-click>=1.8
+  - numpy
+  - h5py
+  - hdf5plugin
   requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/39/8f/bf975b5d2111e4954a0f8567fc6b60bab22c8766dd4fa509af1334c91a4f/msgpack-1.2.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
   name: msgpack

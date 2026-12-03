@@ -83,7 +83,7 @@ def capture(c, job) -> None:
     s.update(cycles=0, rmsd=None)
 
     def rmsds(result, refiner):
-        header, rows = result
+        _header, rows = result
         s["rmsd"] = rmsd_rows(rows)
 
     def shown(result, indexer, experiments, reflections, d_min=None, unindexed_reflections=None):

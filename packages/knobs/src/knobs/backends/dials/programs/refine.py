@@ -1,5 +1,7 @@
 """dials.refine (docs/programs.md, refine)."""
 
+import itertools
+
 from knobs.backends.dials.programs import Plan
 
 PROGRAM = "dials.refine"
@@ -112,7 +114,7 @@ def models(experiments) -> dict:
             volumes = [e.crystal.get_unit_cell_at_scan_point(i).volume() for i in range(n)]
             out["cell_volume_change"].append(round(100 * (volumes[-1] - volumes[0]) / volumes[0], 3))
             # scan points are at image boundaries: n = images + 1; a value per image, the mean of its two
-            per_image = [(a + b) / 2 for a, b in zip(volumes, volumes[1:])]
+            per_image = [(a + b) / 2 for a, b in itertools.pairwise(volumes)]
             out["cell_volume_by_image"].append(binned(per_image, e.scan.get_image_range()[0], digits=1, osc=e.scan.get_oscillation()[1]))
         else:
             out["cell_volume_change"].append(None)

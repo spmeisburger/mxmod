@@ -19,14 +19,26 @@ import threading
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
-from mxmod_control import env
-from mxmod_control.plan import Step
-from knobs.options import honour
-from mxmod_control.protocol import BackendWarning, Channel, Job, PatchUse, Report
-from mxmod_control.executor import Ending, Outcome
-from mxmod_control.events import Events
-from knobs.backends.mxi import CHECKED_VERSIONS, HONOURS, WHY, export, find_spots, index, integrate, paths, refine, scale, symmetry
 from knobs import request
+from knobs.backends.mxi import (
+    CHECKED_VERSIONS,
+    HONOURS,
+    WHY,
+    export,
+    find_spots,
+    index,
+    integrate,
+    paths,
+    refine,
+    scale,
+    symmetry,
+)
+from knobs.options import honour
+from mxmod_control import env
+from mxmod_control.events import Events
+from mxmod_control.executor import Ending, Outcome
+from mxmod_control.plan import Step
+from mxmod_control.protocol import BackendWarning, Channel, Job, PatchUse, Report
 
 PROGRAMS = {
     "find_spots": find_spots,

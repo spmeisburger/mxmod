@@ -1,14 +1,14 @@
 """The controller, the digest and the summary, for the toy front end (toy.py) and its fake runner."""
 
-from toy import TOY
-from mxmod_control.sidecar import read as sidecar_read
 import io
 import json
 
 import pytest
+from toy import TOY
 
 from mxmod_control import controller, summary
 from mxmod_control.protocol import Job, JobOptions
+from mxmod_control.sidecar import read as sidecar_read
 
 
 def job(reads=None, **options):
@@ -406,7 +406,6 @@ def test_summary_completion_offers_records_and_directories(ws, fake_runner, monk
 
 def test_digest_lines_fit_the_standard_width():
     from mxmod_control import digest
-
     from mxmod_control.sidecar import Record
 
     shown = [f"input_{i}.expt" for i in range(3)] + [f"parameter_{i}={'v' * 8}" for i in range(12)]

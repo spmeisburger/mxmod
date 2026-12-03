@@ -8,9 +8,9 @@ from __future__ import annotations
 from typing import Any
 
 import mxmod_control.plan
+from knobs.options import DETECTED
 from mxmod_control.outputs import place
 from mxmod_control.plan import INPUT, Step
-from knobs.options import DETECTED
 
 CONVERT_LOG = "mxi_convert.log"  # mxi convert's fixed log: its lines go into the job's log instead
 COMBINE_LOG = "mxi_combine.log"  # mxi combine's, likewise

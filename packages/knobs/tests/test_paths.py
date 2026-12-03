@@ -1,16 +1,16 @@
 """Relative image paths in .expt files."""
 
-from fakes import FAKE
-from mxmod_control.sidecar import read as sidecar_read
 import json
 import os
 import subprocess
 import sys
 
 import pytest
+from fakes import FAKE
 
-from testdata import MAC1_CBF
 from knobs.paths import absolute_paths, make_relative, relative_imageset_paths
+from mxmod_control.sidecar import read as sidecar_read
+from testdata import MAC1_CBF
 
 # --- without DIALS --------------------------------------------------------------------------
 
@@ -62,9 +62,9 @@ def _dials_finish(tmp_path, monkeypatch, written: dict, keep=(), there_before: d
     """The DIALS backend's last word after a job that wrote `written` (name -> .expt JSON)."""
     from types import SimpleNamespace
 
-    from mxmod_control import outputs
     from knobs.backends.dials import patches
     from knobs.backends.dials.runner import Dials
+    from mxmod_control import outputs
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(patches, "KEEP_ABSOLUTE", set(keep))
@@ -106,8 +106,8 @@ def test_safety_net_keeps_absolute_inputs_and_others_files(tmp_path, monkeypatch
 def test_runner_warnings_are_said_and_recorded(tmp_path, fake_runner):
     import io
 
-    from mxmod_control import controller
     from knobs.request import Inputs, Request, job
+    from mxmod_control import controller
 
     (tmp_path / "in.expt").write_text("{}")
     fake_runner(done_warnings=["fake.expt had absolute image paths (/x, …); knobs made them relative"])

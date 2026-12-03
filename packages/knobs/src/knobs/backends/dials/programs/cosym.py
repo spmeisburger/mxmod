@@ -10,8 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from knobs import cells
-from mxmod_control.plan import INPUT
 from knobs.backends.dials.programs import Plan, reindex, report_outputs
+from mxmod_control.plan import INPUT
 
 PROGRAM = "dials.cosym"
 COMMAND = "symmetry"  # the knobs command that runs it (its signature)

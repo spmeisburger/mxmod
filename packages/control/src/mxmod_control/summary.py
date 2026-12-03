@@ -20,6 +20,7 @@ from mxmod_control import digest, sidecar
 from mxmod_control.frontend import FrontEnd
 from mxmod_control.style import plot_colour, styler
 
+
 def is_record(name: str, front: FrontEnd) -> bool:
     """A front end's record by its name: [PREFIX_]<front end>.<command>.jsonl."""
     return bool(re.match(rf"^(?:.+_)?{re.escape(front.name)}\.\w+\.jsonl$", os.path.basename(name)))

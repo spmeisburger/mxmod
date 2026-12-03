@@ -53,7 +53,7 @@ def _expand(command: Command, arg: str, cwd: Path) -> list[str]:
         if not _exists(cwd, arg):
             raise UsageError(f"no such file: {arg}")
         return [arg]
-    if arg.endswith(".expt") or arg.endswith(".refl"):
+    if arg.endswith((".expt", ".refl")):
         if arg.endswith(".refl") and not sig.reads_reflections:
             raise UsageError(f"{command.name} reads no reflections file; got {arg}")
         if not _exists(cwd, arg):
@@ -171,7 +171,7 @@ def resolve_reference(value: str, cwd: Path) -> Reference:
         if not _exists(cwd, value):
             raise UsageError(f"--reference: no such file: {value}")
         return Reference((value,))
-    if value.endswith(".expt") or value.endswith(".refl"):
+    if value.endswith((".expt", ".refl")):
         stem = value.rsplit(".", 1)[0]
         raise UsageError(f"--reference: give a DIALS reference as a stem: --reference {stem} (for {stem}.expt + {stem}.refl)")
     expt, refl = value + ".expt", value + ".refl"

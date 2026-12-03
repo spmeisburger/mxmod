@@ -24,7 +24,7 @@ class FrontEnd:
     stem_files: tuple[str, ...] = ()  # the files a stem names, whichever backend wrote them
     data_outputs: tuple[str, ...] = ()  # default output names: inputs named PREFIX_<one> suggest --prefix
     environment: tuple[str, ...] = ()  # the variables recorded as set: they change what a backend does
-    env_sections: Callable[[], list[tuple[str, list[tuple[str, str]]]]] = field(default=lambda: [])  # `env`'s backends
+    env_sections: Callable[[], list[tuple[str, list[tuple[str, str]]]]] = field(default=list)  # `env`'s backends
     # the record's experiments for a job whose backend sent none: (outputs written, the job, its
     # directory, the record's) -> the experiments
     experiments_at_end: Callable[[list[str], Job, Path, Path], list[dict[str, Any]]] | None = None

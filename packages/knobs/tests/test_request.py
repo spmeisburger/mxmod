@@ -2,8 +2,8 @@
 
 import pytest
 
-from mxmod_control.protocol import JobOptions, ProtocolError, decode, encode
 from knobs.request import BackendArg, Inputs, Request, job, of, view
+from mxmod_control.protocol import JobOptions, ProtocolError, decode, encode
 
 
 def test_reads_and_param_files():

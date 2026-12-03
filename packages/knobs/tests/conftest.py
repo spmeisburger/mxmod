@@ -91,8 +91,9 @@ def mac1_h5(tmp_path_factory) -> Path:
 def fake_runner(monkeypatch):
     """Returns a function that configures control's fake runner (packages/control/tests/fake_runner.py), with
     FAKE (fakes.py) as knobs's front end."""
-    import knobs.frontend
     from fakes import FAKE
+
+    import knobs.frontend
 
     monkeypatch.setattr(knobs.frontend, "KNOBS", FAKE)
 

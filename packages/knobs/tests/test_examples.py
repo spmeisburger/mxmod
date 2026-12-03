@@ -1,6 +1,5 @@
 """The worked examples of docs/examples.md, run as written, on 25 images rather than 30."""
 
-from mxmod_control.sidecar import read as sidecar_read
 import json
 import os
 import shutil
@@ -8,8 +7,9 @@ import subprocess
 
 import pytest
 
-from testdata import HAVE_DIALS, MAC1_CBF
 from knobs.cli import main
+from mxmod_control.sidecar import read as sidecar_read
+from testdata import HAVE_DIALS, MAC1_CBF
 
 pytestmark = pytest.mark.dials
 

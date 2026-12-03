@@ -10,6 +10,7 @@ per experiment here follow the pair's numbering: the experiments with a crystal,
 
 from __future__ import annotations
 
+import itertools
 from typing import Any
 
 # DIALS's reflection-table flags (dials.array_family.flex.reflection_table.flags), as mxi writes them
@@ -134,7 +135,7 @@ def models(experiments: dict) -> dict:
             volumes = [1 / abs(np.linalg.det(np.asarray(a, float).reshape(3, 3))) for a in points]
             out["cell_volume_change"].append(round(100 * (volumes[-1] - volumes[0]) / volumes[0], 3))
             # scan points are at image boundaries: n = images + 1; a value per image, the mean of its two
-            values = [float((a + b) / 2) for a, b in zip(volumes, volumes[1:])]
+            values = [float((a + b) / 2) for a, b in itertools.pairwise(volumes)]
             out["cell_volume_by_image"].append(binned(values, scan[0], digits=1, osc=scan[2]))
         else:
             out["cell_volume_change"].append(None)

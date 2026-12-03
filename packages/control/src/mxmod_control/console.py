@@ -119,7 +119,7 @@ class Console:
         lines, self._buf = self._buf.rstrip("\n").split("\n"), ""
         while lines:
             first = lines.pop(0)
-            m = re.match(rf"{re.escape(self.name)}: (\w+): (.*)", first, re.S)
+            m = re.match(rf"{re.escape(self.name)}: (\w+): (.*)", first, re.DOTALL)
             if not m:
                 self.line(first)
                 continue
@@ -224,7 +224,7 @@ def _clock(seconds: float) -> str:
 
 def duration(seconds: float) -> str:
     """A finished job's time, as the digest gives it: 5 s, 1:01, 1:02:03."""
-    s = int(round(seconds))
+    s = round(seconds)
     if s < 60:
         return f"{s} s"
     return _clock(s)

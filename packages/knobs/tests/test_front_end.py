@@ -6,16 +6,16 @@ import io
 import json
 
 import pytest
-
 from fakes import FAKE
+
 from knobs.cli import main
-from mxmod_control import controller, digest
+from knobs.frontend import KNOBS
 from knobs.request import Inputs, Request, job
+from knobs.results import binned
+from mxmod_control import controller, digest
+from mxmod_control.plot import record_plot
 from mxmod_control.sidecar import Record
 from mxmod_control.sidecar import read as sidecar_read
-from knobs.frontend import KNOBS
-from mxmod_control.plot import record_plot
-from knobs.results import binned
 
 
 @pytest.fixture

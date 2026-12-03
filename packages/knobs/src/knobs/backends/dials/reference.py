@@ -10,9 +10,8 @@ from __future__ import annotations
 
 def space_group(path: str):
     """The reference's cctbx space_group_info. ValueError where DIALS couldn't use it."""
-    from iotbx import cif
-
     from dials.util import reference
+    from iotbx import cif
 
     if path.endswith(".pdb"):
         return _model(path)
@@ -24,7 +23,7 @@ def space_group(path: str):
         try:
             return _model(path)
         except AssertionError:
-            structure = list(cif.reader(file_path=path).build_crystal_structures().values())[0]
+            structure = next(iter(cif.reader(file_path=path).build_crystal_structures().values()))
             return structure.space_group_info()
     if path.endswith(".mtz"):
         try:

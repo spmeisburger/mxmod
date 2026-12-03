@@ -14,9 +14,9 @@ import json
 import os
 
 import pytest
+from test_snapshots import DRY_RUNS, _available, workspace  # noqa: F401  (the fixture)
 
 from mxmod_control.protocol import decode, encode
-from test_snapshots import DRY_RUNS, _available, workspace  # noqa: F401  (the fixture)
 
 # sources a parameter may have: knobs's, a command parameter's flag, the user's --phil (on the
 # command line or in a file), an input given as a parameter, and how import's range was found
@@ -83,10 +83,10 @@ def test_honours_is_what_the_plan_does(backend, command, workspace, monkeypatch)
     Every advisory option given is honoured, noted or refused."""
     if why := _available(backend):
         pytest.skip(why)
-    from mxmod_control.plan import advisory_given
-    from knobs.options import GLOBAL_PARAMS
     from knobs.backends.dials import HONOURS as DIALS_HONOURS
     from knobs.backends.mxi import HONOURS as MXI_HONOURS
+    from knobs.options import GLOBAL_PARAMS
+    from mxmod_control.plan import advisory_given
 
     if backend == "dials":
         from knobs.backends.dials.runner import prepare

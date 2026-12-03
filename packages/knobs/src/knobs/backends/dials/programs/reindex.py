@@ -5,9 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from mxmod_control.plan import INPUT
-
 from knobs.backends.dials.programs import Plan, check_space_group
+from mxmod_control.plan import INPUT
 
 PROGRAM = "dials.reindex"
 
@@ -184,6 +183,7 @@ def finish(c, job, rc) -> None:
         crystal = experiments[0].crystal
         if overridden(ours, crystal.get_space_group(), crystal.get_unit_cell()):
             from cctbx import sgtbx
+
             from mxmod_control.protocol import BackendWarning
 
             final = sgtbx.space_group_info(group=crystal.get_space_group())

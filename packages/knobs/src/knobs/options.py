@@ -9,7 +9,16 @@ from typing import Any
 import click
 
 from mxmod_control import options as control
-from mxmod_control.options import DRY_RUN, ECHO, MAX_MEMORY, NO_CLOBBER, NPROC, OUTDIR, VERBOSE, Param
+from mxmod_control.options import (
+    DRY_RUN,
+    ECHO,
+    MAX_MEMORY,
+    NO_CLOBBER,
+    NPROC,
+    OUTDIR,
+    VERBOSE,
+    Param,
+)
 
 PREFIX = dataclasses.replace(control.PREFIX, help="prefix every output name: NAME_indexed.expt, NAME_dials.index.log, …")
 

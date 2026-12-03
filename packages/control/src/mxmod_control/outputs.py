@@ -5,6 +5,7 @@ Outputs keep their default names; `--prefix NAME` gives `NAME_<name>` for every 
 
 from __future__ import annotations
 
+import itertools
 import os
 import stat
 from pathlib import Path
@@ -102,4 +103,4 @@ def sync(paths: list[str], cwd: Path) -> list[str]:
 def shadow_directory(cwd: Path) -> bool:
     """Snakemake's `shadow:` directories break relative image paths."""
     parts = Path(os.path.abspath(cwd)).parts
-    return any(a == ".snakemake" and b == "shadow" for a, b in zip(parts, parts[1:]))
+    return any(a == ".snakemake" and b == "shadow" for a, b in itertools.pairwise(parts))

@@ -75,8 +75,8 @@ def _is_file_or_output(path: str, definition: Any) -> bool:
 
 def compare(command: str) -> list[str]:
     """Problems between knobs' tables and curated phil for `command`, and this DIALS."""
-    from knobs.commands import COMMANDS
     from knobs.backends.dials import curated
+    from knobs.commands import COMMANDS
 
     t = curated.tables(command)
     problems: list[str] = []
