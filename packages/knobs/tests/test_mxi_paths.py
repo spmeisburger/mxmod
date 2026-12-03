@@ -141,11 +141,15 @@ def test_applies_to_the_checked_releases():
     assert paths.applies("1.3.4") and not paths.applies("9.0.0") and not paths.applies(None)
 
 
+@pytest.mark.mxi
 def test_runner_refuses_find_and_integrate_elsewhere(tree, monkeypatch, capsys):
-    from knobs.backends.mxi import runner
+    import shutil
+
     from knobs.cli import main
 
-    monkeypatch.setattr(runner, "versions", lambda path: {"mxi": "1.3.4", "python": "3"})
+    # the runner is a process of its own, which checks the mxi it finds
+    if shutil.which("mxi") is None:
+        pytest.skip("mxi isn't on the PATH")
     (tree / "data" / "a_master.h5").write_bytes(b"")
     expt(tree / "A" / "imported.expt", "../data/a_master.h5")
     monkeypatch.setenv("MXMOD_STATUS", "0")

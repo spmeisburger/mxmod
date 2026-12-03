@@ -162,6 +162,7 @@ def experiments_with(hall: str, cell: tuple[float, float, float]) -> dict:
     return {"experiment": [{"crystal": 0}], "crystal": [crystal]}
 
 
+@pytest.mark.dials  # cctbx reads the experiments' symmetry
 def test_index_results(monkeypatch):
     """From the summary and the .rflx's crystals."""
     from knobs.backends.mxi import measure, rflx
@@ -787,6 +788,7 @@ Reindex operator: b,c,a
 """
 
 
+@pytest.mark.dials  # cctbx reads the experiments' symmetry
 def test_symmetry_results():
     """From the summary, the .rflx's crystal and cctbx; no Reader (nothing live)."""
     summary = {
