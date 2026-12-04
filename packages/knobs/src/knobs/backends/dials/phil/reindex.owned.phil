@@ -1,0 +1,34 @@
+# The parameters of dials.reindex that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+change_of_basis_op = None
+  .type = str
+space_group = None
+  .type = str
+reference {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+  file = None
+    .type = str
+  reference_model {
+    k_sol = None
+      .type = str
+    b_sol = None
+      .type = str
+  }
+}
+output {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+  log = None
+    .type = str
+}
+input {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+}

@@ -1,0 +1,15 @@
+──────────────────────────────────────── import ────────────────────────────────────────
+                                                   2026-11-30 12:01 (knobs.import.jsonl)
+                                                                                   host1
+Command: knobs import mac1_data/mac1_9_adpr/mac1_9_adpr_3652_master.h5 --image-range
+         1,3600 --phil geometry.goniometer.axis=-1,0,0
+▸ dials.import mac1_data/mac1_9_adpr/mac1_9_adpr_3652_master.h5 axis=-1,0,0
+    image_range=1,3600
+    (+2 set by knobs)
+✓ dials.import  0 s
+  ╭─ Summary ──────────────────────────────────────────────────────────────────────────╮
+  │       Images:  mac1_data/mac1_9_adpr/mac1_9_adpr_3652_master.h5  1–3600            │
+  │ Format class:  FormatNXmxEigerFilewriter                                           │
+  ╰────────────────────────────────────────────────────────────────────────────────────╯
+Wrote: imported.expt dials.import.log
+Time: 2 s

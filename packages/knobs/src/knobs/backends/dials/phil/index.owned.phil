@@ -1,0 +1,30 @@
+# The parameters of dials.index that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+indexing {
+  nproc = None
+    .type = str
+  max_cell = None
+    .type = str
+  known_symmetry {
+    space_group = None
+      .type = str
+    unit_cell = None
+      .type = str
+  }
+  joint_indexing = None
+    .type = str
+}
+output {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+  log = None
+    .type = str
+}
+input {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+}

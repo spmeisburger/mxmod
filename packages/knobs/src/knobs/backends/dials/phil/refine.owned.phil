@@ -1,0 +1,44 @@
+# The parameters of dials.refine that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+output {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+  include_unused_reflections = None
+    .type = str
+  matches = None
+    .type = str
+  centroids = None
+    .type = str
+  parameter_table = None
+    .type = str
+  log = None
+    .type = str
+  correlation_plot {
+    filename = None
+      .type = str
+    col_select = None
+      .type = str
+    steps = None
+      .type = str
+  }
+  history = None
+    .type = str
+}
+separate_independent_sets = None
+  .type = str
+refinement {
+  parameterisation {
+    scan_varying = None
+      .type = str
+    interval_width_degrees = None
+      .type = str
+  }
+}
+input {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+}

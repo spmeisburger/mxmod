@@ -1,0 +1,15 @@
+exit 0
+--- stdout
+backend command line:
+  mxi export scaled.expt scaled.refl -j 8 -o scaled.mtz
+inputs:
+  scaled.expt
+  scaled.refl
+parameters:
+  -j = 8           [knobs detected]
+  -o = scaled.mtz  [knobs]
+outputs:
+  scaled.mtz
+  mxi.export.log
+  knobs.export.jsonl
+--- stderr

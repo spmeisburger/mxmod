@@ -1,0 +1,18 @@
+exit 0
+--- stdout
+backend command line:
+  dials.merge scaled.expt scaled.refl r_free_flags.generate=False output.mtz=merged.mtz output.log=dials.merge.log output.html=None output.json=None
+inputs:
+  scaled.expt
+  scaled.refl
+parameters:
+  r_free_flags.generate = False  [knobs default]
+  output.mtz = merged.mtz        [knobs]
+  output.log = dials.merge.log   [knobs]
+  output.html = None             [knobs default]
+  output.json = None             [knobs default]
+outputs:
+  merged.mtz
+  dials.merge.log
+  knobs.merge.jsonl
+--- stderr

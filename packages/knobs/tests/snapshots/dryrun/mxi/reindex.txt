@@ -1,0 +1,4 @@
+exit 2
+--- stdout
+--- stderr
+knobs: error: reindex has no mxi backend yet (so far: find_spots, index, refine, integrate, symmetry, scale, export)

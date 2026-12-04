@@ -1,0 +1,15 @@
+exit 0
+--- stdout
+backend command line:
+  dials.report integrated.expt integrated.refl output.html=dials.report.html output.json=dials.report.json
+inputs:
+  integrated.expt
+  integrated.refl
+parameters:
+  output.html = dials.report.html  [knobs]
+  output.json = dials.report.json  [knobs default]
+outputs:
+  dials.report.html
+  dials.report.json
+  knobs.report.jsonl
+--- stderr

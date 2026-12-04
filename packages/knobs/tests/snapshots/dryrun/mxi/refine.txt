@@ -1,0 +1,19 @@
+exit 0
+--- stdout
+backend command line:
+  mxi refine indexed.rflx -j 8 -o refined.rflx
+  then: mxi convert refined.rflx --output-expt refined.expt --output-refl refined.refl -j 8
+inputs:
+  indexed.rflx
+parameters:
+  -j = 8             [knobs detected]
+  -o = refined.rflx  [knobs]
+outputs:
+  refined.expt
+  refined.refl
+  refined.rflx
+  mxi.refine.log
+  mxi.refine.json
+  knobs.refine.jsonl
+--- stderr
+  knobs  note: reading indexed.rflx; for the pair, name indexed.expt indexed.refl

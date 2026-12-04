@@ -1,0 +1,20 @@
+exit 0
+--- stdout
+backend command line:
+  mxi index strong.expt strong.refl --space-group P43 -j 8 -o indexed.rflx
+  then: mxi convert indexed.rflx --output-expt indexed.expt --output-refl indexed.refl -j 8
+inputs:
+  strong.expt
+  strong.refl
+parameters:
+  --space-group = P43  [--space-group]
+  -j = 8               [knobs detected]
+  -o = indexed.rflx    [knobs]
+outputs:
+  indexed.expt
+  indexed.refl
+  indexed.rflx
+  mxi.index.log
+  mxi.index.json
+  knobs.index.jsonl
+--- stderr

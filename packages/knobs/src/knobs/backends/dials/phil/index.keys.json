@@ -1,0 +1,98 @@
+{
+  "indexing.method": {
+    "type": "choice",
+    "choices": [
+      "fft1d",
+      "fft3d",
+      "real_space_grid_search",
+      "ffbidx",
+      "low_res_spot_match",
+      "pink_indexer"
+    ],
+    "multi": false,
+    "default": "fft3d"
+  },
+  "indexing.index_assignment.simple.hkl_tolerance": {
+    "type": "float",
+    "default": "0.3"
+  },
+  "indexing.refinement_protocol.n_macro_cycles": {
+    "type": "int",
+    "default": "5"
+  },
+  "indexing.refinement_protocol.d_min_start": {
+    "type": "float",
+    "default": null
+  },
+  "indexing.min_cell": {
+    "type": "float",
+    "default": "3"
+  },
+  "indexing.max_cell_estimation.filter_ice": {
+    "type": "bool",
+    "default": "True"
+  },
+  "indexing.fft3d.reciprocal_space_grid.n_points": {
+    "type": "int",
+    "default": "256"
+  },
+  "indexing.fft3d.reciprocal_space_grid.d_min": {
+    "type": "float",
+    "default": "Auto"
+  },
+  "refinement.parameterisation.detector.fix": {
+    "type": "choice",
+    "choices": [
+      "all",
+      "position",
+      "orientation",
+      "distance"
+    ],
+    "multi": false,
+    "default": null
+  },
+  "refinement.parameterisation.beam.fix": {
+    "type": "choice",
+    "choices": [
+      "all",
+      "in_spindle_plane",
+      "out_spindle_plane",
+      "wavelength"
+    ],
+    "multi": true,
+    "default": [
+      "in_spindle_plane",
+      "wavelength"
+    ]
+  },
+  "refinement.parameterisation.crystal.fix": {
+    "type": "choice",
+    "choices": [
+      "all",
+      "cell",
+      "orientation"
+    ],
+    "multi": false,
+    "default": null
+  },
+  "refinement.reflections.outlier.algorithm": {
+    "type": "choice",
+    "choices": [
+      "null",
+      "auto",
+      "mcd",
+      "tukey",
+      "sauter_poon"
+    ],
+    "multi": false,
+    "default": "auto"
+  },
+  "refinement.reflections.close_to_spindle_cutoff": {
+    "type": "float",
+    "default": "0.02"
+  },
+  "refinement.reflections.reflections_per_degree": {
+    "type": "float",
+    "default": "100"
+  }
+}

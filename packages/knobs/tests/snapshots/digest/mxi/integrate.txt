@@ -1,0 +1,28 @@
+────────────────────────────────────── integrate ───────────────────────────────────────
+                                                2026-11-30 15:21 (knobs.integrate.jsonl)
+                 host1: Linux x86_64, AMD EPYC 7413 24-Core Processor, 96 cores, 1007 GB
+Command: knobs --backend mxi --nproc 64 integrate refined
+▸ mxi integrate refined.rflx -j 64  (+1 set by knobs)
+✓ mxi integrate  23 s
+▸ mxi convert integrated.rflx  (+3 set by knobs)
+✓ mxi convert  1 s
+  ╭─ Summary ──────────────────────────────────────────────────────────────────────────╮
+  │      Images:  mac1_data/mac1_9_adpr/mac1_9_adpr_3652_master.h5  1–3600             │
+  │      σm, σb:  0.0241°, 0.0185°                                                     │
+  │ Reflections:  1533709 full, 719 partial                                            │
+  │                                                                                    │
+  │            Overall   Low  High                                                     │
+  │ I/σ (prf)      3.4  14.1  -0.1                                                     │
+  │ I/σ (sum)      3.2  13.6   0.0                                                     │
+  │ CC prf        0.30  0.79  0.01                                                     │
+  │                                                                                    │
+  │ I/σ (prf)                                                                          │
+  │     5 ─┤          ▁▁▂▂▃▃▃▃▂▁                                                       │
+  │        │▃▃▃▃▃▄▄▆▆███████████▇▆▅▅▄▃▂▂▂▁▁▁▁                    ▁▂▄▆▇███▇▆▅▅▄▄▃▃▂▂▂   │
+  │        │█████████████████████████████████████▇▆▆▆▆▆▅▅▅▅▄▄▅▆▆████████████████████   │
+  │     0 ▁│████████████████████████████████████████████████████████████████████████   │
+  │         1                               image                               3600   │
+  ╰────────────────────────────────────────────────────────────────────────────────────╯
+Wrote: integrated.expt integrated.refl integrated.rflx mxi.integrate.log
+       mxi.integrate.json
+Time: 25 s

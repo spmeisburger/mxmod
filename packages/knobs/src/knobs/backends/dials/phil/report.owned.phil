@@ -1,0 +1,16 @@
+# The parameters of dials.report that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+output {
+  html = None
+    .type = str
+  json = None
+    .type = str
+  external_dependencies = None
+    .type = str
+}
+input {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+}

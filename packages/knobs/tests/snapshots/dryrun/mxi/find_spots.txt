@@ -1,0 +1,19 @@
+exit 0
+--- stdout
+backend command line:
+  mxi find masked.expt --min-spot-size 3 -j 8 -o strong.rflx
+  then: mxi convert strong.rflx --output-expt strong.expt --output-refl strong.refl -j 8
+inputs:
+  masked.expt
+parameters:
+  --min-spot-size = 3  [knobs default]
+  -j = 8               [knobs detected]
+  -o = strong.rflx     [knobs]
+outputs:
+  strong.expt
+  strong.refl
+  strong.rflx
+  mxi.find.log
+  mxi.find.json
+  knobs.find_spots.jsonl
+--- stderr

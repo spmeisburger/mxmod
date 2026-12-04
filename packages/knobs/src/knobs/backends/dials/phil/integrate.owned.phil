@@ -1,0 +1,48 @@
+# The parameters of dials.integrate that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+output {
+  experiments = None
+    .type = str
+  output_unintegrated_reflections = None
+    .type = str
+  reflections = None
+    .type = str
+  phil = None
+    .type = str
+  log = None
+    .type = str
+  report = None
+    .type = str
+  include_bad_reference = None
+    .type = str
+}
+integration {
+  lookup {
+    mask = None
+      .type = str
+  }
+  mp {
+    method = None
+      .type = str
+    njobs = None
+      .type = str
+    nproc = None
+      .type = str
+    multiprocessing {
+      n_subset_split = None
+        .type = str
+    }
+  }
+}
+prediction {
+  d_min = None
+    .type = str
+  d_max = None
+    .type = str
+}
+input {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+}

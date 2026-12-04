@@ -1,0 +1,4 @@
+exit 2
+--- stdout
+--- stderr
+knobs: error: --phil: not with mxi index (mxi takes no backend parameters yet)

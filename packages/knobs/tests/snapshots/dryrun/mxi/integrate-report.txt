@@ -1,0 +1,4 @@
+exit 2
+--- stdout
+--- stderr
+knobs: error: --report: mxi integrate writes no integration report; leave it out, or use the DIALS backend

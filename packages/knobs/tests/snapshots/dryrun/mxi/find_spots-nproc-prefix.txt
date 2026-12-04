@@ -1,0 +1,20 @@
+exit 0
+--- stdout
+backend command line:
+  mxi find masked.expt --min-spot-size 3 --max-separation 2 -j 4 -o p_strong.rflx
+  then: mxi convert p_strong.rflx --output-expt p_strong.expt --output-refl p_strong.refl -j 4
+inputs:
+  masked.expt
+parameters:
+  --min-spot-size = 3   [knobs default]
+  --max-separation = 2  [--max-separation]
+  -j = 4                [--nproc]
+  -o = p_strong.rflx    [knobs]
+outputs:
+  p_strong.expt
+  p_strong.refl
+  p_strong.rflx
+  p_mxi.find.log
+  p_mxi.find.json
+  p_knobs.find_spots.jsonl
+--- stderr

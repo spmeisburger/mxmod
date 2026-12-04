@@ -1,0 +1,26 @@
+{
+  "d_min": {
+    "type": "float",
+    "default": "Auto"
+  },
+  "min_i_mean_over_sigma_mean": {
+    "type": "float",
+    "default": "4"
+  },
+  "min_cc_half": {
+    "type": "float",
+    "default": "0.6"
+  },
+  "dimensions": {
+    "type": "int",
+    "default": "Auto"
+  },
+  "partiality_threshold": {
+    "type": "float",
+    "default": "0.4"
+  },
+  "best_monoclinic_beta": {
+    "type": "bool",
+    "default": "True"
+  }
+}

@@ -1,0 +1,70 @@
+# The parameters of dials.import that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+output {
+  experiments = None
+    .type = str
+  log = None
+    .type = str
+}
+input {
+  ignore_unhandled = None
+    .type = str
+  template = None
+    .type = str
+  directory = None
+    .type = str
+  split = None
+    .type = str
+  reference_geometry = None
+    .type = str
+  check_reference_geometry = None
+    .type = str
+  use_beam_reference = None
+    .type = str
+  use_gonio_reference = None
+    .type = str
+  use_detector_reference = None
+    .type = str
+  allow_multiple_sequences = None
+    .type = str
+  experiments = None
+    .type = str
+  tolerance {
+    beam {
+      wavelength = None
+        .type = str
+      direction = None
+        .type = str
+      polarization_normal = None
+        .type = str
+      polarization_fraction = None
+        .type = str
+    }
+    detector {
+      fast_axis = None
+        .type = str
+      slow_axis = None
+        .type = str
+      origin = None
+        .type = str
+    }
+    goniometer {
+      rotation_axis = None
+        .type = str
+      fixed_rotation = None
+        .type = str
+      setting_rotation = None
+        .type = str
+    }
+    scan {
+      oscillation = None
+        .type = str
+    }
+  }
+}
+geometry {
+  scan {
+    image_range = None
+      .type = str
+  }
+}

@@ -1,0 +1,18 @@
+exit 0
+--- stdout
+backend command line:
+  dials.find_spots A/masked.expt output.experiments=strong.expt output.reflections=strong.refl output.log=dials.find_spots.log spotfinder.filter.min_spot_size=3 spotfinder.mp.nproc=8
+inputs:
+  A/masked.expt
+parameters:
+  output.experiments = strong.expt     [knobs]
+  output.reflections = strong.refl     [knobs]
+  output.log = dials.find_spots.log    [knobs]
+  spotfinder.filter.min_spot_size = 3  [knobs default]
+  spotfinder.mp.nproc = 8              [knobs detected]
+outputs:
+  strong.expt
+  strong.refl
+  dials.find_spots.log
+  knobs.find_spots.jsonl
+--- stderr

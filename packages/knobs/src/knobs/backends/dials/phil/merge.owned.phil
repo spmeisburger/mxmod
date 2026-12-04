@@ -1,0 +1,52 @@
+# The parameters of dials.merge that knobs owns, as stubs.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30.
+d_min = None
+  .type = str
+d_max = None
+  .type = str
+r_free_flags {
+  generate = None
+    .type = str
+  fraction = None
+    .type = str
+  max_free = None
+    .type = str
+  lattice_symmetry_max_delta = None
+    .type = str
+  use_lattice_symmetry = None
+    .type = str
+  use_dataman_shells = None
+    .type = str
+  n_shells = None
+    .type = str
+  extend = None
+    .type = str
+  old_test_flag_value = None
+    .type = str
+  d_eps = None
+    .type = str
+  d_max = None
+    .type = str
+  d_min = None
+    .type = str
+  relative_to_complete_set = None
+    .type = str
+  reference = None
+    .type = str
+}
+output {
+  log = None
+    .type = str
+  mtz = None
+    .type = str
+  html = None
+    .type = str
+  json = None
+    .type = str
+}
+input {
+  experiments = None
+    .type = str
+  reflections = None
+    .type = str
+}

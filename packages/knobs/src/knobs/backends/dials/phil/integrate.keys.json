@@ -1,0 +1,68 @@
+{
+  "integration.profile.fitting": {
+    "type": "bool",
+    "default": "True"
+  },
+  "integration.background.algorithm": {
+    "type": "choice",
+    "choices": [
+      "Auto",
+      "glm",
+      "gmodel",
+      "null",
+      "simple"
+    ],
+    "multi": false,
+    "default": "Auto"
+  },
+  "integration.background.simple.outlier.algorithm": {
+    "type": "choice",
+    "choices": [
+      "null",
+      "nsigma",
+      "truncated",
+      "normal",
+      "plane",
+      "tukey"
+    ],
+    "multi": false,
+    "default": "null"
+  },
+  "profile.gaussian_rs.sigma_m_algorithm": {
+    "type": "choice",
+    "choices": [
+      "basic",
+      "extended"
+    ],
+    "multi": false,
+    "default": "extended"
+  },
+  "profile.gaussian_rs.scan_varying": {
+    "type": "bool",
+    "default": "False"
+  },
+  "profile.gaussian_rs.min_spots.overall": {
+    "type": "int",
+    "default": "50"
+  },
+  "profile.gaussian_rs.min_spots.per_degree": {
+    "type": "int",
+    "default": "20"
+  },
+  "profile.gaussian_rs.parameters.n_sigma": {
+    "type": "float",
+    "default": "3.0"
+  },
+  "profile.gaussian_rs.parameters.sigma_b": {
+    "type": "float",
+    "default": null
+  },
+  "profile.gaussian_rs.parameters.sigma_m": {
+    "type": "float",
+    "default": null
+  },
+  "profile.gaussian_rs.filter.min_zeta": {
+    "type": "float",
+    "default": "0.05"
+  }
+}

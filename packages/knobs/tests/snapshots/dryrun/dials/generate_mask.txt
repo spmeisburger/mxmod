@@ -1,0 +1,19 @@
+exit 0
+--- stdout
+backend command line:
+  dials.generate_mask imported.expt untrusted.circle=1220,1225,14 output.experiments=masked.expt output.mask=pixels.mask output.log=dials.generate_mask.log
+inputs:
+  imported.expt
+parameters:
+  untrusted.circle = 1220,1225,14       [--untrusted-circle]
+  output.experiments = masked.expt      [knobs]
+  output.mask = pixels.mask             [knobs]
+  output.log = dials.generate_mask.log  [knobs]
+outputs:
+  masked.expt
+  pixels.mask
+  dials.generate_mask.log
+  knobs.generate_mask.jsonl
+--- stderr
+  knobs  note: dials.generate_mask uses whole pixels: circle (1220, 1225, 14) applied as
+         (1220.5, 1225.5, 14)

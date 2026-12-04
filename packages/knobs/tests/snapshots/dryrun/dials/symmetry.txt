@@ -1,0 +1,19 @@
+exit 0
+--- stdout
+backend command line:
+  dials.symmetry integrated.expt integrated.refl output.experiments=symmetrized.expt output.reflections=symmetrized.refl output.log=dials.symmetry.log output.html=None output.json=None
+inputs:
+  integrated.expt
+  integrated.refl
+parameters:
+  output.experiments = symmetrized.expt  [knobs]
+  output.reflections = symmetrized.refl  [knobs]
+  output.log = dials.symmetry.log        [knobs]
+  output.html = None                     [knobs default]
+  output.json = None                     [knobs default]
+outputs:
+  symmetrized.expt
+  symmetrized.refl
+  dials.symmetry.log
+  knobs.symmetry.jsonl
+--- stderr

@@ -1,0 +1,56 @@
+# The curated parameters of dials.integrate: what knobs users may set.
+# Written by `python -m knobs.backends.dials.curated` from DIALS 3.30; don't edit
+# by hand except help text. The list is CURATED in programs/integrate.py.
+integration {
+  profile {
+    fitting = True
+      .type = bool
+      .help = "Use profile fitting if available"
+  }
+  background {
+    algorithm = *Auto glm gmodel null simple
+      .type = choice
+      .help = "The choice of algorithm"
+    simple {
+      outlier {
+        algorithm = *null nsigma truncated normal plane tukey
+          .type = choice
+          .help = "The outlier rejection algorithm."
+      }
+    }
+  }
+}
+profile {
+  gaussian_rs {
+    sigma_m_algorithm = basic *extended
+      .type = choice
+      .help = "The algorithm to compute mosaicity"
+    scan_varying = False
+      .type = bool
+      .help = "Calculate a scan varying model"
+    min_spots {
+      overall = 50
+        .type = int(value_min=0, allow_none=True)
+        .help = "The minimum number of spots needed to do the profile modelling"
+      per_degree = 20
+        .type = int(value_min=0, allow_none=True)
+        .help = "The minimum number of spots needed to do the profile modelling"
+    }
+    parameters {
+      n_sigma = 3.0
+        .type = float(value_min=0, allow_none=True)
+        .help = "Sigma multiplier for shoebox"
+      sigma_b = None
+        .type = float(value_min=0, allow_none=True)
+        .help = "Override the sigma_b value (degrees)"
+      sigma_m = None
+        .type = float(value_min=0, allow_none=True)
+        .help = "Override the sigma_m value (degrees)"
+    }
+    filter {
+      min_zeta = 0.05
+        .type = float(allow_none=True)
+        .help = "Filter reflections by min zeta"
+    }
+  }
+}

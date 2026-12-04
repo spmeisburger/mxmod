@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mxmod-control"
+version = "0.1.0"
+description = "mxmod's shared machinery: runs a front end's jobs through a backend's runner and keeps their records"
+license = "MIT"
+requires-python = ">=3.13"
+dependencies = ["click>=8.1", "rich"]
+
+[project.urls]
+Homepage = "https://github.com/spmeisburger/mxmod"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mxmod_control"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# The typed modules, checked by tests/test_types.py; others are followed silently.
+[tool.mypy]
+files = [
+    "src/mxmod_control/protocol.py",
+    "src/mxmod_control/plan.py",
+    "src/mxmod_control/schema.py",
+    "src/mxmod_control/controller.py",
+    "src/mxmod_control/sidecar.py",
+    "src/mxmod_control/outputs.py",
+    "src/mxmod_control/executor.py",
+]
+ignore_missing_imports = true
+follow_imports = "silent"
+check_untyped_defs = true

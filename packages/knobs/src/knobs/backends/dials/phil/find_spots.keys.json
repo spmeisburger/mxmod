@@ -1,0 +1,48 @@
+{
+  "spotfinder.threshold.algorithm": {
+    "type": "choice",
+    "choices": [
+      "dispersion",
+      "dispersion_extended",
+      "radial_profile"
+    ],
+    "multi": false,
+    "default": "dispersion_extended"
+  },
+  "spotfinder.threshold.dispersion.sigma_strong": {
+    "type": "float",
+    "default": "3"
+  },
+  "spotfinder.threshold.dispersion.sigma_background": {
+    "type": "float",
+    "default": "6"
+  },
+  "spotfinder.threshold.dispersion.min_local": {
+    "type": "int",
+    "default": "2"
+  },
+  "spotfinder.threshold.dispersion.kernel_size": {
+    "type": "ints",
+    "default": "3 3"
+  },
+  "spotfinder.threshold.dispersion.global_threshold": {
+    "type": "float",
+    "default": "0"
+  },
+  "spotfinder.threshold.dispersion.gain": {
+    "type": "float",
+    "default": null
+  },
+  "spotfinder.filter.ice_rings.filter": {
+    "type": "bool",
+    "default": "False"
+  },
+  "spotfinder.filter.d_min": {
+    "type": "float",
+    "default": null
+  },
+  "spotfinder.filter.d_max": {
+    "type": "float",
+    "default": null
+  }
+}
