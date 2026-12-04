@@ -13,7 +13,7 @@ writes files, and keeps a record of what it ran, read, wrote and found.
 ## Status
 
 In early development. The commands and the record format will change, and there is no Python API.
-Not yet released.
+Not released yet on PyPI or conda-forge.
 
 Planned: `jacks`, a front end to [mdx2] for diffuse scattering, and a queue for running jobs.
 
@@ -33,15 +33,16 @@ pixi shell
 ```
 knobs import data/xtal_#####.cbf
 knobs find_spots imported
-knobs index strong
-knobs refine indexed
+knobs --backend mxi index strong
+knobs --backend mxi refine indexed
 knobs integrate refined
-knobs symmetry integrated
-knobs scale symmetrized
+knobs --backend mxi symmetry integrated
+knobs --backend mxi scale symmetrized
 knobs merge scaled
 ```
 
-Each step names the previous step's output. Beside its outputs it writes its record,
+Each step names the previous step's output. `--backend mxi` runs a step with mxi rather than
+DIALS; mxi reads only NXmx images, so here it runs the steps that don't open them. Beside its outputs it writes its record,
 `knobs.<command>.jsonl`. `knobs --help` lists the commands, and `knobs <command> --help` gives
 each one's parameters.
 
