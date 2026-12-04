@@ -41,10 +41,12 @@ knobs --backend mxi scale symmetrized
 knobs merge scaled
 ```
 
-Each step names the previous step's output. `--backend mxi` runs a step with mxi rather than
-DIALS; mxi reads only NXmx images, so here it runs the steps that don't open them. Beside its outputs it writes its record,
+Each step names the previous step's output, and writes its record beside its outputs:
 `knobs.<command>.jsonl`. `knobs --help` lists the commands, and `knobs <command> --help` gives
 each one's parameters.
+
+`--backend mxi` runs a step with mxi rather than DIALS. mxi reads only NXmx images, so here it
+runs only the steps that don't open them.
 
 ## License
 
