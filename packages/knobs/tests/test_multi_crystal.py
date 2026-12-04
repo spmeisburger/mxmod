@@ -163,6 +163,24 @@ def test_mxi_converts_a_pair_before_combining(tmp_path, monkeypatch):
     ]
 
 
+def test_mxi_pairs_named_files_in_order(tmp_path, monkeypatch):
+    """Files named whose stems differ are paired in the order given, as DIALS pairs them."""
+    from knobs.backends.mxi import symmetry
+
+    monkeypatch.chdir(tmp_path)
+    for name in ("A", "B"):
+        expt(tmp_path / f"{name}.expt")
+    for name in ("A_copy", "B_copy"):
+        (tmp_path / f"{name}.refl").write_bytes(b"refl")
+    named = ["A.expt", "A_copy.refl", "B.expt", "B_copy.refl"]
+    p = symmetry.plan(mxi_job(inputs=resolve(SYMMETRY, named, tmp_path, "mxi").__dict__))
+    assert not p.errors
+    assert [s.words()[:2] for s in p.steps[:2]] == [
+        ["A.expt", "A_copy.refl"],
+        ["B.expt", "B_copy.refl"],
+    ]
+
+
 def test_mxi_scale_joins_several_data_sets(tmp_path, monkeypatch):
     """Data sets already in one setting (reindexed: DIALS pairs) joined for mxi scale, no cosym;
     their cells checked; one data set read as it is."""

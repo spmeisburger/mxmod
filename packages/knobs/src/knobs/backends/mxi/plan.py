@@ -86,9 +86,16 @@ class Plan(mxmod_control.plan.Plan):
         sets: list[tuple[str | None, str | None, str | None]] = []  # (.expt, .rflx, .refl)
         for e in given["experiments"]:
             stem = e[: -len(".expt")]
-            sets.append(
-                (e, own.pop(stem), None) if stem in own else (e, None, reflections.get(stem))
-            )
+            if stem in own:
+                sets.append((e, own.pop(stem), None))
+                reflections.pop(stem, None)
+            else:
+                sets.append((e, None, reflections.pop(stem, None)))
+        # files named, stems differing: paired in the order given, as DIALS pairs them
+        unpaired = [i for i, (_, rflx, refl) in enumerate(sets) if not rflx and not refl]
+        if len(unpaired) == len(reflections):
+            for i, refl in zip(unpaired, reflections.values(), strict=True):
+                sets[i] = (sets[i][0], None, refl)
         sets += [(None, r, None) for r in own.values()]
         if len(sets) < 2:
             return False
@@ -99,9 +106,7 @@ class Plan(mxmod_control.plan.Plan):
                 files.append(rflx)
                 continue
             if expt is None or refl is None:
-                self.errors.append(
-                    f"{expt}: no reflections beside it to convert for mxi combine; name the pair"
-                )
+                self.errors.append(f"{expt}: no reflections file to pair with it for mxi combine")
                 continue
             out = place(f"mxi.converted.{i + 1}.rflx", prefix, outdir)
             convert = self.before("mxi convert", [expt, refl])
