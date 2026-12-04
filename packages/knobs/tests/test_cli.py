@@ -134,6 +134,7 @@ def test_job_message(ws):
         "experiments": ["imported.expt"],
         "reflections": [],
         "rflx": [],
+        "sets": [],
     }
     json.dumps(m)  # plain JSON
 

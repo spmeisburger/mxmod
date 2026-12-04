@@ -1,22 +1,20 @@
-"""The crystals' cells in .expt files, compared before several crystals are combined: knobs refuses
+"""The crystals' cells in experiment lists (.expt, or mxi's .rflx), compared before several crystals are combined: knobs refuses
 crystals whose cells differ, for both backends, rather than let a backend drop one (dials.cosym's
 clustering) or fail on it (mxi symmetry: the same 2%)."""
 
 from __future__ import annotations
 
-import json
 import math
 from pathlib import Path
+
+from knobs.experiments import load
 
 TOLERANCE = 0.02  # an edge 2% apart, or an angle by 2% of 90° (mxi symmetry's own)
 
 
 def cells(expt: Path) -> list[list[float]]:
     """Each crystal's a, b, c (Å), α, β, γ (°), from its real-space vectors; [] if unreadable."""
-    try:
-        crystals = json.loads(expt.read_text()).get("crystal", [])
-    except (OSError, ValueError):
-        return []
+    crystals = load(expt).get("crystal", [])
     out = []
     for c in crystals:
         try:
@@ -64,7 +62,7 @@ def mismatched(expts: list[str], cwd: Path, tolerance: float = TOLERANCE) -> lis
 def space_group(expt: Path) -> str | None:
     """The first crystal's space group, as its Hall symbol (one setting, one symbol); None if unreadable."""
     try:
-        crystals = json.loads(expt.read_text()).get("crystal", [])
+        crystals = load(expt).get("crystal", [])
         return crystals[0]["space_group_hall_symbol"].strip() if crystals else None
     except (OSError, ValueError, KeyError, AttributeError):
         return None

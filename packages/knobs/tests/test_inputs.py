@@ -50,15 +50,15 @@ def test_two_stems_give_the_experiments_and_the_reflections(ws):
 
 def test_mxi_prefers_a_stems_rflx(ws):
     """With mxi, one stem of a command reading a pair means its .rflx where there is one, the pair
-    kept for the checks; two stems, named files and DIALS mean the pair."""
+    beside it not read; two stems, named files and DIALS mean the pair."""
     cwd = ws(
         "indexed.expt", "indexed.refl", "indexed.rflx", "only.rflx", "imported.expt", "strong.refl"
     )
     i = inputs("refine", "indexed", cwd=cwd, backend="mxi")
     assert (i.rflx, i.experiments, i.reflections, i.files) == (
         ["indexed.rflx"],
-        ["indexed.expt"],
-        ["indexed.refl"],
+        [],
+        [],
         ["indexed.rflx"],
     )
     assert inputs("refine", "only", cwd=cwd, backend="mxi").rflx == ["only.rflx"]  # no pair needed

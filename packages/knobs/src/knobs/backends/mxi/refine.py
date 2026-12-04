@@ -14,12 +14,11 @@ Each crystal is refined constrained to its space group, as dials.refine does.
 
 from __future__ import annotations
 
-import json
 import re
-from pathlib import Path
 from typing import Any
 
 from knobs.backends.mxi.plan import Plan
+from knobs.experiments import load
 
 PROGRAM = "mxi refine"
 HONOURS = {"rflx"}  # beyond what every mxi program honours (backends/mxi/__init__.py)
@@ -37,11 +36,8 @@ HELP = [
 
 
 def experiments(expt: str) -> list[dict]:
-    """The experiments, each a dict of model indices, from the .expt's JSON."""
-    try:
-        return json.loads(Path(expt).read_text()).get("experiment", [])
-    except (OSError, ValueError):
-        return []
+    """The experiments, each a dict of model indices, from the experiment list (.expt or .rflx)."""
+    return load(expt).get("experiment", [])
 
 
 def shared(exps: list[dict], model: str) -> bool:

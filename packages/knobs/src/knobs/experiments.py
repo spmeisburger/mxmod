@@ -11,12 +11,29 @@ from typing import Any
 from mxmod_control.protocol import Job
 
 
-def experiments(expt: str, cwd: Path, sidecar_dir: Path) -> list[dict[str, Any]]:
-    """An .expt's experiments (experiment_entries), its image paths relative to the sidecar's
-    directory; [] if the file can't be read."""
+def load(path: str | Path) -> dict[str, Any]:
+    """An experiment list as JSON: an .expt's, or a .rflx's as mxi convert writes the pair from it
+    (the experiments with a crystal, when any has one). {} if the file can't be read."""
     try:
-        data = json.loads((cwd / expt).read_text())
-    except (OSError, ValueError):
+        if str(path).endswith(".rflx"):
+            from knobs.backends.mxi.rflx import Rflx
+
+            with Rflx(str(path)) as f:
+                data = f.experiments()
+            exps = data.get("experiment", [])
+            if any(e.get("crystal") is not None for e in exps):
+                data["experiment"] = [e for e in exps if e.get("crystal") is not None]
+            return data
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def experiments(expt: str, cwd: Path, sidecar_dir: Path) -> list[dict[str, Any]]:
+    """An experiment list's experiments (experiment_entries), its image paths relative to the
+    sidecar's directory; [] if the file can't be read."""
+    data = load(cwd / expt)
+    if not data:
         return []
     return experiment_entries(
         data, os.path.dirname(os.path.abspath(cwd / expt)), os.path.abspath(sidecar_dir)
@@ -57,10 +74,11 @@ def experiment_entries(data: dict[str, Any], where: str, base: str) -> list[dict
 
 def at_end(outputs: list[str], job: Job, cwd: Path, sidecar_dir: Path) -> list[dict[str, Any]]:
     """For a job that sent none (export, merge, report; one that failed first): the experiments of
-    the .expt it wrote, else of the one it read."""
+    the .expt it wrote, else of the experiment list it read."""
     from knobs import request
 
+    given = request.of(job).inputs
     expt = next((o for o in outputs if o.endswith(".expt")), None) or next(
-        iter(request.of(job).inputs.experiments), None
+        iter(given.experiments or given.rflx), None
     )
     return experiments(expt, cwd, sidecar_dir) if expt else []

@@ -655,6 +655,7 @@ def message(job: Job) -> protocol.Job:
         experiments=job.inputs.experiments,
         reflections=job.inputs.reflections,
         rflx=job.inputs.rflx,
+        sets=job.inputs.sets,
     )
     content = request.Request(
         params={k: _jsonable(v) for k, v in job.params.items()},

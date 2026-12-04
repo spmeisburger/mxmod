@@ -8,12 +8,12 @@ not a DIALS pixel mask file: an .expt with a pixel mask and no regions is refuse
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import Any
 
 from knobs.backends.mxi.plan import Plan
+from knobs.experiments import load
 
 PROGRAM = "mxi find"
 READS_IMAGES = True  # inputs elsewhere with relative image paths refused (paths.py)
@@ -32,10 +32,7 @@ HELP = [
 
 
 def imagesets(expt: str) -> list[dict]:
-    try:
-        return json.loads(Path(expt).read_text()).get("imageset", [])
-    except (OSError, ValueError):
-        return []
+    return load(expt).get("imageset", [])
 
 
 def check(expt: str, what: str = "find spots") -> list[str]:
