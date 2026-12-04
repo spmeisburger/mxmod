@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mxmod-control"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "mxmod's shared machinery: runs a front end's jobs through a backend's runner and keeps their records"
 license = "MIT"
 requires-python = ">=3.13"
