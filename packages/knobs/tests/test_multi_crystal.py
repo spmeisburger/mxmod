@@ -18,7 +18,7 @@ SYMMETRY = COMMANDS["symmetry"]
 SCALE = COMMANDS["scale"]
 
 
-def expt(path, cell=(88.4, 88.4, 39.9), crystals=1):
+def experiment_list(cell=(88.4, 88.4, 39.9), crystals=1):
     a, b, c = cell
     crystal = {
         "real_space_a": [a, 0, 0],
@@ -26,22 +26,54 @@ def expt(path, cell=(88.4, 88.4, 39.9), crystals=1):
         "real_space_c": [0, 0, c],
         "space_group_hall_symbol": " P 1",
     }
-    path.write_text(
-        json.dumps(
-            {
-                "experiment": [{"crystal": i} for i in range(crystals)],
-                "crystal": [crystal] * crystals,
-            }
-        )
-    )
+    return {
+        "experiment": [{"crystal": i} for i in range(crystals)],
+        "crystal": [crystal] * crystals,
+    }
+
+
+def expt(path, cell=(88.4, 88.4, 39.9), crystals=1):
+    path.write_text(json.dumps(experiment_list(cell, crystals)))
+
+
+def _encode(group, value):
+    """A JSON value as mxi encodes it in a .rflx (rflx.decode's inverse, for what tests need)."""
+    import h5py
+
+    from knobs.backends.mxi.rflx import _escape
+
+    items = enumerate(value) if isinstance(value, list) else value.items()
+    group.attrs["__type__"] = "list" if isinstance(value, list) else "dict"
+    if isinstance(value, list):
+        group.attrs["__len__"] = len(value)
+    for key, v in items:
+        name = str(key) if isinstance(value, list) else _escape(key)
+        if isinstance(v, dict) or (
+            isinstance(v, list) and any(not isinstance(x, (int, float)) for x in v)
+        ):
+            _encode(group.create_group(name), v)
+        elif v is None:
+            group.attrs[name] = h5py.Empty("f")
+        else:
+            group.attrs[name] = v
+
+
+def write_rflx(path, experiments):
+    """A .rflx holding an experiment list (what the plans' checks read)."""
+    import h5py
+
+    with h5py.File(path, "w") as f:
+        f.attrs["format_version"] = "1"
+        _encode(f.create_group("experiments"), experiments)
 
 
 def crystals(tmp_path, *stems, rflx=True, cell=None):
     for i, stem in enumerate(stems):
-        expt(tmp_path / f"{stem}.expt", cell=(cell if cell and i else (88.4, 88.4, 39.9)))
+        data = experiment_list(cell if cell and i else (88.4, 88.4, 39.9))
+        (tmp_path / f"{stem}.expt").write_text(json.dumps(data))
         (tmp_path / f"{stem}.refl").write_bytes(b"refl")
         if rflx:
-            (tmp_path / f"{stem}.rflx").write_bytes(b"rflx")
+            write_rflx(tmp_path / f"{stem}.rflx", data)
 
 
 def test_several_stems_resolve_each_on_its_own(tmp_path):
@@ -51,12 +83,12 @@ def test_several_stems_resolve_each_on_its_own(tmp_path):
     assert dials.experiments == ["A_integrated.expt", "B_integrated.expt"] and not dials.rflx
     mxi = resolve(SYMMETRY, ["A_integrated", "B_integrated"], tmp_path, "mxi")
     assert mxi.rflx == ["A_integrated.rflx", "B_integrated.rflx"]
-    # beside them, for the checks
-    assert mxi.experiments == ["A_integrated.expt", "B_integrated.expt"]
+    assert mxi.experiments == []  # the pairs beside them aren't read
     (tmp_path / "B_integrated.rflx").unlink()
     mixed = resolve(SYMMETRY, ["A_integrated", "B_integrated"], tmp_path, "mxi")
-    # the plan converts it
-    assert mixed.rflx == ["A_integrated.rflx"] and "B_integrated.expt" in mixed.experiments
+    # the plan converts it; the order given kept
+    assert mixed.rflx == ["A_integrated.rflx"] and mixed.experiments == ["B_integrated.expt"]
+    assert mixed.sets == ["A_integrated.rflx", "B_integrated.expt"]
 
 
 def test_cells_compared(tmp_path):
@@ -229,7 +261,7 @@ def test_mxi_refuses_crystals_whose_cells_differ(tmp_path, monkeypatch):
     crystals(tmp_path, "A_integrated", "B_integrated", cell=(92.8, 88.4, 39.9))
     inputs = resolve(SYMMETRY, ["A_integrated", "B_integrated"], tmp_path, "mxi").__dict__
     assert any(
-        "its cell differs from A_integrated.expt's by 5%" in e
+        "its cell differs from A_integrated.rflx's by 5%" in e
         for e in symmetry.plan(mxi_job(inputs=inputs)).errors
     )
 
@@ -425,3 +457,38 @@ def test_mxi_symmetry_of_two_crystals(mac1_h5, tmp_path, monkeypatch):
     ]
     assert "table1" in rec.footer["summary"]["results"] and len(rec.footer["experiments"]) == 2
     assert not list(tmp_path.glob("*mxi.co*.rflx"))
+
+
+def test_mxi_plans_read_the_rflx_not_the_pair_beside(tmp_path, monkeypatch):
+    """Given a .rflx, the plans read its experiment list (cells, grouping) and keep the data sets'
+    order: the same plan with or without the pair beside it."""
+    from knobs.backends.mxi import refine, symmetry
+
+    monkeypatch.chdir(tmp_path)
+    crystals(tmp_path, "A", "C", cell=(92.8, 88.4, 39.9))
+    crystals(tmp_path, "B", rflx=False)
+    shared = experiment_list(crystals=2)
+    shared["experiment"] = [{"crystal": 0}, {"crystal": 0}, {"crystal": None}]
+    (tmp_path / "R.expt").write_text(json.dumps(shared))
+    (tmp_path / "R.refl").write_bytes(b"refl")
+    write_rflx(tmp_path / "R.rflx", shared)
+    refine_params = {"static": True, "interval": None, "no_crystal": False, "no_detector": False,
+                     "no_beam": False}  # fmt: skip
+
+    def plans():
+        sym = symmetry.plan(
+            mxi_job(inputs=resolve(SYMMETRY, ["A", "B", "C"], tmp_path, "mxi").__dict__)
+        )
+        job = mxi_job(inputs=resolve(COMMANDS["refine"], ["R"], tmp_path, "mxi").__dict__)
+        job["params"] = refine_params
+        ref = refine.plan(job)
+        return [s.words() for s in sym.steps], sym.errors, ref.main.words()
+
+    before = plans()
+    assert before[0][1][:3] == ["A.rflx", "mxi.converted.2.rflx", "C.rflx"]
+    assert any("C.rflx: its cell differs from A.rflx's by 5%" in e for e in before[1])
+    assert "--shared-crystal" in before[2]
+    for stem in ("A", "C", "R"):
+        for ext in (".expt", ".refl"):
+            (tmp_path / f"{stem}{ext}").unlink()
+    assert plans() == before

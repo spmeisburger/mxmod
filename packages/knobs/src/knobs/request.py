@@ -15,10 +15,12 @@ class Inputs:
     experiments: list[str] = field(default_factory=list)
     reflections: list[str] = field(default_factory=list)
     rflx: list[str] = field(default_factory=list)  # mxi: the .rflx read in place of the pair
+    # several data sets, some given as .rflx: each, its .rflx or its .expt, in the order given
+    sets: list[str] = field(default_factory=list)
 
     def files(self) -> list[str]:
-        """As passed to the backend: images; the .rflx, or the .expt/.refl sorted."""
-        return [*self.images, *(self.rflx or sorted([*self.experiments, *self.reflections]))]
+        """As passed to the backend: images; the .rflx, then the .expt/.refl sorted."""
+        return [*self.images, *self.rflx, *sorted([*self.experiments, *self.reflections])]
 
 
 @dataclass(frozen=True)

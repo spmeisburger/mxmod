@@ -25,7 +25,8 @@ class Plan(mxmod_control.plan.Plan):
         self.joining: list[tuple[Step, str]] = []
         self.combine: Step | None = None  # mxi combine, the last of them
         self.combined = ""  # combine's output, the program's input
-        self.joined: list[str] = []  # the data sets' .expt files, for the checks that read them
+        # the data sets' experiment lists (.rflx or .expt), for the checks that read them
+        self.joined: list[str] = []
         # what they printed: into the program's log
         self.before_lines: list[tuple[Step, list[str]]] = []
         self.rflx = ""  # the step's .rflx; removed after the conversion with --no-rflx
@@ -58,8 +59,8 @@ class Plan(mxmod_control.plan.Plan):
             self.flag(flag, fmt(value), f"--{key.replace('_', '-')}")
 
     def read(self) -> str | None:
-        """The step's inputs, first on its command line: the .rflx or the pair. Returns the .expt for
-        the checks that read it (beside the .rflx when there is one), or None."""
+        """The step's inputs, first on its command line: the .rflx or the pair. Returns the file
+        whose experiment list the checks read (the .rflx, else the .expt), or None."""
         given = self.job["inputs"]
         self.main.inputs = list(given.get("rflx") or []) or [
             *given["experiments"],
@@ -67,7 +68,7 @@ class Plan(mxmod_control.plan.Plan):
         ]
         for f in self.main.inputs:
             self.arg(f)
-        return (given["experiments"] or [None])[0]
+        return (given.get("rflx") or given["experiments"] or [None])[0]
 
     def _threads(self) -> str:
         from mxmod_control import machine
@@ -81,22 +82,18 @@ class Plan(mxmod_control.plan.Plan):
         converted files and the combined one are intermediates, removed after the job. False, with
         nothing planned, for one data set."""
         given = self.job["inputs"]
-        own = {r[: -len(".rflx")]: r for r in given.get("rflx") or []}
         reflections = {r[: -len(".refl")]: r for r in given["reflections"]}
         sets: list[tuple[str | None, str | None, str | None]] = []  # (.expt, .rflx, .refl)
-        for e in given["experiments"]:
-            stem = e[: -len(".expt")]
-            if stem in own:
-                sets.append((e, own.pop(stem), None))
-                reflections.pop(stem, None)
+        for f in given.get("sets") or [*given.get("rflx", []), *given["experiments"]]:
+            if f.endswith(".rflx"):
+                sets.append((None, f, None))
             else:
-                sets.append((e, None, reflections.pop(stem, None)))
+                sets.append((f, None, reflections.pop(f[: -len(".expt")], None)))
         # files named, stems differing: paired in the order given, as DIALS pairs them
         unpaired = [i for i, (_, rflx, refl) in enumerate(sets) if not rflx and not refl]
         if len(unpaired) == len(reflections):
             for i, refl in zip(unpaired, reflections.values(), strict=True):
                 sets[i] = (sets[i][0], None, refl)
-        sets += [(None, r, None) for r in own.values()]
         if len(sets) < 2:
             return False
         prefix, outdir = self.options.get("prefix"), self.options.get("outdir")
@@ -126,7 +123,7 @@ class Plan(mxmod_control.plan.Plan):
         combine.transient += [self.combined, COMBINE_LOG]
         self.joining.append((combine, self.combined))
         self.combine = combine
-        self.joined = [e for e, _, _ in sets if e]
+        self.joined = [f for e, rflx, _ in sets if (f := rflx or e)]
         self.files_read = [
             f for e, rflx, refl in sets for f in ([rflx] if rflx else [e, refl]) if f
         ]

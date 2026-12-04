@@ -3,9 +3,8 @@
 A positional argument ending in `.expt` or `.refl` (or a backend's own file: mxi's `.rflx`) is a
 file, taken at face value. Anything else is a stem: it expands to the existing `<stem>.expt` /
 `<stem>.refl` that the command reads. A backend with its own file (backends.py) reads it, given one
-stem of a command reading a pair, if it exists (mxi's `.rflx`, keeping its history): the pair
-beside it is kept for the checks that read the .expt, and the runner says it chose. (`import` takes
-images instead.)
+stem of a command reading a pair, if it exists (mxi's `.rflx`, keeping its history), and the runner
+says it chose; the checks read the experiment list in it. (`import` takes images instead.)
 """
 
 from __future__ import annotations
@@ -29,10 +28,12 @@ class Inputs:
     images: list[str] = field(default_factory=list)  # import only
     # the backend's own file (mxi's .rflx), read in place of the pair
     rflx: list[str] = field(default_factory=list)
+    # several data sets, some given as .rflx: each, its .rflx or its .expt, in the order given
+    sets: list[str] = field(default_factory=list)
 
     @property
     def files(self) -> list[str]:
-        return [*self.images, *(self.rflx or [*self.experiments, *self.reflections])]
+        return [*self.images, *self.rflx, *self.experiments, *self.reflections]
 
 
 _NEEDS = {
@@ -96,22 +97,25 @@ def resolve(command: Command, positionals: list[str], cwd: Path, backend: str = 
             )
     if own and sig.reads_reflections and (len(positionals) == 1 or sig is Signature.PAIRS):
         # each stem on its own: the backend's own file where there is one (the runner says
-        # so), the pair beside it kept for the checks; a stem without one, its pair
+        # so); a stem without one, its pair
         found = Inputs()
         for arg in positionals:
             if not arg.endswith(STEM_FILES) and _exists(cwd, arg + own):
                 found.rflx.append(arg + own)
-                found.experiments += [f for f in (arg + ".expt",) if _exists(cwd, f)]
-                found.reflections += [f for f in (arg + ".refl",) if _exists(cwd, f)]
-            else:
-                for name in _expand(command, arg, cwd):
-                    if name.endswith(OWN_FILES):
-                        found.rflx.append(name)
-                    else:
-                        (found.experiments if name.endswith(".expt") else found.reflections).append(
-                            name
-                        )
+                found.sets.append(arg + own)
+                continue
+            for name in _expand(command, arg, cwd):
+                if name.endswith(OWN_FILES):
+                    found.rflx.append(name)
+                    found.sets.append(name)
+                elif name.endswith(".expt"):
+                    found.experiments.append(name)
+                    found.sets.append(name)
+                else:
+                    found.reflections.append(name)
         if found.rflx:
+            if len(found.sets) == 1:
+                found.sets = []
             return found
     stems = [a for a in positionals if not a.endswith(STEM_FILES)]
     if sig in (Signature.PAIR, Signature.PAIR_OR_EXPT) and len(stems) == 2 == len(positionals):

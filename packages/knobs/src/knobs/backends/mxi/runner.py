@@ -200,10 +200,13 @@ def prepare(typed: Job) -> tuple[Report, Any, Any]:
             if (e := paths.elsewhere(f, module.PROGRAM))
         ]
     given = job["inputs"]
-    if len(given.get("rflx") or []) == 1 and given["experiments"] and given["reflections"]:
-        # a stem with both: mxi prefers its own file (inputs.py); say so, and how to read the pair
-        rflx, expt, refl = given["rflx"][0], given["experiments"][0], given["reflections"][0]
-        notes.append(f"reading {rflx}; for the pair, name {expt} {refl}")
+    if len(given.get("rflx") or []) == 1 and not given["experiments"]:
+        # a .rflx with the pair beside it: mxi prefers its own file (inputs.py); say so, and how to
+        # read the pair
+        rflx = given["rflx"][0]
+        expt, refl = (rflx[: -len(".rflx")] + ext for ext in (".expt", ".refl"))
+        if os.path.isfile(expt) and os.path.isfile(refl):
+            notes.append(f"reading {rflx}; for the pair, name {expt} {refl}")
     plan.finish()
     report = Report(
         programs=[s.plan() for s in plan.steps],

@@ -12,7 +12,9 @@ def test_reads_and_param_files():
         reference=["m.pdb"],
     )
     assert r.reads() == ["a.expt", "a.refl", "b.expt", "b.refl", "m.pdb"]
-    assert Request(inputs=Inputs(experiments=["a.expt"], rflx=["a.rflx"])).reads() == ["a.rflx"]
+    assert Request(inputs=Inputs(rflx=["a.rflx"])).reads() == ["a.rflx"]
+    mixed = Inputs(rflx=["a.rflx"], experiments=["b.expt"], reflections=["b.refl"])
+    assert Request(inputs=mixed).reads() == ["a.rflx", "b.expt", "b.refl"]
     r = Request(backend_args=[BackendArg("phil", "d_min=2"), BackendArg("file", "index.phil")])
     assert r.param_files() == ["index.phil"]
 
