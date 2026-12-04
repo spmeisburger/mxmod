@@ -7056,7 +7056,7 @@ packages:
 - pypi: ./packages/knobs
   name: mxmod-knobs
   requires_dist:
-  - mxmod-control==0.1.0
+  - mxmod-control==0.2.0.dev0
   - click>=8.1
   - rich-click>=1.8
   - numpy
