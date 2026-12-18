@@ -16,4 +16,4 @@ extend-ignore = [
 "packages/*/tests/**" = ["RUF059"]
 
 [lint.isort]
-known-first-party = ["mxmod_control", "knobs", "testdata"]
+known-first-party = ["mxmod_control", "mxmod_sequencer", "knobs", "testdata"]

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mxmod-sequencer"  # the command is `mxmod`, the import package `mxmod_sequencer`
+version = "0.2.0.dev0"
+description = "mxmod: the jobs of a project, from their records"
+license = "MIT"
+requires-python = ">=3.13"
+dependencies = ["mxmod-control==0.2.0.dev0", "click>=8.1"]
+
+[project.scripts]
+mxmod = "mxmod_sequencer.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/spmeisburger/mxmod"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mxmod_sequencer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# The typed modules, checked by tests/test_types.py
+[tool.mypy]
+files = ["src/mxmod_sequencer"]
+ignore_missing_imports = true
+follow_imports = "silent"
+check_untyped_defs = true
