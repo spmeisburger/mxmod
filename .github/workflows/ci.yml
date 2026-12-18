@@ -40,11 +40,13 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       # pytest and mypy at the versions in pixi.lock
-      - run: pip install -e packages/control -e packages/knobs pytest==9.2.0 mypy==2.4.1
+      - run: pip install -e packages/control -e packages/knobs -e packages/sequencer pytest==9.2.0 mypy==2.4.1
       - run: pytest
         working-directory: packages/control
       - run: pytest
         working-directory: packages/knobs
+      - run: pytest
+        working-directory: packages/sequencer
 
   # The pixi environment: the pinned DIALS and mxi. Tests needing image data are skipped.
   dials:
